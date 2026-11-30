@@ -123,7 +123,7 @@ function ComercialContent() {
         snapshot.forEach((item) => {
           const dados = item.data() as Ficha;
           if (dados.venda) {
-            lista.push({ id: item.id, ...dados });
+            lista.push({ ...dados, id: item.id });
           }
         });
         setPedidos(lista);
@@ -563,14 +563,17 @@ function ComercialContent() {
                 )}
 
                 <div className="mt-2"><DetalhesComanda valor={ficha.detalhesComanda} mostrarValores /></div>
-                <ImprimirComanda id={ficha.id} />
+                {ficha.valorTotalCentavos == null && <ImprimirComanda id={ficha.id} />}
 
                 {ficha.valorTotalCentavos != null && (() => {
                   const recebido = (ficha.pagamentos || []).reduce((soma, pagamento) => soma + pagamento.valorCentavos, 0);
                   return <div className="mt-3 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-300 space-y-1">
                     <p>Total: {moeda(ficha.valorTotalCentavos!)}</p><p>Recebido: {moeda(recebido)}</p><p>Restante: {moeda(ficha.valorTotalCentavos! - recebido)}</p>
                     {(ficha.pagamentos || []).map((pagamento, index) => <div key={index} className="flex flex-wrap items-center justify-between gap-2"><span>{pagamento.data.split("-").reverse().join("/")} — {moeda(pagamento.valorCentavos)}</span><button type="button" className="rounded-lg px-2 py-1 font-semibold text-blue-300 hover:bg-zinc-800" onClick={() => { setPagamentoFicha(ficha); setPagamentoEditado({ indice: index, ...pagamento }); setValorPagamento((pagamento.valorCentavos / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })); setDataPagamento(pagamento.data); }}>Corrigir</button></div>)}
-                    {recebido < ficha.valorTotalCentavos! && <button className="mt-2 rounded-lg bg-blue-600 px-3 py-2 font-bold text-white" onClick={() => { setPagamentoFicha(ficha); setPagamentoEditado(null); setValorPagamento(""); setDataPagamento(""); }}>Registrar pagamento</button>}
+                    <div className="flex flex-wrap items-center gap-2 pt-2">
+                      {recebido < ficha.valorTotalCentavos! && <button className="min-h-10 rounded-lg bg-blue-600 px-3 py-2 font-bold text-white" onClick={() => { setPagamentoFicha(ficha); setPagamentoEditado(null); setValorPagamento(""); setDataPagamento(""); }}>Registrar pagamento</button>}
+                      <ImprimirComanda id={ficha.id} compacto />
+                    </div>
                   </div>;
                 })()}
 

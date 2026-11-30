@@ -99,13 +99,13 @@ function ArteContent() {
         const listaFinanceira: Ficha[] = [];
         snapshot.forEach((item) => {
           const dados = item.data() as Ficha;
-          if (dados.venda && dados.designer) listaFinanceira.push({ id: item.id, ...dados });
+          if (dados.venda && dados.designer) listaFinanceira.push({ ...dados, id: item.id });
           if (
             dados.venda &&
             !dados.entregaStatus &&
             dados.designer
           ) {
-            lista.push({ id: item.id, ...dados });
+            lista.push({ ...dados, id: item.id });
           }
         });
 
