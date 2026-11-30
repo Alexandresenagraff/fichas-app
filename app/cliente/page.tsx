@@ -147,7 +147,7 @@ export default function Cliente() {
     <main className="min-h-screen bg-slate-800 text-white">
       <CabecalhoSenagraff subtitulo="ÁREA CLIENTE VIP" compacto />
       <div className="relative w-full max-w-2xl mx-auto">
-        <div className="px-4 pb-4 pt-6 relative text-white">          <button
+        <div className="px-4 pb-2 pt-4 relative text-white">          <button
             onClick={() => router.push("/")}
             className="absolute top-4 left-4 w-10 h-10 flex items-center justify-center rounded-full bg-zinc-900/80 hover:bg-zinc-800 transition-all active:scale-90 text-white text-lg cursor-pointer"
             title="Voltar"
@@ -155,15 +155,15 @@ export default function Cliente() {
             <ArrowLeft size={18} />
           </button>
 
-          <h2 className="text-center text-xl sm:text-2xl font-bold mb-3 px-2 tracking-wide">
+          <h2 className="text-center text-xl sm:text-2xl font-bold mb-1 px-12 tracking-wide">
             Bem vindo!
           </h2>
 
-          <p className="text-center text-blue-200 text-xs mb-5">
+          <p className="text-center text-blue-200 text-xs mb-3">
             Aqui você acompanha o status do seu pedido 
           </p>
 
-          <div className="flex items-center bg-white rounded-xl px-4 py-3 mb-5 shadow-inner border border-zinc-200/50 max-w-md mx-auto">
+          <div className="flex items-center bg-white rounded-xl px-4 py-3 mb-3 shadow-inner border border-zinc-200/50 max-w-md mx-auto">
             <Search className="text-zinc-400 mr-2.5 flex-shrink-0" size={18} />
             <input
               type="text"
@@ -189,29 +189,29 @@ export default function Cliente() {
           </button>
         </div>
 
-        <div className="mt-8 px-4 sm:px-6 space-y-6 pb-12">
+        <div className="mt-3 px-4 sm:px-6 space-y-3 pb-12">
           {carregando ? (
             <DashboardSkeleton />
           ) : pedidos.length > 0 ? (
             pedidos.map((pedido, index) => (
               <div
                 key={pedido.id || index}
-className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xs overflow-hidden transition hover:shadow-md duration-200"              >
+className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs overflow-hidden transition hover:shadow-md duration-200"              >
                 <ClientPdfLink
                   pdfLink={pedido.pdfLink}
-                  className="block text-lg font-bold mb-3 text-white break-words text-center border-b border-zinc-700 pb-2"
+                  className="block text-lg font-bold mb-2 text-white break-words text-center border-b border-zinc-700 pb-2"
                 >
                   {pedido.cliente} - Pedido {index + 1}
                 </ClientPdfLink>
 
-                <div className="mb-4 text-xs text-zinc-300 space-y-2">
+                <div className="mb-2 text-xs text-zinc-300 space-y-1.5">
                   <p><strong className="text-white">Pedido:</strong> {pedido.pedido ? pedido.pedido.split("-").reverse().join("/") : "-"}</p>
                   <p className="rounded-lg border border-sky-300/20 bg-sky-300/10 px-3 py-2">
                     <span className="text-sky-200">Entrega prevista</span><br />
                     <strong className="text-sm text-white">{pedido.entrega ? pedido.entrega.split("-").reverse().join("/") : "Ainda não informada"}</strong>
                   </p>
                 </div>
-                <div className="mb-4 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs">
+                <div className="mb-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs">
                   <p className="text-blue-200">Situação atual</p>
                   <p className="mt-1 font-bold text-white">{situacaoCliente(pedido).texto}</p>
                   <p className="mt-1 text-zinc-300">{mensagemCliente(pedido)}</p>
@@ -221,14 +221,14 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xs o
   onClick={() =>
     setPedidoAberto(pedidoAberto === index ? null : index)
   }
-  className="w-full bg-blue-600 hover:bg-blue-700 hover:scale-[1.01] active:scale-[0.99] text-white font-bold rounded-xl py-3 mb-4 transition duration-200 shadow-sm text-xs uppercase tracking-wider"
+  className={`w-full min-h-11 bg-blue-600 hover:bg-blue-700 hover:scale-[1.01] active:scale-[0.99] text-white font-bold rounded-xl py-2 ${pedidoAberto === index ? "mb-3" : ""} transition duration-200 shadow-sm text-xs uppercase tracking-wider`}
 >
   {pedidoAberto === index ? "RECOLHER" : "VISUALIZAR PROGRESSO"}
 </button>
 
                 {pedidoAberto === index && (
-                  <div className="animate-[slideDown_0.2s_ease-out] space-y-4">
-                    <div className="w-full bg-zinc-100 border border-zinc-200/60 rounded-full h-6 overflow-hidden mb-6 relative">
+                  <div className="animate-[slideDown_0.2s_ease-out] space-y-3">
+                    <div className="w-full bg-zinc-100 border border-zinc-200/60 rounded-full h-6 overflow-hidden relative">
                       <div
                         className="h-full flex items-center justify-center font-extrabold text-[10px] text-white transition-all duration-500 ease-out"
                         style={{
@@ -255,7 +255,7 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xs o
                       ].map((item, idx) => (
                         <div
                           key={idx}
-                          className={`flex items-center gap-3 rounded-xl border-l-4 px-4 py-3 shadow-xs transition-all ${
+                          className={`flex items-center gap-3 rounded-xl border-l-4 px-4 py-2 shadow-xs transition-all ${
                             situacaoCliente(pedido).indice === idx
                               ? "border-blue-500 bg-blue-100 text-blue-950"
                               : item.key
