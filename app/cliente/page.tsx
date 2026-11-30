@@ -37,6 +37,27 @@ function situacaoCliente(pedido: Ficha): { texto: string; indice: number | null 
   return etapa ? situacoes[etapa] : { texto: "Acompanhando pedido", indice: null };
 }
 
+function mensagemCliente(pedido: Ficha): string {
+  if (pedido.entregaStatus) {
+    if (pedido.retirada) return "Seu pedido está pronto para retirada.";
+    if (pedido.envio) return "Seu pedido foi enviado ao destinatário.";
+    return "Seu pedido foi finalizado.";
+  }
+  switch (etapaDaFicha(pedido)) {
+    case "arteParaCriar": return "A arte do seu pedido está na fila para criação.";
+    case "aguardandoAprovacao": return "A arte está aguardando aprovação para continuar.";
+    case "alteracaoSolicitada": return "A arte está aguardando as alterações solicitadas.";
+    case "exportacao": return "A arte foi aprovada e estamos preparando o pedido para produção.";
+    case "impressao":
+    case "prensa":
+    case "corte":
+    case "costura": return "Seu pedido está seguindo pelas etapas de produção.";
+    case "conferencia": return "Seu pedido está aguardando a conferência final.";
+    case "entrega": return "Seu pedido está aguardando envio ou retirada.";
+    default: return "Acompanhe aqui o andamento do seu pedido.";
+  }
+}
+
 export default function Cliente() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -183,17 +204,17 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xs o
                   {pedido.cliente} - Pedido {index + 1}
                 </ClientPdfLink>
 
-                <div className="mb-4 text-xs text-zinc-300 space-y-1">
-                  <p>
-                    <strong className="text-white">Pedido:</strong> {pedido.pedido ? pedido.pedido.split("-").reverse().join("/") : "-"}
-                  </p>
-                  <p>
-                    <strong className="text-white">Entrega prevista:</strong> {pedido.entrega ? pedido.entrega.split("-").reverse().join("/") : "-"}
+                <div className="mb-4 text-xs text-zinc-300 space-y-2">
+                  <p><strong className="text-white">Pedido:</strong> {pedido.pedido ? pedido.pedido.split("-").reverse().join("/") : "-"}</p>
+                  <p className="rounded-lg border border-sky-300/20 bg-sky-300/10 px-3 py-2">
+                    <span className="text-sky-200">Entrega prevista</span><br />
+                    <strong className="text-sm text-white">{pedido.entrega ? pedido.entrega.split("-").reverse().join("/") : "Ainda não informada"}</strong>
                   </p>
                 </div>
                 <div className="mb-4 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs">
                   <p className="text-blue-200">Situação atual</p>
                   <p className="mt-1 font-bold text-white">{situacaoCliente(pedido).texto}</p>
+                  <p className="mt-1 text-zinc-300">{mensagemCliente(pedido)}</p>
                 </div>
 
               <button

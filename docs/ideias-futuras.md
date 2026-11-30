@@ -14,6 +14,17 @@ Ideia para implementar futuramente, ainda sem alterar os acessos atuais:
 - Antes de implementar, definir com o usuário as permissões da Administração, o acesso aos pedidos compartilhados no fluxo de produção e como criar ou recuperar senhas.
 - A proteção deve ser aplicada aos dados, não apenas escondendo opções no menu.
 
+## Separar os acessos do cliente e da equipe
+
+Ideia para implementar futuramente, sem alterar por enquanto os links ou as telas atuais:
+
+- Disponibilizar um link para a área VIP do cliente e outro para o acesso interno da equipe, mantendo os pedidos e seu acompanhamento integrados no mesmo sistema.
+- Na tela do cliente, não mostrar o menu hambúrguer nem o atalho de acesso interno; deixar apenas o necessário para acompanhar o pedido.
+- Manter o botão **Acesso VIP** na área interna, para a equipe conferir o que o cliente vê.
+- Permitir o retorno à área interna pelo botão de voltar do dispositivo ou pelo link interno. Definir na implementação como será o retorno e se uma sessão autenticada permanecerá ativa.
+- Avaliar atalhos separados no celular: o aplicativo instalado hoje abre pela página inicial do cliente, e isso pode exigir configuração adicional.
+- Proteger efetivamente o acesso interno e seus dados com autenticação e permissões; separar links ou ocultar o menu, por si só, não garante segurança. Considerar o plano de acesso individual por senha acima.
+
 ## Resultados Comerciais
 
 Criar uma segunda visão dentro de **Administração → Relatórios**, sem adicionar um novo item principal ao menu.
