@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Search, CheckCircle2, Circle, FileText } from "lucide-react";
 
@@ -61,9 +61,12 @@ function mensagemCliente(pedido: Ficha): string {
 export default function Cliente() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const consultaAtual = useRef("");
   const [pedidos, setPedidos] = useState<Ficha[]>([]);
   const [pedidoAberto, setPedidoAberto] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [consultaConcluida, setConsultaConcluida] = useState(false);
+  const [erroBusca, setErroBusca] = useState(false);
 
   const WHATSAPP_NUMERO = "5585991292240";
 
@@ -83,14 +86,11 @@ export default function Cliente() {
     return `${base}?text=${encodeURIComponent(messaging)}`;
   }
 
-  async function buscarPedido() {
+  useEffect(() => {
     const valor = email.trim();
-    if (!valor) {
-      setPedidos([]);
-      alert("Digite seu e-mail, telefone ou código.");
-      return;
-    }
-
+    if (!valor) return;
+    let ativa = true;
+    const timer = window.setTimeout(async () => {
     setCarregando(true);
     try {
       const fichasRef = collection(db, "fichas");
@@ -119,24 +119,26 @@ export default function Cliente() {
 
       const pedidosEncontrados = [...encontrados.values()];
 
+      if (!ativa || consultaAtual.current.trim() !== valor) return;
       setPedidos(pedidosEncontrados);
-
+      setConsultaConcluida(true);
       if (pedidosEncontrados.length > 0) {
         localStorage.setItem("clienteEmail", valor);
-      } else {
-        alert("Nenhum pedido encontrado para o código/e-mail informado.");
       }
     } catch (error) {
       console.error(error);
-      alert("Erro ao buscar pedido. Tente novamente.");
+      if (ativa && consultaAtual.current.trim() === valor) setErroBusca(true);
     } finally {
-      setCarregando(false);
+      if (ativa && consultaAtual.current.trim() === valor) setCarregando(false);
     }
-  }
+    }, 600);
+    return () => { ativa = false; window.clearTimeout(timer); };
+  }, [email]);
 
   useEffect(() => {
     const emailSalvo = localStorage.getItem("clienteEmail");
     if (emailSalvo) {
+      consultaAtual.current = emailSalvo;
       // Restaura o campo com o último identificador informado pelo cliente.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setEmail(emailSalvo);
@@ -170,23 +172,21 @@ export default function Cliente() {
               placeholder="Digite seu código de cliente"
               aria-label="Código de cliente, e-mail ou telefone"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  buscarPedido();
-                }
+              onChange={(e) => {
+                const valor = e.target.value;
+                consultaAtual.current = valor;
+                setEmail(valor);
+                setPedidos([]);
+                setPedidoAberto(null);
+                setCarregando(false);
+                setConsultaConcluida(false);
+                setErroBusca(false);
+                if (!valor.trim()) localStorage.removeItem("clienteEmail");
               }}
               className="w-full bg-transparent text-black text-sm outline-none placeholder-zinc-400"
             />
           </div>
 
-          <button
-            onClick={buscarPedido}
-            className="relative overflow-hidden block mx-auto bg-blue-600 hover:bg-blue-750 hover:scale-105 active:scale-95 text-white font-bold px-10 py-3 rounded-xl transition-all duration-200 shadow-lg cursor-pointer text-xs uppercase tracking-wider"
-          >
-            <span className="relative z-10">CONSULTAR</span>
-            <span className="shine"></span>
-          </button>
         </div>
 
         <div className="mt-3 px-4 sm:px-6 space-y-3 pb-12">
@@ -212,8 +212,7 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
                   </p>
                 </div>
                 <div className="mb-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs">
-                  <p className="text-blue-200">Situação atual</p>
-                  <p className="mt-1 font-bold text-white">{situacaoCliente(pedido).texto}</p>
+                  <p className="text-blue-200">Situação atual <span aria-hidden="true">—</span> <strong className="uppercase text-white">{situacaoCliente(pedido).texto}</strong></p>
                   <p className="mt-1 text-zinc-300">{mensagemCliente(pedido)}</p>
                 </div>
 
@@ -291,7 +290,9 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
               </div>
             ))
           ) : (
-            email && (
+            erroBusca ? (
+              <div role="alert" className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-400 text-xs">Não foi possível buscar os pedidos. Tente novamente.</div>
+            ) : consultaConcluida && email.trim() && (
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-400 text-xs">
                 Nenhum pedido encontrado. Verifique os dados digitados e tente novamente.
               </div>
