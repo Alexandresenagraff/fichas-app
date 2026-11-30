@@ -68,6 +68,11 @@ body {
   }
 }
 
+@keyframes pedidoSalvo {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .header-shine {
   position: relative;
   overflow: hidden;

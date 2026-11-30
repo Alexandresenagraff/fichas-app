@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { Plus, Search, X, Calendar, User, Eye, EyeOff, Siren } from "lucide-react";
+import { Plus, Search, X, Calendar, User, Eye, EyeOff, Siren, CheckCircle2 } from "lucide-react";
 import NotificationBell from "../components/NotificationBell";
 import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
@@ -54,6 +54,12 @@ function ComercialContent() {
   const [erroMeta, setErroMeta] = useState("");
   const [salvandoMeta, setSalvandoMeta] = useState(false);
   const vendedorDaMeta = vendedorParam || vendedorFinanceiro;
+
+  useEffect(() => {
+    if (!mensagemSalva) return;
+    const timer = window.setTimeout(() => setMensagemSalva(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [mensagemSalva]);
 
   useEffect(() => {
     if (!vendedorDaMeta || !/^\d{4}-\d{2}$/.test(mesFinanceiro)) return;
@@ -237,9 +243,9 @@ function ComercialContent() {
 
       if (urgenciaExtrema) {
         void tocarSireneExtrema(fichaCriada.id);
-        setMensagemSalva("Ficha salva com urgência extrema!");
+        setMensagemSalva("Pedido salvo com urgência extrema!");
       } else {
-        setMensagemSalva("Ficha salva!");
+        setMensagemSalva("Pedido salvo!");
       }
       setCliente("");
       setEmail("");
@@ -405,7 +411,7 @@ function ComercialContent() {
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
       <CabecalhoSenagraff subtitulo="COMERCIAL" compacto />
       <div className="relative max-w-md mx-auto px-3">
-        {mensagemSalva && <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950 px-3 py-2 text-xs text-emerald-100"><span>{mensagemSalva}</span><button type="button" onClick={() => setMensagemSalva("")} aria-label="Fechar aviso" className="p-1"><X size={16} /></button></div>}
+        {mensagemSalva && <div role="status" className="fixed left-1/2 top-4 z-50 flex w-[min(90vw,24rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950 px-4 py-3 text-sm font-semibold text-emerald-100 shadow-lg motion-safe:animate-[pedidoSalvo_0.25s_ease-out]"><CheckCircle2 size={20} className="shrink-0 text-emerald-400" aria-hidden="true" /><span className="flex-1">{mensagemSalva}</span><button type="button" onClick={() => setMensagemSalva("")} aria-label="Fechar aviso" className="p-1"><X size={16} /></button></div>}
         {/* HEADER */}
         <div className="flex items-center justify-between mt-5 mb-3">
           <div>
