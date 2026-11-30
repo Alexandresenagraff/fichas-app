@@ -67,22 +67,16 @@ export default function Cliente() {
   const [carregando, setCarregando] = useState(false);
   const [consultaConcluida, setConsultaConcluida] = useState(false);
   const [erroBusca, setErroBusca] = useState(false);
+  const [escolhendoPedido, setEscolhendoPedido] = useState(false);
 
   const WHATSAPP_NUMERO = "5585991292240";
 
-  function getWhatsAppLink() {
+  function getWhatsAppLink(pedido?: Ficha) {
     const base = `https://wa.me/${WHATSAPP_NUMERO}`;
-    let pedidoTexto = "";
-    
-    if (pedidos.length > 0) {
-      const idx = pedidoAberto !== null ? pedidoAberto : 0;
-      const pedido = pedidos[idx];
-      if (pedido && pedido.id) {
-        pedidoTexto = `\nPedido: #${pedido.id}`;
-      }
-    }
-
-    const messaging = `Olá!\n\nGostaria de informações sobre meu pedido.${pedidoTexto}`;
+    const detalhes = pedido
+      ? `\n\nPedido: ${pedido.cliente?.trim() || "Não informado"}\nVendedor(a) responsável: ${pedido.vendedor?.trim() || "Não informado"}\nDesigner responsável: ${pedido.designer?.trim() || "Não informado"}`
+      : "";
+    const messaging = `Olá!\n\nQuero uma informação sobre meu pedido.${detalhes}`;
     return `${base}?text=${encodeURIComponent(messaging)}`;
   }
 
@@ -178,6 +172,7 @@ export default function Cliente() {
                 setEmail(valor);
                 setPedidos([]);
                 setPedidoAberto(null);
+                setEscolhendoPedido(false);
                 setCarregando(false);
                 setConsultaConcluida(false);
                 setErroBusca(false);
@@ -290,11 +285,30 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
         </div>
       </div>
 
+      {escolhendoPedido && <div role="dialog" aria-label="Escolher pedido para atendimento" className="fixed bottom-24 right-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-slate-600 bg-slate-900 p-3 text-white shadow-xl">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-bold">Sobre qual pedido?</p>
+          <button type="button" onClick={() => setEscolhendoPedido(false)} aria-label="Fechar escolha de pedido" className="min-h-10 min-w-10 rounded-lg text-lg text-slate-300 hover:bg-slate-800">×</button>
+        </div>
+        <div className="mt-1 max-h-48 space-y-1 overflow-y-auto">
+          {pedidos.map((pedido, index) => <a key={pedido.id || index} href={getWhatsAppLink(pedido)} target="_blank" rel="noreferrer" onClick={() => setEscolhendoPedido(false)} className="block rounded-lg bg-slate-800 px-3 py-2 text-xs hover:bg-slate-700">
+            <span className="font-bold">{pedido.cliente || "Cliente"} — Pedido {index + 1}</span>
+            <span className="mt-1 block text-slate-300">Data do pedido: {pedido.pedido ? pedido.pedido.split("-").reverse().join("/") : "não informada"}</span>
+          </a>)}
+        </div>
+      </div>}
+
       {/* Botão flutuante do WhatsApp */}
       <a
-        href={getWhatsAppLink()}
+        href={getWhatsAppLink(pedidoAberto !== null ? pedidos[pedidoAberto] : pedidos.length === 1 ? pedidos[0] : undefined)}
         target="_blank"
         rel="noreferrer"
+        onClick={(event) => {
+          if (pedidos.length > 1 && pedidoAberto === null) {
+            event.preventDefault();
+            setEscolhendoPedido((aberto) => !aberto);
+          }
+        }}
         className="fixed bottom-6 right-6 w-14 h-14 bg-transparent text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-transform duration-300 z-50 cursor-pointer"
         title="Fale conosco no WhatsApp"
         aria-label="Precisa de ajuda? Fale conosco no WhatsApp"
