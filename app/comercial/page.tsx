@@ -98,6 +98,9 @@ function ComercialContent() {
   const [dataPagamento, setDataPagamento] = useState("");
   const [salvandoPagamento, setSalvandoPagamento] = useState(false);
   const [pagamentoEditado, setPagamentoEditado] = useState<{ indice: number; valorCentavos: number; data: string } | null>(null);
+  const somaItensAtual = processarItensComanda(linhasComanda).soma;
+  const totalInformadoAtual = valorTotal.trim() ? centavos(valorTotal) : NaN;
+  const valoresDivergentes = somaItensAtual !== null && Number.isSafeInteger(totalInformadoAtual) && somaItensAtual !== totalInformadoAtual;
 
   function atualizarLinhasComanda(linhas: ItemComandaRascunho[]) {
     setLinhasComanda(linhas);
@@ -664,6 +667,7 @@ function ComercialContent() {
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Entrada recebida (R$), opcional</span><input type="text" inputMode="decimal" value={entrada} onChange={(e) => setEntrada(e.target.value)} placeholder="Ex.: 500,00" className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-blue-400" /></label>
               {entrada && <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Data do recebimento{centavos(entrada) > 0 ? " *" : ""}</span><input type="date" value={dataEntrada} onChange={(e) => setDataEntrada(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>}
               <DetalhesComanda valor={detalhesComanda} onChange={setDetalhesComanda} linhas={linhasComanda} onLinhasChange={atualizarLinhasComanda} />
+              {valoresDivergentes && <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">Confira os valores: a soma dos itens é {moeda(somaItensAtual)} e o total informado é {moeda(totalInformadoAtual)}. A diferença pode ser um desconto ou algum item não incluído.</p>}
               <div className="flex gap-2">
                 <button type="button" onClick={() => setUrgenciaExtrema((ativa) => !ativa)} aria-pressed={urgenciaExtrema} aria-label={urgenciaExtrema ? "Urgência extrema ativada; toque para desativar" : "Ativar urgência extrema"} title={urgenciaExtrema ? "Urgência extrema ativada" : "Ativar urgência extrema"} className={`flex min-h-12 min-w-14 items-center justify-center gap-1 rounded-xl border px-3 text-white transition ${urgenciaExtrema ? "border-white bg-red-600 ring-2 ring-red-300" : "border-red-800 bg-red-900 hover:bg-red-800"}`}>
                   <Siren size={21} aria-hidden="true" />{urgenciaExtrema && <span className="text-[10px] font-bold">ATIVA</span>}

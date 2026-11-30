@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { doc, getDoc, getFirestore } from "firebase/firestore";
 import app from "../../firebase/config";
 import type { Ficha } from "../lib/helpers";
+import { somaItensRegistrados } from "../lib/itensComanda";
 import styles from "./print.module.css";
 
 const moeda = (centavos: number) => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -41,10 +42,12 @@ function ComandaImpressao() {
   if (detalhes?.outroTecido?.trim() && !(detalhes.tecidos || []).includes("Outro")) grupos[1].valores.push(`Outro: ${detalhes.outroTecido.trim()}`);
   const pagamentos = ficha.pagamentos || [];
   const totalPago = pagamentos.reduce((total, pagamento) => total + pagamento.valorCentavos, 0);
+  const somaItens = somaItensRegistrados(itens);
+  const valoresDivergentes = somaItens !== null && ficha.valorTotalCentavos != null && somaItens !== ficha.valorTotalCentavos;
 
   return <main className={styles.tela}>
-    <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A5 na impressão. A comanda não é enviada nem salva pelo aplicativo.</p></div>
-    <article className={styles.comanda}>
+    <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A4 para imprimir duas vias e cortar ao meio. Confira a prévia: comandas longas podem ocupar mais de uma folha.</p>{valoresDivergentes && <p role="status" className={styles.alerta}>Confira os valores: a soma dos itens é {moeda(somaItens)} e o total do pedido é {moeda(ficha.valorTotalCentavos!)}. A diferença pode ser um desconto ou algum item não incluído.</p>}</div>
+    <div className={styles.folha}>{[1, 2].map((via) => <article key={via} className={`${styles.comanda} ${via === 2 ? styles.segundaVia : ""}`}>
       <header className={styles.cabecalho}><div><h1>SENAGRAFF</h1><strong>COMANDA DE PEDIDO</strong></div><div><p><b>Pedido:</b> {data(ficha.pedido)}</p><p><b>Entrega:</b> {data(ficha.entrega)}</p></div></header>
       <section className={styles.identificacao}>
         <p><b>Cliente:</b> {ficha.cliente || "—"}</p>
@@ -57,9 +60,9 @@ function ComandaImpressao() {
         {itens.length ? itens.map((item, indice) => <tr key={indice}><td>{String(item.quantidade).padStart(2, "0")}</td><td className={styles.descricao}>{item.descricao}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.valorUnitarioCentavos) : "—"}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.quantidade * item.valorUnitarioCentavos) : "—"}</td></tr>) : <tr><td colSpan={4} className={styles.vazio}>Nenhum item descrito.</td></tr>}
       </tbody></table>
       <section className={styles.grupos}>{grupos.map((grupo) => <div key={grupo.titulo}><h2>{grupo.titulo}</h2><p>{grupo.valores.length ? grupo.valores.join(", ") : "Não informado"}</p></div>)}</section>
-      <section className={styles.financeiro}><p><b>Valor total do pedido:</b> {ficha.valorTotalCentavos != null ? moeda(ficha.valorTotalCentavos) : "Não informado"}</p><p><b>Total recebido:</b> {pagamentos.length ? moeda(totalPago) : "Não informado"}</p>{pagamentos.length > 0 && <p><b>Recebimentos:</b> {pagamentos.map((pagamento) => `${data(pagamento.data)} — ${moeda(pagamento.valorCentavos)}`).join("; ")}</p>}</section>
+      <section className={styles.financeiro}><p><b>Valor total do pedido:</b> {ficha.valorTotalCentavos != null ? moeda(ficha.valorTotalCentavos) : "Não informado"}</p><p><b>Total recebido:</b> {pagamentos.length ? moeda(totalPago) : "Não informado"}</p>{ficha.valorTotalCentavos != null && <p><b>Restante:</b> {moeda(ficha.valorTotalCentavos - totalPago)}{!pagamentos.length && " (sem recebimentos registrados)"}</p>}{pagamentos.length > 0 && <p><b>Recebimentos:</b> {pagamentos.map((pagamento) => `${data(pagamento.data)} — ${moeda(pagamento.valorCentavos)}`).join("; ")}</p>}</section>
       <p className={styles.rodape}>Comanda informativa · Dados registrados no pedido</p>
-    </article>
+    </article>)}</div>
   </main>;
 }
 

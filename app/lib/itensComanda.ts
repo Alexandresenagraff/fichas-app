@@ -7,6 +7,18 @@ export interface ItemComandaRascunho {
   valorUnitario: string;
 }
 
+export function somaItensRegistrados(itens?: ItemComanda[]): number | null {
+  if (!itens?.length) return null;
+  let soma = 0;
+  for (const item of itens) {
+    if (!Number.isSafeInteger(item.quantidade) || item.quantidade <= 0 || !Number.isSafeInteger(item.valorUnitarioCentavos) || item.valorUnitarioCentavos! < 0) return null;
+    const subtotal = item.quantidade * item.valorUnitarioCentavos!;
+    if (!Number.isSafeInteger(subtotal) || !Number.isSafeInteger(soma + subtotal)) return null;
+    soma += subtotal;
+  }
+  return soma;
+}
+
 export function valorEmCentavos(valor: string): number {
   const texto = valor.trim();
   if (/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(texto)) return Math.round(Number(texto.replace(/\./g, "").replace(",", ".")) * 100);
