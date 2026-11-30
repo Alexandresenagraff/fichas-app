@@ -33,7 +33,7 @@ export default function AdminNavigation() {
                 key={href}
                 onClick={() => router.push(href)}
                 className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-semibold transition-all active:scale-95 sm:min-h-14 sm:gap-1 ${
-                  ativo ? "bg-blue-600 text-white shadow-sm" : href === "/fichas" ? "text-red-600 hover:bg-slate-100 hover:text-red-700" : "text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                  ativo ? "bg-blue-600 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 hover:text-blue-700"
                 }`}
                 aria-current={ativo ? "page" : undefined}
               >
