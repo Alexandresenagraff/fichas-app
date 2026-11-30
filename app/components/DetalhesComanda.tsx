@@ -64,7 +64,7 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
         <ul className="space-y-1">{dados.itens!.map((item, indice) => <li key={indice} className="rounded-lg bg-black/30 px-2 py-1.5 text-xs text-zinc-200"><span className="font-bold">{item.quantidade} × </span><span className="whitespace-pre-wrap break-words">{item.descricao}</span>{mostrarValores && item.valorUnitarioCentavos != null && <span className="block text-zinc-400">Unitário: {(item.valorUnitarioCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}</li>)}</ul>
       </div>}
       <section className="rounded-lg border border-zinc-700 bg-zinc-950/50">
-        <button type="button" onClick={() => setModelagemAberta((atual) => !atual)} aria-expanded={modelagemAberta} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-xs font-bold text-zinc-200">
+        <button type="button" onClick={() => setModelagemAberta((atual) => !atual)} aria-expanded={modelagemAberta} className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-xs font-bold ${editavel ? "text-zinc-200" : "border border-sky-300/30 bg-sky-300/20 text-sky-100 transition-colors hover:bg-sky-300/30"}`}>
           <span>MODELAGEM, TECIDO E ACABAMENTO</span>{modelagemAberta ? <EyeOff size={16} aria-label="Recolher opções" /> : <Eye size={16} aria-label="Visualizar opções" />}
         </button>
         {modelagemAberta && <div className="border-t border-zinc-700 p-2">
