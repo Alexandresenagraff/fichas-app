@@ -27,6 +27,14 @@ Ideia para implementar futuramente, sem alterar por enquanto os links ou as tela
 
 ## Resultados Comerciais
 
+### Impressão de relatório mensal — ideia futura
+
+- Permitir escolher o mês e imprimir ou salvar como PDF um relatório detalhado, sem exigir armazenamento do arquivo no app.
+- Para cada vendedor, apresentar seus pedidos, nomes dos clientes, valores e totais do mês escolhido.
+- Para a gestão, oferecer uma visão geral e a escolha de um vendedor específico ou de todos.
+- Antes da implementação, definir com o usuário quais valores e detalhes mostrar, distinguindo vendas pela data do pedido e valores efetivamente recebidos pela data do pagamento.
+- Planejar o acesso respeitando as futuras permissões de vendedores e Administração. Não alterar os relatórios existentes até o usuário autorizar.
+
 Criar uma segunda visão dentro de **Administração → Relatórios**, sem adicionar um novo item principal ao menu.
 
 ### Navegação proposta
