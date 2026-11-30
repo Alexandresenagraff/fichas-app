@@ -7,6 +7,7 @@ import { collection, getFirestore, onSnapshot } from "firebase/firestore";
 import app from "../../firebase/config";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
+import MuralRecados from "../components/MuralRecados";
 import { categoriaDaFicha, DESIGNERS, Ficha } from "../lib/helpers";
 
 const db = getFirestore(app);
@@ -77,6 +78,7 @@ export default function Inicio() {
     <main className="min-h-screen bg-slate-800 pb-28 text-slate-900">
       <CabecalhoSenagraff />
       <div className="relative mx-auto max-w-5xl px-3 pb-6 sm:px-6">
+        <MuralRecados />
 
         <section className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-4" aria-label="Resumo dos pedidos">
           {indicadores.map(({ label, value, Icon, className }) => (

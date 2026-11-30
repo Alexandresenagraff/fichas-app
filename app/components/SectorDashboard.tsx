@@ -46,7 +46,7 @@ function SectorDashboardContent({
         snapshot.forEach((item) => {
           const dados = item.data() as Ficha;
           if (dados.venda && entryCondition(dados)) {
-            lista.push({ id: item.id, ...dados });
+            lista.push({ ...dados, id: item.id });
           }
         });
         setFichas(lista);

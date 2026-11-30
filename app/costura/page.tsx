@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import app from "../../firebase/config";
 import { getFirestore, doc, updateDoc } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
+import ProblemaPedido from "../components/ProblemaPedido";
 import { atribuicaoDoCostureiro, type Costureiro, Ficha, formatarDataHora } from "../lib/helpers";
 
 const db = getFirestore(app);
@@ -75,6 +76,7 @@ function CosturaContent() {
       completedCondition={completedCondition}
       actionRenderer={(ficha: Ficha) => (
         <div className="space-y-3">
+          <ProblemaPedido ficha={ficha} />
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => selecionarCostureiro(ficha.id || "", "paulo")}
