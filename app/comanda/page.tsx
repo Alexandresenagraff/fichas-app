@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { doc, getDoc, getFirestore } from "firebase/firestore";
-import app from "../../../firebase/config";
-import type { Ficha } from "../../lib/helpers";
+import app from "../../firebase/config";
+import type { Ficha } from "../lib/helpers";
 import styles from "./print.module.css";
 
 const moeda = (centavos: number) => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const data = (valor?: string) => /^\d{4}-\d{2}-\d{2}$/.test(valor || "") ? valor!.split("-").reverse().join("/") : "—";
 
-export default function ComandaImpressao() {
-  const { id } = useParams<{ id: string }>();
+function ComandaImpressao() {
+  const id = useSearchParams().get("id") || "";
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [estado, setEstado] = useState<"carregando" | "pronto" | "erro">("carregando");
 
   useEffect(() => {
+    if (!id) return;
     let ativo = true;
     getDoc(doc(getFirestore(app), "fichas", id)).then((resultado) => {
       if (!ativo) return;
@@ -26,6 +27,7 @@ export default function ComandaImpressao() {
     return () => { ativo = false; };
   }, [id]);
 
+  if (!id) return <main className={styles.aviso}>Pedido não informado.</main>;
   if (estado !== "pronto" || !ficha) return <main className={styles.aviso}>{estado === "carregando" ? "Carregando comanda..." : "Não foi possível carregar esta comanda."}</main>;
 
   const detalhes = ficha.detalhesComanda;
@@ -59,4 +61,8 @@ export default function ComandaImpressao() {
       <p className={styles.rodape}>Comanda informativa · Dados registrados no pedido</p>
     </article>
   </main>;
+}
+
+export default function ComandaPage() {
+  return <Suspense fallback={<main className={styles.aviso}>Carregando comanda...</main>}><ComandaImpressao /></Suspense>;
 }
