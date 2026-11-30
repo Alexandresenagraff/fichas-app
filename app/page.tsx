@@ -34,7 +34,6 @@ export default function Home() {
           <svg className={styles.simbolo} viewBox="130 78 250 230"><image href="/icon-512.png" width="512" height="512" /></svg>
           <svg className={styles.nome} viewBox="15 315 485 115"><image href="/icon-512.png" width="512" height="512" /></svg>
         </div>
-        <button type="button" onClick={() => setAberturaVisivel(false)} className={styles.pular}>Pular abertura</button>
       </div>}
       <button
         onClick={() => setMenuAberto(!menuAberto)}
