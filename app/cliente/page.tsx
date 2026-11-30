@@ -216,6 +216,11 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
                   <p className="mt-1 text-zinc-300">{mensagemCliente(pedido)}</p>
                 </div>
 
+                <div className="mb-2 w-full bg-zinc-100 border border-zinc-200/60 rounded-full h-6 overflow-hidden relative" role="progressbar" aria-label="Progresso do pedido" aria-valuemin={0} aria-valuemax={100} aria-valuenow={porcentagemPedido(pedido)}>
+                  <div className="h-full flex items-center justify-center font-extrabold text-[10px] text-white transition-all duration-500 ease-out" style={{ width: `${porcentagemPedido(pedido)}%`, background: "linear-gradient(90deg, #eab308 0%, #22c55e 100%)" }} />
+                  <div className="absolute inset-0 flex items-center justify-center text-zinc-700 font-extrabold text-[10px]">{porcentagemPedido(pedido)}%</div>
+                </div>
+
               <button
   onClick={() =>
     setPedidoAberto(pedidoAberto === index ? null : index)
@@ -227,19 +232,6 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
 
                 {pedidoAberto === index && (
                   <div className="animate-[slideDown_0.2s_ease-out] space-y-3">
-                    <div className="w-full bg-zinc-100 border border-zinc-200/60 rounded-full h-6 overflow-hidden relative">
-                      <div
-                        className="h-full flex items-center justify-center font-extrabold text-[10px] text-white transition-all duration-500 ease-out"
-                        style={{
-                          width: `${porcentagemPedido(pedido)}%`,
-                          background: "linear-gradient(90deg, #eab308 0%, #22c55e 100%)",
-                        }}
-                      />
-                      <div className="absolute inset-0 flex items-center justify-center text-zinc-700 font-extrabold text-[10px]">
-                        {porcentagemPedido(pedido)}%
-                      </div>
-                    </div>
-
                     <div className="space-y-2 text-xs">
                       {[
                         { key: pedido.venda, label: "COMPRA REALIZADA" },
