@@ -204,12 +204,9 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
                   {pedido.cliente} - Pedido {index + 1}
                 </ClientPdfLink>
 
-                <div className="mb-2 text-xs text-zinc-300 space-y-1.5">
-                  <p><strong className="text-white">Pedido:</strong> {pedido.pedido ? pedido.pedido.split("-").reverse().join("/") : "-"}</p>
-                  <p className="rounded-lg border border-sky-300/20 bg-sky-300/10 px-3 py-2">
-                    <span className="text-sky-200">Entrega prevista</span><br />
-                    <strong className="text-sm text-white">{pedido.entrega ? pedido.entrega.split("-").reverse().join("/") : "Ainda não informada"}</strong>
-                  </p>
+                <div className="mb-2 grid grid-cols-2 gap-2 rounded-lg border border-sky-300/20 bg-sky-300/10 px-3 py-2 text-xs">
+                  <p className="min-w-0 text-zinc-300"><span>Pedido</span><br /><strong className="text-white">{pedido.pedido ? pedido.pedido.split("-").reverse().join("/") : "-"}</strong></p>
+                  <p className="min-w-0"><span className="text-sky-200">Entrega prevista</span><br /><strong className="text-sm text-white">{pedido.entrega ? pedido.entrega.split("-").reverse().join("/") : "Ainda não informada"}</strong></p>
                 </div>
                 <div className="mb-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs">
                   <p className="text-blue-200">Situação atual <span aria-hidden="true">—</span> <strong className="uppercase text-white">{situacaoCliente(pedido).texto}</strong></p>
