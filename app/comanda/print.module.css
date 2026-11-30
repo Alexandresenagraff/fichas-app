@@ -1,14 +1,14 @@
-@page { size: A4 portrait; margin: 6mm; }
+@page { size: A4 landscape; margin: 6mm; }
 
-.tela { min-height: 100vh; padding: 18px; background: #e2e8f0; color: #111; font-family: Arial, sans-serif; }
+.tela { min-height: 100vh; overflow-x: auto; padding: 18px; background: #e2e8f0; color: #111; font-family: Arial, sans-serif; }
 .aviso { padding: 24px; color: #fff; }
-.acoes { max-width: 198mm; margin: 0 auto 12px; font-size: 12px; color: #334155; }
+.acoes { max-width: 285mm; margin: 0 auto 12px; font-size: 12px; color: #334155; }
 .acoes button { padding: 10px 16px; border: 0; border-radius: 8px; background: #155dfc; color: white; font-weight: bold; cursor: pointer; }
 .acoes p { margin-top: 8px; }
 .acoes .alerta { border: 1px solid #d97706; border-radius: 8px; padding: 8px; background: #fffbeb; color: #92400e; }
-.folha { width: 100%; max-width: 198mm; margin: auto; background: #fff; }
-.comanda { box-sizing: border-box; width: 100%; min-height: 142mm; padding: 4mm; background: #fff; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; break-inside: avoid; }
-.segundaVia { border-top: 1px dashed #777; }
+.folha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 285mm; margin: auto; background: #fff; }
+.comanda { box-sizing: border-box; min-width: 0; min-height: 198mm; padding: 4mm; background: #fff; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+.segundaVia { border-left: 1px dashed #777; }
 .cabecalho { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #333; padding: 6px; }
 .cabecalho h1 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1; }
 .cabecalho strong { font-size: 9px; letter-spacing: .05em; }
@@ -31,9 +31,9 @@
 .financeiro { margin-top: 7px; border: 1px solid #555; padding: 5px 6px; break-inside: avoid; }
 .rodape { margin: 7px 0 0; color: #555; font-size: 8px; text-align: center; }
 @media print {
-  .tela { min-height: 0; padding: 0; background: #fff; }
+  .tela { min-height: 0; overflow: visible; padding: 0; background: #fff; }
   .acoes { display: none; }
-  .folha { max-width: none; margin: 0; }
+  .folha { width: 100%; margin: 0; }
   .tabela thead { display: table-header-group; }
   .tabela tr { break-inside: avoid; }
 }

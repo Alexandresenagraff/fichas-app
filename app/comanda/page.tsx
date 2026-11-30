@@ -46,7 +46,7 @@ function ComandaImpressao() {
   const valoresDivergentes = somaItens !== null && ficha.valorTotalCentavos != null && somaItens !== ficha.valorTotalCentavos;
 
   return <main className={styles.tela}>
-    <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A4 para imprimir duas vias e cortar ao meio. Confira a prévia: comandas longas podem ocupar mais de uma folha.</p>{valoresDivergentes && <p role="status" className={styles.alerta}>Confira os valores: a soma dos itens é {moeda(somaItens)} e o total do pedido é {moeda(ficha.valorTotalCentavos!)}. A diferença pode ser um desconto ou algum item não incluído.</p>}</div>
+    <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A4 na horizontal para imprimir duas vias lado a lado. Confira a prévia: comandas longas podem ocupar mais de uma folha.</p>{valoresDivergentes && <p role="status" className={styles.alerta}>Confira os valores: a soma dos itens é {moeda(somaItens)} e o total do pedido é {moeda(ficha.valorTotalCentavos!)}. A diferença pode ser um desconto ou algum item não incluído.</p>}</div>
     <div className={styles.folha}>{[1, 2].map((via) => <article key={via} className={`${styles.comanda} ${via === 2 ? styles.segundaVia : ""}`}>
       <header className={styles.cabecalho}><div><h1>SENAGRAFF</h1><strong>COMANDA DE PEDIDO</strong></div><div><p><b>Pedido:</b> {data(ficha.pedido)}</p><p><b>Entrega:</b> {data(ficha.entrega)}</p></div></header>
       <section className={styles.identificacao}>
