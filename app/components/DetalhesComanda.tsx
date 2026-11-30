@@ -61,7 +61,7 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
       </div>}
       {!editavel && Boolean(dados.itens?.length) && <div>
         <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-blue-300">Descrição dos itens</p>
-        <ul className="space-y-1">{dados.itens!.map((item, indice) => <li key={indice} className="rounded-lg border border-sky-300/30 bg-sky-300/20 px-2 py-1.5 text-xs text-sky-100"><span className="font-bold">{item.quantidade} × </span><span className="whitespace-pre-wrap break-words">{item.descricao}</span>{mostrarValores && item.valorUnitarioCentavos != null && <span className="block text-sky-100/70">Unitário: {(item.valorUnitarioCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}</li>)}</ul>
+        <ul className="space-y-1">{dados.itens!.map((item, indice) => <li key={indice} className="rounded-lg border border-sky-300/30 bg-sky-300/20 px-2 py-1.5 text-xs text-sky-100"><span className="font-bold">{String(item.quantidade).padStart(2, "0")} - </span><span className="whitespace-pre-wrap break-words">{item.descricao}</span>{mostrarValores && item.valorUnitarioCentavos != null && <span className="block text-sky-100/70">Unitário: {(item.valorUnitarioCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}</li>)}</ul>
       </div>}
       <section className="rounded-lg border border-zinc-700 bg-zinc-950/50">
         <button type="button" onClick={() => setModelagemAberta((atual) => !atual)} aria-expanded={modelagemAberta} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-xs font-bold text-zinc-200">
