@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { doc, getDoc, getFirestore } from "firebase/firestore";
+import app from "../../../firebase/config";
+import type { Ficha } from "../../lib/helpers";
+import styles from "./print.module.css";
+
+const moeda = (centavos: number) => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const data = (valor?: string) => /^\d{4}-\d{2}-\d{2}$/.test(valor || "") ? valor!.split("-").reverse().join("/") : "—";
+
+export default function ComandaImpressao() {
+  const { id } = useParams<{ id: string }>();
+  const [ficha, setFicha] = useState<Ficha | null>(null);
+  const [estado, setEstado] = useState<"carregando" | "pronto" | "erro">("carregando");
+
+  useEffect(() => {
+    let ativo = true;
+    getDoc(doc(getFirestore(app), "fichas", id)).then((resultado) => {
+      if (!ativo) return;
+      if (!resultado.exists()) { setEstado("erro"); return; }
+      setFicha({ ...resultado.data() as Ficha, id: resultado.id });
+      setEstado("pronto");
+    }).catch(() => { if (ativo) setEstado("erro"); });
+    return () => { ativo = false; };
+  }, [id]);
+
+  if (estado !== "pronto" || !ficha) return <main className={styles.aviso}>{estado === "carregando" ? "Carregando comanda..." : "Não foi possível carregar esta comanda."}</main>;
+
+  const detalhes = ficha.detalhesComanda;
+  const itens = detalhes?.itens || [];
+  const grupos = [
+    { titulo: "Modelagem", valores: detalhes?.modelagens || [] },
+    { titulo: "Tecido", valores: (detalhes?.tecidos || []).map((valor) => valor === "Outro" && detalhes?.outroTecido?.trim() ? `Outro: ${detalhes.outroTecido.trim()}` : valor) },
+    { titulo: "Acabamento", valores: detalhes?.acabamentos || [] },
+    { titulo: "Gola", valores: detalhes?.golas || [] },
+  ];
+  if (detalhes?.outroTecido?.trim() && !(detalhes.tecidos || []).includes("Outro")) grupos[1].valores.push(`Outro: ${detalhes.outroTecido.trim()}`);
+  const pagamentos = ficha.pagamentos || [];
+  const totalPago = pagamentos.reduce((total, pagamento) => total + pagamento.valorCentavos, 0);
+
+  return <main className={styles.tela}>
+    <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A5 na impressão. A comanda não é enviada nem salva pelo aplicativo.</p></div>
+    <article className={styles.comanda}>
+      <header className={styles.cabecalho}><div><h1>SENAGRAFF</h1><strong>COMANDA DE PEDIDO</strong></div><div><p><b>Pedido:</b> {data(ficha.pedido)}</p><p><b>Entrega:</b> {data(ficha.entrega)}</p></div></header>
+      <section className={styles.identificacao}>
+        <p><b>Cliente:</b> {ficha.cliente || "—"}</p>
+        <p><b>Contato / código:</b> {ficha.email || "—"}</p>
+        <div className={styles.duasColunas}><p><b>Vendedor(a):</b> {ficha.vendedor || "—"}</p><p><b>Designer:</b> {ficha.designer || "—"}</p></div>
+        <p><b>Observação:</b> {ficha.observacao || "—"}</p>
+      </section>
+      <h2 className={styles.titulo}>DESCRIÇÃO DOS ITENS</h2>
+      <table className={styles.tabela}><thead><tr><th>QTD.</th><th>DESCRIÇÃO</th><th>V. UNIT.</th><th>TOTAL</th></tr></thead><tbody>
+        {itens.length ? itens.map((item, indice) => <tr key={indice}><td>{String(item.quantidade).padStart(2, "0")}</td><td className={styles.descricao}>{item.descricao}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.valorUnitarioCentavos) : "—"}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.quantidade * item.valorUnitarioCentavos) : "—"}</td></tr>) : <tr><td colSpan={4} className={styles.vazio}>Nenhum item descrito.</td></tr>}
+      </tbody></table>
+      <section className={styles.grupos}>{grupos.map((grupo) => <div key={grupo.titulo}><h2>{grupo.titulo}</h2><p>{grupo.valores.length ? grupo.valores.join(", ") : "Não informado"}</p></div>)}</section>
+      <section className={styles.financeiro}><p><b>Valor total do pedido:</b> {ficha.valorTotalCentavos != null ? moeda(ficha.valorTotalCentavos) : "Não informado"}</p><p><b>Total recebido:</b> {pagamentos.length ? moeda(totalPago) : "Não informado"}</p>{pagamentos.length > 0 && <p><b>Recebimentos:</b> {pagamentos.map((pagamento) => `${data(pagamento.data)} — ${moeda(pagamento.valorCentavos)}`).join("; ")}</p>}</section>
+      <p className={styles.rodape}>Comanda informativa · Dados registrados no pedido</p>
+    </article>
+  </main>;
+}

@@ -1,0 +1,36 @@
+@page { size: A5 portrait; margin: 8mm; }
+
+.tela { min-height: 100vh; padding: 18px; background: #e2e8f0; color: #111; font-family: Arial, sans-serif; }
+.aviso { padding: 24px; color: #fff; }
+.acoes { max-width: 132mm; margin: 0 auto 12px; font-size: 12px; color: #334155; }
+.acoes button { padding: 10px 16px; border: 0; border-radius: 8px; background: #155dfc; color: white; font-weight: bold; cursor: pointer; }
+.acoes p { margin-top: 8px; }
+.comanda { width: 100%; max-width: 132mm; margin: auto; padding: 6mm; background: #fff; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+.cabecalho { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #333; padding: 6px; }
+.cabecalho h1 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1; }
+.cabecalho strong { font-size: 9px; letter-spacing: .05em; }
+.cabecalho p, .identificacao p, .financeiro p { margin: 2px 0; }
+.identificacao { border: 1px solid #333; border-top: 0; padding: 5px 6px; white-space: pre-wrap; }
+.duasColunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.titulo { margin: 7px 0 3px; font-size: 10px; font-weight: bold; }
+.tabela { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
+.tabela th, .tabela td { border: 1px solid #555; padding: 4px; text-align: left; vertical-align: top; }
+.tabela th { background: #e5e7eb; font-weight: bold; }
+.tabela th:first-child { width: 11%; }
+.tabela th:nth-child(2) { width: 53%; }
+.tabela th:nth-child(3), .tabela th:nth-child(4) { width: 18%; }
+.descricao { white-space: pre-wrap; }
+.vazio { color: #555; }
+.grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 7px; }
+.grupos div { border: 1px solid #777; padding: 4px 5px; break-inside: avoid; }
+.grupos h2 { margin: 0 0 2px; font-size: 9px; font-weight: bold; text-transform: uppercase; }
+.grupos p { margin: 0; }
+.financeiro { margin-top: 7px; border: 1px solid #555; padding: 5px 6px; break-inside: avoid; }
+.rodape { margin: 7px 0 0; color: #555; font-size: 8px; text-align: center; }
+@media print {
+  .tela { min-height: 0; padding: 0; background: #fff; }
+  .acoes { display: none; }
+  .comanda { max-width: none; margin: 0; padding: 0; }
+  .tabela thead { display: table-header-group; }
+  .tabela tr { break-inside: avoid; }
+}

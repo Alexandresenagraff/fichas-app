@@ -8,6 +8,7 @@ import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda, { novaComanda } from "../components/DetalhesComanda";
+import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
 import { prepararSireneExtrema, tocarSireneExtrema } from "../lib/notificationSounds";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
@@ -562,6 +563,7 @@ function ComercialContent() {
                 )}
 
                 <div className="mt-2"><DetalhesComanda valor={ficha.detalhesComanda} mostrarValores /></div>
+                <ImprimirComanda id={ficha.id} />
 
                 {ficha.valorTotalCentavos != null && (() => {
                   const recebido = (ficha.pagamentos || []).reduce((soma, pagamento) => soma + pagamento.valorCentavos, 0);

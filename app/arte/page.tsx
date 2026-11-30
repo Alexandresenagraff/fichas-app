@@ -8,6 +8,7 @@ import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda from "../components/DetalhesComanda";
+import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
 
 import app from "../../firebase/config";
@@ -400,6 +401,7 @@ function ArteContent() {
         )}
 
         <div className="mb-2"><DetalhesComanda valor={ficha.detalhesComanda} /></div>
+        <ImprimirComanda id={ficha.id} />
 
         {ficha.observacao && (
           <div className="bg-zinc-900/60 rounded-xl p-2.5 mb-3 text-xs text-zinc-400 border border-zinc-800/40">
