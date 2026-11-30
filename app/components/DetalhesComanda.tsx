@@ -69,7 +69,7 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
         </button>
         {modelagemAberta && <div className="border-t border-zinc-700 p-2">
           {editavel && <p className="mb-2 text-xs text-zinc-400">Marque todas as opções que se aplicam ao pedido.</p>}
-          <div className="grid grid-cols-2 gap-x-2 gap-y-1 @lg:grid-cols-4">
+          {editavel ? <div className="grid grid-cols-2 gap-x-2 gap-y-1 @lg:grid-cols-4">
             {grupos.map(({ chave, titulo, opcoes }) => <fieldset key={chave} className="min-w-0">
               <legend className="mb-1 text-[10px] font-bold uppercase tracking-wide text-blue-300">{titulo}</legend>
               {opcoes.map((opcao) => <label key={opcao} className={`flex min-h-7 items-center gap-1.5 text-xs ${editavel ? "cursor-pointer" : ""}`}>
@@ -80,7 +80,22 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
                 ? <label className="mt-1 block text-xs text-zinc-400">Qual tecido?<input type="text" value={dados.outroTecido || ""} onChange={(event) => onChange?.({ ...dados, outroTecido: event.target.value })} className="mt-1 w-full rounded-lg border border-zinc-700 bg-black px-2 py-2 text-xs text-white" /></label>
                 : dados.outroTecido?.trim() && <p className="mt-1 break-words text-xs text-zinc-300">{dados.outroTecido}</p>)}
             </fieldset>)}
-          </div>
+          </div> : <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+            {([grupos[0], grupos[2], grupos[1], grupos[3]] as const).map(({ chave, titulo }) => {
+              const selecionados = (dados[chave] || []).map((opcao) =>
+                chave === "tecidos" && opcao === "Outro" && dados.outroTecido?.trim()
+                  ? `Outro: ${dados.outroTecido.trim()}`
+                  : opcao
+              );
+              if (chave === "tecidos" && dados.outroTecido?.trim() && !(dados.tecidos || []).includes("Outro")) {
+                selecionados.push(`Outro: ${dados.outroTecido.trim()}`);
+              }
+              return <div key={chave} className="min-w-0">
+                <dt className="text-[10px] font-bold uppercase tracking-wide text-blue-300">{titulo}</dt>
+                <dd className="mt-0.5 break-words text-xs text-zinc-200">{selecionados.length ? selecionados.join(", ") : "Não informado"}</dd>
+              </div>;
+            })}
+          </dl>}
         </div>}
       </section>
     </div>}
