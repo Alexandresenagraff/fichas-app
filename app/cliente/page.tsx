@@ -21,6 +21,7 @@ const db = getFirestore(app);
 
 function situacaoCliente(pedido: Ficha): { texto: string; indice: number | null } {
   if (pedido.entregaStatus) return { texto: pedido.retirada ? "Disponível para retirada" : pedido.envio ? "Enviado ao destinatário" : "Pedido finalizado", indice: null };
+  if (pedido.costuraConcluida && pedido.controleTransporteCostura && !pedido.retornoCosturaConfirmado) return { texto: "Em produção", indice: null };
   const etapa = etapaDaFicha(pedido);
   const situacoes = {
     arteParaCriar: { texto: "Arte em criação", indice: 1 },

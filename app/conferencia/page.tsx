@@ -2,26 +2,28 @@
 
 import { Check } from "lucide-react";
 import app from "../../firebase/config";
-import { getFirestore, doc, updateDoc } from "firebase/firestore";
+import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
-import { Ficha, formatarDataHora } from "../lib/helpers";
+import { Ficha, formatarDataHora, prontoParaConferencia } from "../lib/helpers";
 
 const db = getFirestore(app);
 
-const entryCondition = (ficha: Ficha) => ficha.costuraConcluida === true;
+const entryCondition = (ficha: Ficha) => prontoParaConferencia(ficha);
 const pendingCondition = (ficha: Ficha) =>
-  ficha.costuraConcluida === true && ficha.conferencia === false;
+  prontoParaConferencia(ficha) && ficha.conferencia === false;
 const completedCondition = (ficha: Ficha) => ficha.conferencia === true;
 
 async function marcarConferido(id: string) {
   try {
-    await updateDoc(doc(db, "fichas", id), {
-      conferencia: true,
-      conferenciaData: formatarDataHora(),
+    await runTransaction(db, async (transacao) => {
+      const ref = doc(db, "fichas", id);
+      const snapshot = await transacao.get(ref);
+      if (!snapshot.exists() || !prontoParaConferencia(snapshot.data() as Ficha)) throw new Error("Confirme o recolhimento do material antes da conferência.");
+      transacao.update(ref, { conferencia: true, conferenciaData: formatarDataHora() });
     });
   } catch (error) {
     console.error(error);
-    alert("Erro ao atualizar");
+    alert(error instanceof Error ? error.message : "Erro ao atualizar");
   }
 }
 

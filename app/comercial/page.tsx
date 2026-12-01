@@ -231,6 +231,7 @@ function ComercialContent() {
         prensa: false,
         corte: false,
         costura: false,
+        controleTransporteCostura: true,
         costureiroPaulo: false,
         costureiroCelina: false,
         costuraConcluida: false,

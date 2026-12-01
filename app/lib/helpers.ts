@@ -76,6 +76,12 @@ export interface Ficha {
   corteData?: string;
   costura: boolean;
   costuraData?: string;
+  controleTransporteCostura?: boolean;
+  costuraEnviadaPor?: string;
+  costuraConcluidaData?: string;
+  retornoCosturaConfirmado?: boolean;
+  retornoCosturaPor?: string;
+  retornoCosturaData?: string;
   costureiroPaulo: boolean;
   costureiroCelina: boolean;
   costuraConcluida: boolean;
@@ -102,6 +108,11 @@ export function atribuicaoDoCostureiro(costureiro: Costureiro) {
   };
 }
 
+// Pedidos concluídos no fluxo anterior continuam disponíveis para conferência.
+export function prontoParaConferencia(ficha: Ficha): boolean {
+  return Boolean(ficha.costuraConcluida && (ficha.controleTransporteCostura !== true || ficha.retornoCosturaConfirmado));
+}
+
 export function formatarDataHora(): string {
   const agora = new Date();
   const dia = String(agora.getDate()).padStart(2, "0");
@@ -115,7 +126,7 @@ export function formatarDataHora(): string {
 export function etapaDaFicha(ficha: Ficha): Etapa | null {
   if (ficha.entregaStatus) return null;
   if (ficha.conferencia) return "entrega";
-  if (ficha.costuraConcluida) return "conferencia";
+  if (prontoParaConferencia(ficha)) return "conferencia";
   if (ficha.costura) return "costura";
   if (ficha.corte) return "costura";
   if (ficha.prensa) return "corte";
@@ -128,6 +139,8 @@ export function etapaDaFicha(ficha: Ficha): Etapa | null {
 }
 
 export function validarAlteracaoEtapa(ficha: Ficha, campo: keyof Ficha, ativar: boolean): string | null {
+  if (ativar && campo === "conferencia" && ficha.controleTransporteCostura === true && !ficha.retornoCosturaConfirmado) return "Confirme o recolhimento do material antes da conferência.";
+  if (!ativar && campo === "costuraConcluida" && ficha.retornoCosturaConfirmado) return "O material já foi recebido de volta; não é possível desfazer a costura por aqui.";
   const etapas: Array<{ campo: keyof Ficha; nome: string; requisito?: keyof Ficha; requisitoNome?: string }> = [
     { campo: "venda", nome: "venda" },
     { campo: "arte", nome: "arte", requisito: "venda", requisitoNome: "a venda" },

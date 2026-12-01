@@ -34,8 +34,8 @@ function statusAtual(ficha: Ficha): { completed: string; next: string; finalizad
     return { completed: "ENVIADO AO DESTINATÁRIO", next: "PEDIDO FINALIZADO", finalizado: true };
   }
   if (ficha.conferencia) return { completed: "CONFERIDO E EMBALADO", next: "AGUARDANDO ENVIO" };
-  if (ficha.costuraConcluida) return { completed: "COSTURA CONCLUÍDA", next: "AGUARDANDO CONFERÊNCIA" };
-  if (ficha.corte) return { completed: "CORTADO", next: "AGUARDANDO COSTURA" };
+  if (ficha.costuraConcluida) return { completed: "COSTURA CONCLUÍDA", next: ficha.controleTransporteCostura && !ficha.retornoCosturaConfirmado ? "AGUARDANDO RECOLHIMENTO" : "AGUARDANDO CONFERÊNCIA" };
+  if (ficha.corte) return { completed: "CORTADO", next: ficha.costura || ficha.costureiroPaulo || ficha.costureiroCelina ? "AGUARDANDO COSTURA" : "AGUARDANDO ENVIO PARA COSTURA" };
   if (ficha.prensa) return { completed: "PRENSAGEM CONCLUÍDA", next: "AGUARDANDO CORTE" };
   if (ficha.impressao) return { completed: "IMPRESSO", next: "AGUARDANDO PRENSAGEM" };
   if (ficha.exportacao) return { completed: "EXPORTADO", next: "AGUARDANDO IMPRESSÃO" };
@@ -729,7 +729,11 @@ function HomeContent() {
                               ativo={!!ficha.costura}
                               data={ficha.costuraData}
                               onClick={() => alterarStatus(ficha.id || "", "costura", !!ficha.costura)}
+                              disabled
                             />
+
+                            {ficha.costuraEnviadaPor && <p className="px-3 text-[10px] text-zinc-400">Levado por: {ficha.costuraEnviadaPor}{ficha.costuraData ? ` · ${ficha.costuraData}` : ""}</p>}
+                            {ficha.retornoCosturaConfirmado && <p className="px-3 text-[10px] text-zinc-400">Recolhido por: {ficha.retornoCosturaPor || "Não informado"}{ficha.retornoCosturaData ? ` · ${ficha.retornoCosturaData}` : ""}</p>}
 
                             {ficha.costura && (
                               <div className="ml-4 pl-3 border-l border-zinc-800 space-y-2 animate-[slideDown_0.15s_ease-out]">
@@ -740,12 +744,14 @@ function HomeContent() {
                                   label="PAULO"
                                   ativo={!!ficha.costureiroPaulo}
                                   onClick={() => selecionarCostureiro(ficha.id || "", "paulo")}
+                                  disabled
                                 />
 
                                 <StatusToggle
                                   label="CELINA"
                                   ativo={!!ficha.costureiroCelina}
                                   onClick={() => selecionarCostureiro(ficha.id || "", "celina")}
+                                  disabled
                                 />
 
                                 {(ficha.costureiroPaulo || ficha.costureiroCelina) && (
@@ -753,6 +759,7 @@ function HomeContent() {
                                     label={ficha.costuraConcluida ? "COSTURA CONCLUÍDA" : "AGUARDANDO COSTURA"}
                                     ativo={!!ficha.costuraConcluida}
                                     onClick={() => alterarStatus(ficha.id || "", "costuraConcluida", !!ficha.costuraConcluida)}
+                                    disabled
                                   />
                                 )}
                               </div>

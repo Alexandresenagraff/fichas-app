@@ -7,6 +7,7 @@ interface StatusToggleProps {
   ativo: boolean;
   data?: string;
   onClick: () => void;
+  disabled?: boolean;
 }
 
 export default function StatusToggle({
@@ -14,6 +15,7 @@ export default function StatusToggle({
   ativo,
   data,
   onClick,
+  disabled = false,
 }: StatusToggleProps) {
   return (
     <div className="flex items-center justify-between w-full min-w-0 bg-zinc-900 border border-zinc-800/80 rounded-xl px-3.5 py-2.5 transition-all duration-200 hover:border-zinc-700/60 shadow-xs">
@@ -34,9 +36,10 @@ export default function StatusToggle({
 
         <button
           onClick={onClick}
+          disabled={disabled}
           role="switch"
           aria-checked={ativo}
-          className="relative h-5 w-9 shrink-0 bg-zinc-800 rounded-full cursor-pointer focus:ring-1 focus:ring-lime-500/50 outline-none transition-all duration-200 hover:scale-105 active:scale-95"
+          className="relative h-5 w-9 shrink-0 bg-zinc-800 rounded-full cursor-pointer focus:ring-1 focus:ring-lime-500/50 outline-none transition-all duration-200 hover:scale-105 active:scale-95 disabled:cursor-default disabled:opacity-70"
         >
           <div
             className={`absolute top-1 w-3 h-3 rounded-full transition-all duration-200 ease-out ${

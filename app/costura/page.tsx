@@ -4,34 +4,26 @@ import { Suspense, useCallback } from "react";
 import { Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import app from "../../firebase/config";
-import { getFirestore, doc, updateDoc } from "firebase/firestore";
+import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
 import ProblemaPedido from "../components/ProblemaPedido";
-import { atribuicaoDoCostureiro, type Costureiro, Ficha, formatarDataHora } from "../lib/helpers";
+import { type Costureiro, Ficha, formatarDataHora } from "../lib/helpers";
 
 const db = getFirestore(app);
 
-async function selecionarCostureiro(
-  id: string,
-  costureiro: Costureiro
-) {
+async function marcarCosturaConcluida(id: string, costureiro?: Costureiro) {
   try {
-    await updateDoc(doc(db, "fichas", id), atribuicaoDoCostureiro(costureiro));
-  } catch (error) {
-    console.error(error);
-    alert("Erro ao atualizar");
-  }
-}
-
-async function marcarCosturaConcluida(id: string) {
-  try {
-    await updateDoc(doc(db, "fichas", id), {
-      costuraConcluida: true,
-      costuraData: formatarDataHora(),
+    await runTransaction(db, async (transacao) => {
+      const ref = doc(db, "fichas", id);
+      const snapshot = await transacao.get(ref);
+      if (!snapshot.exists()) throw new Error("Pedido não encontrado.");
+      const ficha = snapshot.data() as Ficha;
+      if (!ficha.corte || ficha.costuraConcluida || (!ficha.costureiroPaulo && !ficha.costureiroCelina) || (costureiro === "paulo" && !ficha.costureiroPaulo) || (costureiro === "celina" && !ficha.costureiroCelina) || (ficha.controleTransporteCostura === true && !ficha.costura)) throw new Error("O pedido ainda não foi entregue para este costureiro ou já foi concluído.");
+      transacao.update(ref, { costura: true, costuraConcluida: true, costuraConcluidaData: formatarDataHora(), controleTransporteCostura: true, retornoCosturaConfirmado: false });
     });
   } catch (error) {
     console.error(error);
-    alert("Erro ao atualizar");
+    alert(error instanceof Error ? error.message : "Erro ao atualizar");
   }
 }
 
@@ -45,7 +37,8 @@ function CosturaContent() {
 
   const pertenceAoCostureiro = useCallback(
     (ficha: Ficha) => {
-      if (!costureiro) return true;
+      if (ficha.controleTransporteCostura === true && !ficha.costura) return false;
+      if (!costureiro) return Boolean(ficha.costureiroPaulo || ficha.costureiroCelina);
       return costureiro === "celina" ? ficha.costureiroCelina : ficha.costureiroPaulo;
     },
     [costureiro]
@@ -77,35 +70,12 @@ function CosturaContent() {
       actionRenderer={(ficha: Ficha) => (
         <div className="space-y-3">
           <ProblemaPedido ficha={ficha} />
-          {!costureiro && <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => selecionarCostureiro(ficha.id || "", "paulo")}
-              className={`rounded-xl py-2 text-xs font-bold transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] cursor-pointer ${
-                ficha.costureiroPaulo
-                  ? "bg-pink-600 text-white shadow-md"
-                  : "bg-zinc-900 border border-zinc-800 text-zinc-400 hover:bg-zinc-800"
-              }`}
-            >
-              PAULO
-            </button>
-            <button
-              onClick={() => selecionarCostureiro(ficha.id || "", "celina")}
-              className={`rounded-xl py-2 text-xs font-bold transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] cursor-pointer ${
-                ficha.costureiroCelina
-                  ? "bg-pink-600 text-white shadow-md"
-                  : "bg-zinc-900 border border-zinc-800 text-zinc-400 hover:bg-zinc-800"
-              }`}
-            >
-              CELINA
-            </button>
-          </div>}
-
-          <button
-            onClick={() => marcarCosturaConcluida(ficha.id || "")}
+          {!ficha.costuraConcluida && <button
+            onClick={() => marcarCosturaConcluida(ficha.id || "", costureiro)}
             className="w-full bg-pink-600 hover:bg-pink-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
           >
             <Check size={14} /> COSTURA CONCLUÍDA
-          </button>
+          </button>}
         </div>
       )}
     />
