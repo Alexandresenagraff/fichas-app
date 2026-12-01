@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { RotateCw, Pencil, Trash2, Save, X, Eye, EyeOff, Plus, AlertTriangle, Clock3, CheckCircle2, Search } from "lucide-react";
+import { RotateCw, Pencil, Trash2, Save, X, Eye, EyeOff, AlertTriangle, Clock3, CheckCircle2, Search } from "lucide-react";
 
 import app from "../../firebase/config";
 import { atribuicaoDoCostureiro, formatarDataHora, categoriaDaFicha, etapaDaFicha, validarAlteracaoEtapa, porcentagemPedido, Ficha, type Costureiro, CategoriaPedido as FiltroPedidos } from "../lib/helpers";
@@ -314,12 +314,6 @@ function HomeContent() {
       <div className="relative max-w-md mx-auto px-3">
         <div className="flex items-center justify-between mt-5 mb-4 px-1">
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">ETAPAS DE PEDIDOS</h1>
-          <button
-            onClick={() => window.location.href = "/comercial"}
-            className="bg-blue-600 hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-200 rounded-xl px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg"
-          >
-            <Plus size={14} /> Novo
-          </button>
         </div>
 
         {/* PESQUISA */}
