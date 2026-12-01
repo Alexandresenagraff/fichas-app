@@ -619,20 +619,6 @@ function ArteContent() {
           )}
         </div>
 
-        {designerAtivo && <ListaVisual fichas={fichasFinanceiras.filter((ficha) => normalizarTexto(ficha.designer) === normalizarTexto(designerAtivo))} />}
-
-        {designerAtivo && <section className="mb-3">
-          <button type="button" onClick={() => setFinanceiroAberto((aberto) => !aberto)} aria-expanded={financeiroAberto} aria-controls="financeiro-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
-            <span>CONTADOR FINANCEIRO</span>{financeiroAberto ? <EyeOff size={17} aria-label="Recolher contador financeiro" /> : <Eye size={17} aria-label="Visualizar contador financeiro" />}
-          </button>
-          <div id="financeiro-designer" hidden={!financeiroAberto} className="mt-2 space-y-2 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-200">
-            <label className="block">Mês dos pedidos<input type="month" value={mesFinanceiro} onChange={(event) => setMesFinanceiro(event.target.value)} className="mt-1 block w-full max-w-60 rounded-lg bg-black p-2 text-white" /></label>
-            <p>Pedidos com valor: <strong>{pedidosFinanceiros.length}</strong></p>
-            <p>Valor total dos pedidos: <strong className="text-base text-white">{(totalFinanceiro / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></p>
-            <p className="text-zinc-400">Pela data do pedido; sem data, pela data de lançamento.</p>
-          </div>
-        </section>}
-
         {designerAtivo && (
           <section className="mb-3">
             <button type="button" onClick={() => setFiltrosAbertos((aberto) => !aberto)} aria-expanded={filtrosAbertos} aria-controls="filtros-pedidos-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
@@ -720,6 +706,20 @@ function ArteContent() {
             </div>
           </section>
         )}
+
+        {designerAtivo && <ListaVisual fichas={fichasFinanceiras.filter((ficha) => normalizarTexto(ficha.designer) === normalizarTexto(designerAtivo))} />}
+
+        {designerAtivo && <section className="mb-3">
+          <button type="button" onClick={() => setFinanceiroAberto((aberto) => !aberto)} aria-expanded={financeiroAberto} aria-controls="financeiro-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
+            <span>RELATÓRIOS FINANCEIROS</span>{financeiroAberto ? <EyeOff size={17} aria-label="Recolher relatórios financeiros" /> : <Eye size={17} aria-label="Visualizar relatórios financeiros" />}
+          </button>
+          <div id="financeiro-designer" hidden={!financeiroAberto} className="mt-2 space-y-2 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-200">
+            <label className="block">Mês dos pedidos<input type="month" value={mesFinanceiro} onChange={(event) => setMesFinanceiro(event.target.value)} className="mt-1 block w-full max-w-60 rounded-lg bg-black p-2 text-white" /></label>
+            <p>Pedidos com valor: <strong>{pedidosFinanceiros.length}</strong></p>
+            <p>Valor total dos pedidos: <strong className="text-base text-white">{(totalFinanceiro / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></p>
+            <p className="text-zinc-400">Pela data do pedido; sem data, pela data de lançamento.</p>
+          </div>
+        </section>}
 
         {/* ABAS */}
         {!designerAtivo && <div className="grid grid-cols-3 gap-2 mb-3">
