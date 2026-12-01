@@ -78,7 +78,7 @@ export default function Inicio() {
     <main className="min-h-screen bg-slate-800 pb-28 text-slate-900">
       <CabecalhoSenagraff />
       <div className="relative mx-auto max-w-5xl px-3 pb-6 sm:px-6">
-        <MuralRecados />
+        <MuralRecados sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && !ficha.conferencia && !ficha.entregaStatus)} />
 
         <section className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-4" aria-label="Resumo dos pedidos">
           {indicadores.map(({ label, value, Icon, className }) => (
