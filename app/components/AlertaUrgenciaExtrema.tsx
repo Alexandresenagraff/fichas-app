@@ -4,13 +4,20 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { collection, getFirestore, onSnapshot, query, where } from "firebase/firestore";
 import { X } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import app from "../../firebase/config";
 import type { Ficha } from "../lib/helpers";
+import { destinoUrgencia, urgenciaPertenceAoAmbiente } from "../lib/urgenciaPorSetor";
 import { prepararSireneExtrema, tocarSireneExtrema } from "../lib/notificationSounds";
 
 export default function AlertaUrgenciaExtrema() {
   const router = useRouter();
+  const pathname = usePathname();
+  const parametros = useSearchParams();
+  const designer = parametros.get("designer") || "";
+  const vendedor = parametros.get("vendedor") || "";
+  const costureiro = parametros.get("costureiro") || "";
+  const inicio = pathname === "/inicio";
   const [pedidos, setPedidos] = useState<Ficha[]>([]);
   const [listaAberta, setListaAberta] = useState(false);
   const [posicao, setPosicao] = useState<{ x: number; y: number } | null>(null);
@@ -30,17 +37,19 @@ export default function AlertaUrgenciaExtrema() {
   useEffect(() => {
     const consulta = query(collection(getFirestore(app), "fichas"), where("urgenciaExtrema", "==", true));
     let carregamentoInicial = true;
+    let anteriores = new Map<string, Ficha>();
     return onSnapshot(consulta, (snapshot) => {
-      if (!carregamentoInicial) {
-        snapshot.docChanges().forEach((alteracao) => {
-          const ficha = alteracao.doc.data() as Ficha;
-          if (alteracao.type === "added" && !ficha.conferencia && !ficha.entregaStatus) void tocarSireneExtrema(alteracao.doc.id);
-        });
+      const atuais = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Ficha);
+      const pertence = (ficha: Ficha) => urgenciaPertenceAoAmbiente(ficha, pathname, designer, vendedor, costureiro);
+      if (!carregamentoInicial && !inicio) {
+        const chegou = atuais.find((ficha) => ficha.id && pertence(ficha) && (!anteriores.has(ficha.id) || !pertence(anteriores.get(ficha.id)!)));
+        if (chegou?.id) void tocarSireneExtrema(chegou.id, false);
       }
       carregamentoInicial = false;
-      setPedidos(snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Ficha).filter((ficha) => !ficha.conferencia && !ficha.entregaStatus));
+      anteriores = new Map(atuais.filter((ficha) => ficha.id).map((ficha) => [ficha.id!, ficha]));
+      setPedidos(atuais.filter((ficha) => inicio ? Boolean(destinoUrgencia(ficha)) : pertence(ficha)));
     }, (error) => console.error("Erro ao carregar alertas de urgência extrema:", error));
-  }, []);
+  }, [pathname, designer, vendedor, costureiro, inicio]);
 
   function abrirPedido(id: string) {
     setListaAberta(false);
@@ -74,13 +83,13 @@ export default function AlertaUrgenciaExtrema() {
   if (pedidos.length === 0) return null;
 
   return <>
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 shadow-[inset_0_0_75px_18px_rgba(239,35,45,0.55)] motion-safe:animate-pulse" />
+    {!inicio && <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 shadow-[inset_0_0_75px_18px_rgba(239,35,45,0.55)] motion-safe:animate-pulse" />}
     <button type="button" aria-label={`${pedidos.length} ${pedidos.length === 1 ? "pedido com urgência extrema" : "pedidos com urgência extrema"}. Toque para visualizar ou arraste para mover.`} title="Pedidos com urgência extrema" onPointerDown={iniciarArrasto} onPointerMove={mover} onPointerUp={terminarArrasto} onPointerCancel={() => { ignorarClique.current = true; arrasto.current = null; }} onClick={() => {
       if (ignorarClique.current) { ignorarClique.current = false; return; }
       if (pedidos.length === 1 && pedidos[0].id) abrirPedido(pedidos[0].id);
       else setListaAberta(true);
-    }} style={posicao ? { left: posicao.x, top: posicao.y } : undefined} className={`fixed z-40 flex h-16 w-16 touch-none select-none items-center justify-center bg-transparent motion-safe:animate-pulse ${posicao ? "" : "bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4"}`}>
-      <Image src="/sirene-urgencia.png" alt="" width={64} height={64} unoptimized draggable={false} className="h-16 w-16 object-contain" />
+    }} style={posicao ? { left: posicao.x, top: posicao.y } : undefined} className={`fixed z-40 flex h-16 w-16 touch-none select-none items-center justify-center bg-transparent ${inicio ? "" : "motion-safe:animate-pulse"} ${posicao ? "" : "bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4"}`}>
+      <Image src="/sirene-urgencia.png" alt="" width={64} height={64} unoptimized draggable={false} className={`${inicio ? "h-12 w-12" : "h-16 w-16"} object-contain`} />
       {pedidos.length > 1 && <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 text-xs font-bold text-red-800">{pedidos.length}</span>}
     </button>
     {listaAberta && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4" onClick={() => setListaAberta(false)}>
