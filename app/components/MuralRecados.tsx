@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { Check, ThumbsUp, X } from "lucide-react";
 import Image from "next/image";
-import { collection, doc, getFirestore, onSnapshot, serverTimestamp, updateDoc, type Timestamp } from "firebase/firestore";
+import { collection, doc, getFirestore, onSnapshot, query, serverTimestamp, updateDoc, where, type Timestamp } from "firebase/firestore";
 import app from "../../firebase/config";
 
 type Recado = { id: string; cliente: string; setor: string; mensagem: string; visto: boolean; resolvido: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
 const db = getFirestore(app);
 
-export default function MuralRecados({ sireneAtiva = false }: { sireneAtiva?: boolean }) {
+export default function MuralRecados({ sireneAtiva = false, designer }: { sireneAtiva?: boolean; designer?: string }) {
   const [recados, setRecados] = useState<Recado[]>([]);
   const [aberto, setAberto] = useState(false);
   const [historico, setHistorico] = useState(false);
@@ -22,10 +22,16 @@ export default function MuralRecados({ sireneAtiva = false }: { sireneAtiva?: bo
     return () => window.clearInterval(timer);
   }, []);
 
-  useEffect(() => onSnapshot(collection(db, "recados_producao"), (snapshot) => {
+  useEffect(() => {
+    const destinatario = designer?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+    const consulta = destinatario
+      ? query(collection(db, "recados_producao"), where("destinatarioDesigner", "==", destinatario))
+      : query(collection(db, "recados_producao"), where("setor", "==", "Costura"));
+    return onSnapshot(consulta, (snapshot) => {
     setRecados(snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Recado).sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0)));
     setErro("");
-  }, () => setErro("Não foi possível carregar os recados.")), []);
+    }, () => setErro("Não foi possível carregar os recados."));
+  }, [designer]);
 
   async function atualizar(recado: Recado, acao: "visto" | "resolvido") {
     if (atualizando) return;
@@ -49,7 +55,7 @@ export default function MuralRecados({ sireneAtiva = false }: { sireneAtiva?: bo
       {pendentes.length > 0 && <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white" aria-label={`${pendentes.length} recados pendentes`}>{pendentes.length}</span>}
     </button>}
     {aberto && <div id="mural-recados" className={`fixed left-4 z-50 max-h-[55vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-slate-600 bg-slate-900 p-3 text-white shadow-xl ${sireneAtiva ? "bottom-[calc(13rem+env(safe-area-inset-bottom))]" : "bottom-[calc(9rem+env(safe-area-inset-bottom))]"}`}>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold">{historico ? "RECADOS RESOLVIDOS" : "RECADOS PENDENTES"}</p><div className="flex items-center gap-2"><button type="button" onClick={() => setHistorico((atual) => !atual)} className="min-h-9 text-xs font-semibold text-sky-300">{historico ? "Ver pendentes" : "Ver resolvidos"}</button><button type="button" onClick={() => setAberto(false)} aria-label="Fechar recados" className="p-2 text-slate-300"><X size={16} /></button></div></div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold">{designer ? (historico ? "CORREÇÕES RESOLVIDAS" : "CORREÇÕES DA PRENSA") : (historico ? "RECADOS RESOLVIDOS" : "RECADOS PENDENTES")}</p><div className="flex items-center gap-2"><button type="button" onClick={() => setHistorico((atual) => !atual)} className="min-h-9 text-xs font-semibold text-sky-300">{historico ? "Ver pendentes" : "Ver resolvidos"}</button><button type="button" onClick={() => setAberto(false)} aria-label="Fechar recados" className="p-2 text-slate-300"><X size={16} /></button></div></div>
       {erro && <p role="alert" className="mb-2 text-xs text-red-300">{erro}</p>}
       {!exibidos.length ? <p className="py-2 text-xs text-slate-400">{historico ? "Nenhum recado resolvido." : "Nenhum recado pendente."}</p> : <ul className="space-y-2">{exibidos.map((recado) => <li key={recado.id} className="rounded-lg bg-slate-800 p-3 text-xs">
         <p className="font-bold text-white">{recado.cliente} <span className="font-normal text-slate-300">· {recado.setor}</span></p>

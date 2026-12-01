@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import app from "../../firebase/config";
 import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
+import ProblemaPedido from "../components/ProblemaPedido";
 import { Ficha, formatarDataHora, type Costureiro } from "../lib/helpers";
 
 const db = getFirestore(app);
@@ -53,7 +54,7 @@ export default function Prensa() {
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}
       completedCondition={completedCondition}
-      actionRenderer={(ficha: Ficha) => <AcaoPrensa ficha={ficha} />}
+      actionRenderer={(ficha: Ficha) => <div className="space-y-2">{!ficha.prensa && <ProblemaPedido ficha={ficha} setor="Prensa" />}<AcaoPrensa ficha={ficha} /></div>}
     />
   );
 }

@@ -10,6 +10,8 @@ import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda from "../components/DetalhesComanda";
 import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
+import MuralRecados from "../components/MuralRecados";
+import { urgenciaPertenceAoAmbiente } from "../lib/urgenciaPorSetor";
 
 import app from "../../firebase/config";
 import {
@@ -764,6 +766,7 @@ function ArteContent() {
           )}
         </div>
       </div>
+      {designerAtivo && <MuralRecados key={designerAtivo} designer={designerAtivo} sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && urgenciaPertenceAoAmbiente(ficha, "/arte", designerAtivo, "", ""))} />}
       <AdminNavigation />
     </main>
   );
