@@ -77,7 +77,7 @@ function CosturaContent() {
       actionRenderer={(ficha: Ficha) => (
         <div className="space-y-3">
           <ProblemaPedido ficha={ficha} />
-          <div className="grid grid-cols-2 gap-2">
+          {!costureiro && <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => selecionarCostureiro(ficha.id || "", "paulo")}
               className={`rounded-xl py-2 text-xs font-bold transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] cursor-pointer ${
@@ -98,7 +98,7 @@ function CosturaContent() {
             >
               CELINA
             </button>
-          </div>
+          </div>}
 
           <button
             onClick={() => marcarCosturaConcluida(ficha.id || "")}
