@@ -16,7 +16,7 @@ export function destinoUrgencia(ficha: Ficha): DestinoUrgencia | null {
   if (etapa === "impressao" || etapa === "prensa" || etapa === "corte") return { setor: etapa };
   if (etapa === "conferencia") return { setor: "conferencia" };
   if (etapa === "costura") {
-    if (ficha.costuraConcluida || (!ficha.costureiroPaulo && !ficha.costureiroCelina) || (ficha.controleTransporteCostura === true && !ficha.costura)) return { setor: "envio-costura" };
+    if ((!ficha.costureiroPaulo && !ficha.costureiroCelina) || (ficha.controleTransporteCostura === true && !ficha.costura)) return { setor: "envio-costura" };
     return { setor: "costura", nome: ficha.costureiroCelina ? "CELINA" : "PAULO" };
   }
   return null;

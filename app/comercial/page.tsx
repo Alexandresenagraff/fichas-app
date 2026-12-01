@@ -31,6 +31,11 @@ const db = getFirestore(app);
 
 const centavos = valorEmCentavos;
 const moeda = (valor: number) => (valor / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const coresContador: Record<Etapa, string> = {
+  arteParaCriar: "text-amber-400", aguardandoAprovacao: "text-yellow-400", alteracaoSolicitada: "text-red-400",
+  exportacao: "text-yellow-400", impressao: "text-sky-400", prensa: "text-orange-400", corte: "text-blue-400",
+  costura: "text-pink-400", conferencia: "text-teal-400", entrega: "text-emerald-400",
+};
 
 function ComercialContent() {
   const searchParams = useSearchParams();
@@ -491,23 +496,22 @@ function ComercialContent() {
           <span>CONTADOR GERAL</span>
           {contadorAberto ? <EyeOff size={17} aria-label="Recolher contador" /> : <Eye size={17} aria-label="Visualizar contador" />}
         </button>
-        <div id="contador-geral-comercial" hidden={!contadorAberto} className={contadorAberto ? "mt-2 grid grid-cols-2 gap-2" : "hidden"}>
+        <div id="contador-geral-comercial" hidden={!contadorAberto} className={contadorAberto ? "mt-2 grid grid-cols-2 gap-1 rounded-xl border border-zinc-900 bg-zinc-950 p-2" : "hidden"}>
           {ETAPAS.map((etapa) => {
             const ativo = abaAtiva === etapa.id;
             return (
               <button
                 key={etapa.id}
                 onClick={() => setAbaAtiva(etapa.id)}
-                className={`flex min-h-11 items-center justify-center gap-1 rounded-xl py-2 px-2 text-[9px] font-bold border transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${
+                aria-pressed={ativo}
+                className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2 py-1 text-left transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${
                   ativo 
                     ? "bg-zinc-800 border-zinc-700 text-white" 
                     : "bg-zinc-900 border-zinc-800/85 text-zinc-400 hover:bg-zinc-850 hover:text-zinc-300"
                 }`}
               >
-                <span>{etapa.label}</span>
-                <span className={`shrink-0 text-xs ${ativo ? "text-white" : "text-zinc-500"}`}>
-                  ({contagens[etapa.id]})
-                </span>
+                <span className="min-w-0 text-[9px] font-bold leading-tight tracking-wide text-zinc-400">{etapa.label}</span>
+                <strong className={`shrink-0 text-base font-extrabold ${ativo ? "text-white" : coresContador[etapa.id]}`}>{contagens[etapa.id]}</strong>
               </button>
             );
           })}
