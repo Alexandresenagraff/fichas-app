@@ -94,25 +94,25 @@ function SectorDashboardContent({
 
   const cardStyle = (id: string) => {
     const isSelected = filtroAtivo === id;
-    const base = "rounded-xl p-3 text-center cursor-pointer transition-all duration-200 border hover:scale-[1.02] active:scale-[0.98] ";
+    const base = "flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-left cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ";
     if (id === "urgentes") {
       return base + (isSelected 
-        ? "bg-red-500/10 border-red-500 ring-1 ring-red-500" 
+        ? "bg-zinc-800 border-amber-500/70 ring-1 ring-amber-500/50" 
         : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800");
     }
     if (id === "atrasados") {
       return base + (isSelected 
-        ? "bg-orange-500/10 border-orange-500 ring-1 ring-orange-500" 
+        ? "bg-zinc-800 border-red-500/70 ring-1 ring-red-500/50" 
         : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800");
     }
     if (id === "noPrazo") {
       return base + (isSelected 
-        ? "bg-blue-500/10 border-blue-500 ring-1 ring-blue-500" 
+        ? "bg-zinc-800 border-blue-500/70 ring-1 ring-blue-500/50" 
         : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800");
     }
     if (id === "finalizados") {
       return base + (isSelected 
-        ? "bg-green-500/10 border-green-500 ring-1 ring-green-500" 
+        ? "bg-zinc-800 border-green-500/70 ring-1 ring-green-500/50" 
         : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800");
     }
     return base + "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800";
@@ -172,51 +172,58 @@ function SectorDashboardContent({
         {carregando ? (
           <KpiSkeleton />
         ) : (
-          <div className="grid grid-cols-2 gap-3 mb-3">
+          <div className="grid grid-cols-2 gap-1 rounded-t-xl border border-b-0 border-zinc-900 bg-zinc-950 px-2 pt-2">
             <button
               onClick={() => toggleFiltro("urgentes")}
               className={cardStyle("urgentes")}
+              aria-pressed={filtroAtivo === "urgentes"}
             >
-              <p className="text-2xl font-bold text-red-400">{contagem.urgentes}</p>
-              <p className="text-[10px] font-semibold text-zinc-400 tracking-wider">URGENTES</p>
+              <span className="text-[10px] font-bold tracking-wide text-zinc-400">URGENTES</span>
+              <strong className="text-base font-extrabold text-amber-400">{contagem.urgentes}</strong>
             </button>
             <button
               onClick={() => toggleFiltro("atrasados")}
               className={cardStyle("atrasados")}
+              aria-pressed={filtroAtivo === "atrasados"}
             >
-              <p className="text-2xl font-bold text-orange-400">{contagem.atrasados}</p>
-              <p className="text-[10px] font-semibold text-zinc-400 tracking-wider">ATRASADOS</p>
+              <span className="text-[10px] font-bold tracking-wide text-zinc-400">ATRASADOS</span>
+              <strong className="text-base font-extrabold text-red-400">{contagem.atrasados}</strong>
             </button>
             <button
               onClick={() => toggleFiltro("noPrazo")}
               className={cardStyle("noPrazo")}
+              aria-pressed={filtroAtivo === "noPrazo"}
             >
-              <p className="text-2xl font-bold text-blue-400">{contagem.noPrazo}</p>
-              <p className="text-[10px] font-semibold text-zinc-400 tracking-wider">NO PRAZO</p>
+              <span className="text-[10px] font-bold tracking-wide text-zinc-400">NO PRAZO</span>
+              <strong className="text-base font-extrabold text-blue-400">{contagem.noPrazo}</strong>
             </button>
             <button
               onClick={() => toggleFiltro("finalizados")}
               className={cardStyle("finalizados")}
+              aria-pressed={filtroAtivo === "finalizados"}
             >
-              <p className="text-2xl font-bold text-green-400">{contagem.finalizados}</p>
-              <p className="text-[10px] font-semibold text-zinc-400 tracking-wider">FINALIZADOS</p>
+              <span className="text-[10px] font-bold tracking-wide text-zinc-400">FINALIZADOS</span>
+              <strong className="text-base font-extrabold text-green-400">{contagem.finalizados}</strong>
             </button>
           </div>
         )}
 
+        <div className={`mb-4 rounded-b-xl border border-t-0 border-zinc-900 bg-zinc-950 p-2 ${carregando ? "mt-1 rounded-t-xl border-t" : ""}`}>
         <button
           onClick={() => setFiltroAtivo(null)}
-          className={`w-full rounded-xl p-3 text-center cursor-pointer transition-all duration-200 border mb-5 hover:scale-[1.01] active:scale-[0.99] ${
+          aria-pressed={filtroAtivo === null}
+          className={`flex min-h-11 w-full items-center gap-2 rounded-xl border px-2 py-1 text-left cursor-pointer transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] ${
             filtroAtivo === null
               ? "bg-zinc-800/80 border-zinc-700/60 ring-1 ring-zinc-700/60"
               : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800"
           }`}
         >
-          <p className="text-2xl font-bold text-white">
+          <span className="text-[10px] font-bold tracking-wide text-zinc-400">TODOS</span>
+          <strong className="text-base font-extrabold text-white">
             {carregando ? "..." : fichasFiltradas.length}
-          </p>
-          <p className="text-[10px] font-semibold text-zinc-400 tracking-wider">TODOS</p>
+          </strong>
         </button>
+        </div>
 
         {/* LISTA */}
         <div className="space-y-3">
@@ -236,12 +243,12 @@ function SectorDashboardContent({
                     {ficha.cliente}
                   </ClientPdfLink>
                   {ficha.entrega && categoriaDaFicha(ficha) === "atrasados" && (
-                    <span className="bg-red-650/90 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
+                    <span className="bg-red-600/90 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
                       ATRASADO
                     </span>
                   )}
                   {ficha.entrega && categoriaDaFicha(ficha) === "urgentes" && (
-                    <span className="bg-orange-655/90 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
+                    <span className="bg-amber-500/90 text-black text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
                       URGENTE
                     </span>
                   )}
