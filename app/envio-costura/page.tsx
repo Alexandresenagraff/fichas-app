@@ -7,7 +7,7 @@ import { collection, doc, getFirestore, onSnapshot, runTransaction } from "fireb
 import app from "../../firebase/config";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
-import { atribuicaoDoCostureiro, formatarDataHora, type Costureiro, type Ficha } from "../lib/helpers";
+import { atribuicaoDoCostureiro, formatarDataHora, materialProntoParaEnvioCostura, type Costureiro, type Ficha } from "../lib/helpers";
 
 const db = getFirestore(app);
 
@@ -16,9 +16,10 @@ function AcoesTransporte({ ficha, recolhimento }: { ficha: Ficha; recolhimento: 
   const [costureiro, setCostureiro] = useState<Costureiro | "">("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const destino = ficha.destinoCostura || costureiro;
 
   async function confirmar() {
-    if (!nome.trim() || (!recolhimento && !costureiro) || !ficha.id || salvando) return;
+    if (!nome.trim() || (!recolhimento && !destino) || !ficha.id || salvando) return;
     setSalvando(true);
     setErro("");
     try {
@@ -31,8 +32,8 @@ function AcoesTransporte({ ficha, recolhimento }: { ficha: Ficha; recolhimento: 
           if (!atual.costuraConcluida || atual.retornoCosturaConfirmado || atual.conferencia) throw new Error("A situação deste pedido mudou. Atualize a tela.");
           transacao.update(ref, { retornoCosturaConfirmado: true, retornoCosturaPor: nome.trim(), retornoCosturaData: formatarDataHora() });
         } else {
-          if (!atual.corte || atual.costuraConcluida || atual.costureiroPaulo || atual.costureiroCelina) throw new Error("A situação deste pedido mudou. Atualize a tela.");
-          transacao.update(ref, { ...atribuicaoDoCostureiro(costureiro as Costureiro), costura: true, costuraData: formatarDataHora(), costuraEnviadaPor: nome.trim(), controleTransporteCostura: true, retornoCosturaConfirmado: false });
+          if (!materialProntoParaEnvioCostura(atual) || atual.costuraConcluida || atual.costureiroPaulo || atual.costureiroCelina || (atual.destinoCostura && atual.destinoCostura !== destino)) throw new Error("A situação deste pedido mudou. Atualize a tela.");
+          transacao.update(ref, { ...atribuicaoDoCostureiro(destino as Costureiro), costura: true, costuraData: formatarDataHora(), costuraEnviadaPor: nome.trim(), controleTransporteCostura: true, retornoCosturaConfirmado: false });
         }
       });
       setNome("");
@@ -42,14 +43,15 @@ function AcoesTransporte({ ficha, recolhimento }: { ficha: Ficha; recolhimento: 
   }
 
   return <div className="mt-3 space-y-2">
-    {!recolhimento && <label className="block text-xs text-zinc-300">Costureiro(a)
+    {!recolhimento && ficha.destinoCostura && <p className="text-xs text-zinc-300">Destino separado na Prensa: <strong className="text-white">{ficha.destinoCostura === "paulo" ? "Paulo" : "Celina"}</strong></p>}
+    {!recolhimento && !ficha.destinoCostura && <label className="block text-xs text-zinc-300">Costureiro(a) — pedido anterior
       <select value={costureiro} onChange={(event) => setCostureiro(event.target.value as Costureiro | "")} className="mt-1 min-h-11 w-full rounded-lg border border-zinc-700 bg-black px-3 text-white"><option value="">Selecione</option><option value="celina">Celina</option><option value="paulo">Paulo</option></select>
     </label>}
     <label className="block text-xs text-zinc-300">{recolhimento ? "Quem recolheu e trouxe o material?" : "Quem levou o material?"}
       <input value={nome} onChange={(event) => setNome(event.target.value)} maxLength={100} placeholder="Digite o nome" className="mt-1 min-h-11 w-full rounded-lg border border-zinc-700 bg-black px-3 text-sm text-white" />
     </label>
     {erro && <p role="alert" className="text-xs text-red-300">{erro}</p>}
-    <button type="button" onClick={confirmar} disabled={salvando || !nome.trim() || (!recolhimento && !costureiro)} className="min-h-11 w-full rounded-xl bg-blue-600 px-3 text-xs font-bold text-white disabled:opacity-50">{salvando ? "SALVANDO..." : recolhimento ? "CONFIRMAR RECEBIMENTO NA EMPRESA" : "CONFIRMAR ENTREGA AO COSTUREIRO"}</button>
+    <button type="button" onClick={confirmar} disabled={salvando || !nome.trim() || (!recolhimento && !destino)} className="min-h-11 w-full rounded-xl bg-blue-600 px-3 text-xs font-bold text-white disabled:opacity-50">{salvando ? "SALVANDO..." : recolhimento ? "CONFIRMAR RECEBIMENTO NA EMPRESA" : "CONFIRMAR ENTREGA AO COSTUREIRO"}</button>
   </div>;
 }
 
@@ -65,7 +67,7 @@ export default function EnvioCostura() {
     setErro("");
   }, () => { setCarregando(false); setErro("Não foi possível carregar os pedidos."); }), []);
 
-  const aguardandoEnvio = useMemo(() => fichas.filter((f) => f.venda && f.corte && !f.costuraConcluida && !f.costureiroPaulo && !f.costureiroCelina && !f.entregaStatus), [fichas]);
+  const aguardandoEnvio = useMemo(() => fichas.filter((f) => f.venda && materialProntoParaEnvioCostura(f) && !f.costuraConcluida && !f.costureiroPaulo && !f.costureiroCelina && !f.entregaStatus), [fichas]);
   const aguardandoRetorno = useMemo(() => fichas.filter((f) => f.venda && f.costuraConcluida && f.controleTransporteCostura === true && !f.retornoCosturaConfirmado && !f.conferencia && !f.entregaStatus), [fichas]);
   const lista = (aba === "envio" ? aguardandoEnvio : aguardandoRetorno).slice().sort((a, b) => (a.entrega || "9999").localeCompare(b.entrega || "9999"));
 

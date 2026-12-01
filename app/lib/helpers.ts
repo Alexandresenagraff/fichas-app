@@ -75,6 +75,7 @@ export interface Ficha {
   corte: boolean;
   corteData?: string;
   costura: boolean;
+  destinoCostura?: Costureiro;
   costuraData?: string;
   controleTransporteCostura?: boolean;
   costuraEnviadaPor?: string;
@@ -97,8 +98,12 @@ export interface Ficha {
 export type Costureiro = "paulo" | "celina";
 
 export function porcentagemPedido(ficha: Ficha): number {
-  const etapas = [ficha.venda, ficha.arte, ficha.exportacao, ficha.impressao, ficha.prensa, ficha.corte, ficha.costuraConcluida, ficha.conferencia, ficha.entregaStatus];
+  const etapas = [ficha.venda, ficha.arte, ficha.exportacao, ficha.impressao, ficha.prensa, ...(ficha.destinoCostura === "paulo" ? [] : [ficha.corte]), ficha.costuraConcluida, ficha.conferencia, ficha.entregaStatus];
   return Math.round((etapas.filter(Boolean).length / etapas.length) * 100);
+}
+
+export function materialProntoParaEnvioCostura(ficha: Ficha): boolean {
+  return Boolean(ficha.corte || (ficha.prensa && ficha.destinoCostura === "paulo"));
 }
 
 export function atribuicaoDoCostureiro(costureiro: Costureiro) {
@@ -129,6 +134,7 @@ export function etapaDaFicha(ficha: Ficha): Etapa | null {
   if (prontoParaConferencia(ficha)) return "conferencia";
   if (ficha.costura) return "costura";
   if (ficha.corte) return "costura";
+  if (ficha.prensa && ficha.destinoCostura === "paulo") return "costura";
   if (ficha.prensa) return "corte";
   if (ficha.impressao) return "prensa";
   if (ficha.exportacao) return "impressao";
@@ -139,6 +145,7 @@ export function etapaDaFicha(ficha: Ficha): Etapa | null {
 }
 
 export function validarAlteracaoEtapa(ficha: Ficha, campo: keyof Ficha, ativar: boolean): string | null {
+  if (ativar && campo === "corte" && ficha.destinoCostura === "paulo") return "O corte deste pedido é realizado pelo Paulo, fora da empresa.";
   if (ativar && campo === "conferencia" && ficha.controleTransporteCostura === true && !ficha.retornoCosturaConfirmado) return "Confirme o recolhimento do material antes da conferência.";
   if (!ativar && campo === "costuraConcluida" && ficha.retornoCosturaConfirmado) return "O material já foi recebido de volta; não é possível desfazer a costura por aqui.";
   const etapas: Array<{ campo: keyof Ficha; nome: string; requisito?: keyof Ficha; requisitoNome?: string }> = [
@@ -160,7 +167,7 @@ export function validarAlteracaoEtapa(ficha: Ficha, campo: keyof Ficha, ativar: 
     return null;
   }
   const etapa = etapas[indice];
-  if (ativar && etapa.requisito && !ficha[etapa.requisito]) return `Conclua ${etapa.requisitoNome} antes de marcar ${etapa.nome}.`;
+  if (ativar && etapa.requisito && !ficha[etapa.requisito] && !(etapa.requisito === "corte" && ficha.destinoCostura === "paulo" && ficha.prensa)) return `Conclua ${etapa.requisitoNome} antes de marcar ${etapa.nome}.`;
   if (ativar && campo === "arte" && ficha.alteracaoSolicitada) return "Conclua a alteração solicitada na área do designer antes de avançar.";
   if (!ativar) {
     const posteriores = etapas.slice(indice + 1).filter((item) => !(campo === "costura" && item.campo === "costuraConcluida" && !ficha.costura));

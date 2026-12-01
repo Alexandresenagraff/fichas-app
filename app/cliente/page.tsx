@@ -35,7 +35,10 @@ function situacaoCliente(pedido: Ficha): { texto: string; indice: number | null 
     conferencia: { texto: "Aguardando conferência", indice: 7 },
     entrega: { texto: "Aguardando envio ou retirada", indice: 8 },
   };
-  return etapa ? situacoes[etapa] : { texto: "Acompanhando pedido", indice: null };
+  const situacao = etapa ? situacoes[etapa] : { texto: "Acompanhando pedido", indice: null };
+  return pedido.destinoCostura === "paulo" && situacao.indice !== null && situacao.indice > 5
+    ? { ...situacao, indice: situacao.indice - 1 }
+    : situacao;
 }
 
 function mensagemCliente(pedido: Ficha): string {
@@ -232,7 +235,7 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
                         { key: pedido.exportacao, label: "APLICAÇÃO NO MOLDE" },
                         { key: pedido.impressao, label: "IMPRESSÃO" },
                         { key: pedido.prensa, label: "PRENSAGEM" },
-                        { key: pedido.corte, label: "CORTE" },
+                        ...(pedido.destinoCostura === "paulo" ? [] : [{ key: pedido.corte, label: "CORTE" }]),
                         { key: pedido.costuraConcluida, label: "COSTURA" },
                         { key: pedido.conferencia, label: "CONFERÊNCIA" },
                         { key: pedido.entregaStatus, label: "ENVIO" },

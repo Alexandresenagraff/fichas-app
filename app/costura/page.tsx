@@ -7,7 +7,7 @@ import app from "../../firebase/config";
 import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
 import ProblemaPedido from "../components/ProblemaPedido";
-import { type Costureiro, Ficha, formatarDataHora } from "../lib/helpers";
+import { type Costureiro, Ficha, formatarDataHora, materialProntoParaEnvioCostura } from "../lib/helpers";
 
 const db = getFirestore(app);
 
@@ -18,7 +18,7 @@ async function marcarCosturaConcluida(id: string, costureiro?: Costureiro) {
       const snapshot = await transacao.get(ref);
       if (!snapshot.exists()) throw new Error("Pedido não encontrado.");
       const ficha = snapshot.data() as Ficha;
-      if (!ficha.corte || ficha.costuraConcluida || (!ficha.costureiroPaulo && !ficha.costureiroCelina) || (costureiro === "paulo" && !ficha.costureiroPaulo) || (costureiro === "celina" && !ficha.costureiroCelina) || (ficha.controleTransporteCostura === true && !ficha.costura)) throw new Error("O pedido ainda não foi entregue para este costureiro ou já foi concluído.");
+      if (!materialProntoParaEnvioCostura(ficha) || ficha.costuraConcluida || (!ficha.costureiroPaulo && !ficha.costureiroCelina) || (costureiro === "paulo" && !ficha.costureiroPaulo) || (costureiro === "celina" && !ficha.costureiroCelina) || (ficha.controleTransporteCostura === true && !ficha.costura)) throw new Error("O pedido ainda não foi entregue para este costureiro ou já foi concluído.");
       transacao.update(ref, { costura: true, costuraConcluida: true, costuraConcluidaData: formatarDataHora(), controleTransporteCostura: true, retornoCosturaConfirmado: false });
     });
   } catch (error) {
@@ -45,12 +45,12 @@ function CosturaContent() {
   );
 
   const entryCondition = useCallback(
-    (ficha: Ficha) => ficha.corte === true && pertenceAoCostureiro(ficha),
+    (ficha: Ficha) => materialProntoParaEnvioCostura(ficha) && pertenceAoCostureiro(ficha),
     [pertenceAoCostureiro]
   );
   const pendingCondition = useCallback(
     (ficha: Ficha) =>
-      ficha.corte === true && ficha.costuraConcluida === false && pertenceAoCostureiro(ficha),
+      materialProntoParaEnvioCostura(ficha) && ficha.costuraConcluida === false && pertenceAoCostureiro(ficha),
     [pertenceAoCostureiro]
   );
   const completedCondition = useCallback(

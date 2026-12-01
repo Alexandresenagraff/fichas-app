@@ -43,7 +43,7 @@ function possuiPendencia(ficha: Ficha, tipo: TipoPendencia): boolean {
     case "pdfPendente":
       return Boolean(ficha.arteAprovada) && !ficha.pdfLink;
     case "semCostureiro":
-      return etapaDaFicha(ficha) === "costura" && !ficha.costureiroCelina && !ficha.costureiroPaulo;
+      return etapaDaFicha(ficha) === "costura" && !ficha.destinoCostura && !ficha.costureiroCelina && !ficha.costureiroPaulo;
     case "urgentes":
       return categoriaDaFicha(ficha) === "urgentes";
     case "atrasados":

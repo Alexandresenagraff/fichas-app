@@ -35,7 +35,9 @@ function statusAtual(ficha: Ficha): { completed: string; next: string; finalizad
   }
   if (ficha.conferencia) return { completed: "CONFERIDO E EMBALADO", next: "AGUARDANDO ENVIO" };
   if (ficha.costuraConcluida) return { completed: "COSTURA CONCLUÍDA", next: ficha.controleTransporteCostura && !ficha.retornoCosturaConfirmado ? "AGUARDANDO RECOLHIMENTO" : "AGUARDANDO CONFERÊNCIA" };
+  if (ficha.costura && ficha.destinoCostura === "paulo") return { completed: "ENVIADO P/ COSTUREIRO(A)", next: "AGUARDANDO COSTURA" };
   if (ficha.corte) return { completed: "CORTADO", next: ficha.costura || ficha.costureiroPaulo || ficha.costureiroCelina ? "AGUARDANDO COSTURA" : "AGUARDANDO ENVIO PARA COSTURA" };
+  if (ficha.prensa && ficha.destinoCostura === "paulo") return { completed: "PRENSAGEM CONCLUÍDA", next: "AGUARDANDO ENVIO PARA COSTURA" };
   if (ficha.prensa) return { completed: "PRENSAGEM CONCLUÍDA", next: "AGUARDANDO CORTE" };
   if (ficha.impressao) return { completed: "IMPRESSO", next: "AGUARDANDO PRENSAGEM" };
   if (ficha.exportacao) return { completed: "EXPORTADO", next: "AGUARDANDO IMPRESSÃO" };
@@ -714,14 +716,17 @@ function HomeContent() {
                             ativo={!!ficha.prensa}
                             data={ficha.prensaData}
                             onClick={() => alterarStatus(ficha.id || "", "prensa", !!ficha.prensa)}
+                            disabled
                           />
 
-                          <StatusToggle
+                          {ficha.destinoCostura === "paulo" ? <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-xs text-zinc-400">CORTE E COSTURA EXTERNOS — PAULO</div> : <StatusToggle
                             label={ficha.corte ? "CORTADO" : "CORTE"}
                             ativo={!!ficha.corte}
                             data={ficha.corteData}
                             onClick={() => alterarStatus(ficha.id || "", "corte", !!ficha.corte)}
-                          />
+                          />}
+
+                          {ficha.destinoCostura && <p className="px-3 text-[10px] text-zinc-400">Separado na Prensa para: {ficha.destinoCostura === "paulo" ? "Paulo" : "Celina"}</p>}
 
                           <div className="space-y-2">
                             <StatusToggle
