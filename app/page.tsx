@@ -23,7 +23,7 @@ export default function Home() {
 
   return (
     <main
-      className="min-h-[max(100vh,36rem)] flex items-center justify-center p-6 bg-cover bg-center relative"
+      className="min-h-[100svh] flex items-center justify-center px-6 pt-6 pb-40 bg-cover bg-center relative"
       style={{
         backgroundImage:
           "linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url('/fundo.png')",
@@ -79,7 +79,7 @@ export default function Home() {
         </div>
       </div>
       </div>
-      <div className="absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] left-6 right-6 flex flex-col items-center text-center text-white">
+      <div className="absolute bottom-[calc(4rem+env(safe-area-inset-bottom))] left-6 right-6 flex flex-col items-center text-center text-white">
         <a
           href="https://www.instagram.com/reel/DTuX08Fjt_4/?avpt=MmJ3YjNtbHA1cGg0"
           target="_blank"
