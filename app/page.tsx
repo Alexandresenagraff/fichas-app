@@ -57,7 +57,7 @@ export default function Home() {
         </div>
       )}
 
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm translate-y-6">
       <div className="w-full p-8 text-center">
         <h1 className="text-2xl font-extrabold mb-2 tracking-tight text-white">
           Olá, você é VIP!
