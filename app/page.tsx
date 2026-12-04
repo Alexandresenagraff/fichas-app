@@ -87,7 +87,7 @@ export default function Home() {
           aria-label="Comece por aqui: veja o vídeo sobre o processo do pedido no Instagram (abre em outra aba)"
           className="relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-slate-950/70 px-5 py-2.5 text-xs font-extrabold tracking-wide text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg> COMECE POR AQUI!
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg> COMECE POR AQUI!
           <span className="shine motion-reduce:hidden" aria-hidden="true" />
         </a>
         <p className="mt-2 text-xs text-white">Entenda cada etapa do seu pedido.</p>
