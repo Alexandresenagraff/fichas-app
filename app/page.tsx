@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, ArrowRight, Lock, Play, X } from "lucide-react";
+import { Menu, ArrowRight, Instagram, Lock, X } from "lucide-react";
 import styles from "./abertura.module.css";
 
 export default function Home() {
@@ -87,7 +87,7 @@ export default function Home() {
           aria-label="Comece por aqui: veja o vídeo sobre o processo do pedido no Instagram (abre em outra aba)"
           className="relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-slate-950/70 px-5 py-2.5 text-xs font-extrabold tracking-wide text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
-          <Play size={14} fill="currentColor" aria-hidden="true" /> COMECE POR AQUI!
+          <Instagram size={16} aria-hidden="true" /> COMECE POR AQUI!
           <span className="shine motion-reduce:hidden" aria-hidden="true" />
         </a>
         <p className="mt-2 text-xs text-white">Entenda cada etapa do seu pedido.</p>
