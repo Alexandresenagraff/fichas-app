@@ -70,6 +70,7 @@ export interface Ficha {
   exportacaoData?: string;
   impressao: boolean;
   impressaoData?: string;
+  impressoPor?: "ÍCARO" | "CÉSAR" | "";
   prensa: boolean;
   prensaData?: string;
   corte: boolean;

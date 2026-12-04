@@ -175,6 +175,7 @@ function HomeContent() {
       const fichaRef = doc(db, "fichas", id);
       const campoDataHora = campoData(String(campo));
       const atualizacao: Partial<Ficha> = { [campo]: !valorAtual };
+      if (campo === "impressao") Object.assign(atualizacao, { impressoPor: "" });
       if (campo === "entregaStatus" && valorAtual) Object.assign(atualizacao, { envio: false, retirada: false });
       if (campo === "envio" && !valorAtual) Object.assign(atualizacao, { retirada: false });
       if (campo === "retirada" && !valorAtual) Object.assign(atualizacao, { envio: false });
@@ -708,6 +709,7 @@ function HomeContent() {
                             data={ficha.impressaoData}
                             onClick={() => alterarStatus(ficha.id || "", "impressao", !!ficha.impressao)}
                           />
+                          {ficha.impressao && ficha.impressoPor && <p className="px-2 text-xs text-zinc-400">Impresso por: <span className="font-semibold text-zinc-200">{ficha.impressoPor}</span></p>}
                         </div>
 
                         <div className="space-y-2">

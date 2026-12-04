@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Check } from "lucide-react";
 import app from "../../firebase/config";
-import { getFirestore, doc, updateDoc } from "firebase/firestore";
+import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
 import { Ficha, formatarDataHora } from "../lib/helpers";
 
@@ -13,16 +14,37 @@ const pendingCondition = (ficha: Ficha) =>
   ficha.exportacao === true && ficha.impressao === false;
 const completedCondition = (ficha: Ficha) => ficha.impressao === true;
 
-async function marcarImpresso(id: string) {
-  try {
-    await updateDoc(doc(db, "fichas", id), {
-      impressao: true,
-      impressaoData: formatarDataHora(),
-    });
-  } catch (error) {
-    console.error(error);
-    alert("Erro ao atualizar");
+function AcaoImpressao({ ficha }: { ficha: Ficha }) {
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState("");
+
+  async function marcarImpresso(nome: "ÍCARO" | "CÉSAR") {
+    if (!ficha.id || salvando) return;
+    setSalvando(true);
+    setErro("");
+    try {
+      const ref = doc(db, "fichas", ficha.id);
+      await runTransaction(db, async (transacao) => {
+        const snapshot = await transacao.get(ref);
+        if (!snapshot.exists()) throw new Error("Pedido não encontrado.");
+        const atual = snapshot.data() as Ficha;
+        if (!atual.exportacao || atual.impressao) throw new Error("A situação do pedido mudou. Atualize a tela.");
+        transacao.update(ref, { impressao: true, impressaoData: formatarDataHora(), impressoPor: nome });
+      });
+    } catch (error) {
+      setErro(error instanceof Error ? error.message : "Não foi possível registrar a impressão.");
+    } finally {
+      setSalvando(false);
+    }
   }
+
+  if (ficha.impressao) return <p className="text-xs text-zinc-400">Impresso por: <span className="font-semibold text-white">{ficha.impressoPor || "Não informado"}</span></p>;
+  return <div>
+    <div className="grid grid-cols-2 gap-2">
+      {(["ÍCARO", "CÉSAR"] as const).map((nome) => <button key={nome} type="button" disabled={salvando || !ficha.id} onClick={() => marcarImpresso(nome)} className="flex min-h-12 flex-col items-center justify-center rounded-xl bg-cyan-600 px-3 py-2 text-xs font-bold text-white transition-all hover:bg-cyan-700 disabled:opacity-50"><span className="flex items-center gap-1"><Check size={14} /> IMPRESSO</span><span>{nome}</span></button>)}
+    </div>
+    {erro && <p role="alert" className="mt-2 text-xs text-red-300">{erro}</p>}
+  </div>;
 }
 
 export default function Impressao() {
@@ -33,14 +55,7 @@ export default function Impressao() {
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}
       completedCondition={completedCondition}
-      actionRenderer={(ficha: Ficha) => (
-        <button
-          onClick={() => marcarImpresso(ficha.id || "")}
-          className="w-full bg-cyan-600 hover:bg-cyan-750 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
-        >
-          <Check size={14} /> IMPRESSO
-        </button>
-      )}
+      actionRenderer={(ficha: Ficha) => <AcaoImpressao ficha={ficha} />}
     />
   );
 }

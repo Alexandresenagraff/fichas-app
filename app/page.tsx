@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, ArrowRight, Lock, X } from "lucide-react";
+import { Menu, ArrowRight, Lock, Play, X } from "lucide-react";
 import styles from "./abertura.module.css";
 
 export default function Home() {
@@ -57,7 +57,8 @@ export default function Home() {
         </div>
       )}
 
-      <div className="w-full max-w-sm bg-zinc-950/65 border border-zinc-900 backdrop-blur-md rounded-3xl p-8 text-center shadow-2xl">
+      <div className="w-full max-w-sm">
+      <div className="w-full bg-zinc-950/40 backdrop-blur-sm rounded-3xl p-8 text-center shadow-2xl">
         <h1 className="text-2xl font-extrabold mb-2 tracking-tight text-white">
           Olá, você é VIP!
         </h1>
@@ -76,6 +77,19 @@ export default function Home() {
             <span className="shine"></span>
           </button>
         </div>
+      </div>
+      <div className="mt-5 flex flex-col items-center text-center text-white">
+        <a
+          href="https://www.instagram.com/reel/DTuX08Fjt_4/?avpt=MmJ3YjNtbHA1cGg0"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Comece por aqui: veja o vídeo sobre o processo do pedido no Instagram (abre em outra aba)"
+          className={`${styles.conviteVideo} inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/40 bg-slate-950/70 px-5 py-2.5 text-xs font-extrabold tracking-wide text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
+        >
+          <Play size={14} fill="currentColor" aria-hidden="true" /> COMECE POR AQUI!
+        </a>
+        <p className="mt-2 text-xs text-white">Veja cada processo de um pedido!</p>
+      </div>
       </div>
     </main>
   );
