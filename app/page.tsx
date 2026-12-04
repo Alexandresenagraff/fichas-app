@@ -85,11 +85,12 @@ export default function Home() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Comece por aqui: veja o vídeo sobre o processo do pedido no Instagram (abre em outra aba)"
-          className={`${styles.conviteVideo} inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-slate-950/70 px-5 py-2.5 text-xs font-extrabold tracking-wide text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
+          className="relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-slate-950/70 px-5 py-2.5 text-xs font-extrabold tracking-wide text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           <Play size={14} fill="currentColor" aria-hidden="true" /> COMECE POR AQUI!
+          <span className="shine motion-reduce:hidden" aria-hidden="true" />
         </a>
-        <p className="mt-2 text-xs text-white">Veja cada processo de um pedido!</p>
+        <p className="mt-2 text-xs text-white">Entenda cada etapa do seu pedido.</p>
       </div>
     </main>
   );

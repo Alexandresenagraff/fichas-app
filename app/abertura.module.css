@@ -5,7 +5,4 @@
 @keyframes esquerda { from { opacity: 0; transform: translateX(-65px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes direita { from { opacity: 0; transform: translateX(65px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes desaparecer { to { opacity: 0; } }
-@keyframes conviteVideo { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
-.conviteVideo { animation: conviteVideo 2.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .abertura, .simbolo, .nome { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .conviteVideo { animation: none; } }
