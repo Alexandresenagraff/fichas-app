@@ -2,7 +2,16 @@
 
 ## Acesso individual por senha
 
-Ideia para implementar futuramente, ainda sem alterar os acessos atuais:
+### Combinado para ampliar o padrão de desbloqueio
+
+- Usar como referência o teste de Alexandre: desenho em nove pontos, confirmação do desenho e botão **Confirmar**.
+- O padrão deve ser cadastrado em **Administração → Usuários**, uma vez, para uso no celular e no computador.
+- Oferecer **Redefinir padrão** na Administração quando a pessoa esquecer o desenho. Pedir confirmação e só substituir o padrão anterior após cadastrar e confirmar o novo.
+- Alexandre é o primeiro teste; os outros usuários serão incluídos quando o usuário solicitar, sem mudar os acessos deles antes disso.
+- A trava inicial de Alexandre é simples, destinada à organização: não equivale à proteção dos dados. Proteger a Administração posteriormente e definir uma recuperação segura antes de considerar os acessos realmente protegidos.
+- Ao configurar as permissões, reservar a visão geral do Comercial à gestão; cada vendedor terá acesso à própria área.
+
+Plano para ampliar futuramente aos demais usuários:
 
 - Cada vendedor terá uma senha para acessar sua própria área.
 - Cada designer terá uma senha para acessar sua própria área.
