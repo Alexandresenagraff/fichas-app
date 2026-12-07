@@ -12,11 +12,12 @@ export default function TestePadrao() {
   const [primeiro, setPrimeiro] = useState<number[]>([]);
   const [padrao, setPadrao] = useState<number[]>([]);
   const [aviso, setAviso] = useState("");
+  const [confirmacaoPronta, setConfirmacaoPronta] = useState(false);
   const desenho = useRef<number[]>([]);
   const arrastando = useRef(false);
 
   function fechar() {
-    setAberto(false); setEtapa("criar"); setPrimeiro([]); setPadrao([]); setAviso("");
+    setAberto(false); setEtapa("criar"); setPrimeiro([]); setPadrao([]); setAviso(""); setConfirmacaoPronta(false);
     desenho.current = []; arrastando.current = false;
   }
 
@@ -52,7 +53,7 @@ export default function TestePadrao() {
     if (atual.length < 4) { setAviso("Ligue pelo menos 4 pontos. Tente novamente."); return; }
     if (etapa === "criar") { setPrimeiro(atual); setEtapa("confirmar"); setAviso(""); return; }
     if (atual.join(",") !== primeiro.join(",")) { setAviso("O desenho não foi igual. Tente novamente."); return; }
-    if (etapa === "confirmar") { setEtapa("testar"); setAviso("Padrão confirmado! Agora experimente desbloquear."); }
+    if (etapa === "confirmar") { setConfirmacaoPronta(true); setAviso("Padrões iguais. Toque em confirmar para continuar."); }
     else { setEtapa("sucesso"); setAviso(""); }
   }
 
@@ -64,12 +65,12 @@ export default function TestePadrao() {
         <p className="mt-2 text-xs text-slate-300">Teste visual: não bloqueia o acesso e não salva senha.</p>
         {etapa === "sucesso" ? <div className="py-12"><p className="text-lg font-bold text-emerald-300">Padrão correto!</p><p className="mt-2 text-sm text-slate-300">Você concluiu o teste.</p><button type="button" onClick={fechar} className="mt-5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold">Concluir</button></div> : <>
           <p className="mt-5 text-sm font-semibold">{etapa === "criar" ? "Desenhe um padrão" : etapa === "confirmar" ? "Desenhe novamente para confirmar" : "Desenhe seu padrão para testar"}</p>
-          <svg viewBox="0 0 200 200" role="img" aria-label="Grade de nove pontos. Arraste ligando pelo menos quatro pontos." className="mx-auto mt-3 block w-52 max-w-full touch-none select-none" onPointerDown={(evento) => { evento.preventDefault(); desenho.current = []; setPadrao([]); setAviso(""); arrastando.current = true; evento.currentTarget.setPointerCapture(evento.pointerId); ponto(evento); }} onPointerMove={(evento) => { if (arrastando.current) ponto(evento); }} onPointerUp={terminar} onPointerCancel={() => { arrastando.current = false; desenho.current = []; setPadrao([]); }}>
+          <svg viewBox="0 0 200 200" role="img" aria-label="Grade de nove pontos. Arraste ligando pelo menos quatro pontos." className="mx-auto mt-3 block w-52 max-w-full touch-none select-none" onPointerDown={(evento) => { evento.preventDefault(); desenho.current = []; setPadrao([]); setAviso(""); setConfirmacaoPronta(false); arrastando.current = true; evento.currentTarget.setPointerCapture(evento.pointerId); ponto(evento); }} onPointerMove={(evento) => { if (arrastando.current) ponto(evento); }} onPointerUp={terminar} onPointerCancel={() => { arrastando.current = false; desenho.current = []; setPadrao([]); }}>
             <polyline points={padrao.map((n) => { const p = posicao(n); return `${p.x},${p.y}`; }).join(" ")} fill="none" stroke="#60a5fa" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             {Array.from({ length: 9 }, (_, i) => { const p = posicao(i); return <circle key={i} cx={p.x} cy={p.y} r={padrao.includes(i) ? 8 : 6} fill={padrao.includes(i) ? "#60a5fa" : "#e2e8f0"} />; })}
           </svg>
           <p role="status" className="min-h-8 text-xs text-amber-200">{aviso || "Ligue pelo menos 4 pontos, sem tirar o dedo."}</p>
-          <button type="button" onClick={fechar} className="mt-2 min-h-10 px-4 text-xs text-slate-300">Cancelar</button>
+          <div className="mt-2 flex items-center justify-center gap-3"><button type="button" onClick={fechar} className="min-h-10 px-4 text-xs text-slate-300">Cancelar</button>{etapa === "confirmar" && <button type="button" disabled={!confirmacaoPronta} onClick={() => { setConfirmacaoPronta(false); setEtapa("testar"); setAviso("Padrão confirmado! Agora experimente desbloquear."); }} className="min-h-10 rounded-xl bg-blue-600 px-5 text-xs font-bold text-white disabled:opacity-40">CONFIRMAR</button>}</div>
         </>}
       </section>
     </div>}
