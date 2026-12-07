@@ -41,7 +41,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const administracao = [
     { label: "Relatórios", href: "/relatorios", Icon: BarChart3 },
     { label: "Configurações", href: "/configuracoes", Icon: Settings },
-    { label: "Usuários (em breve)", Icon: Users },
+    { label: "Usuários", href: "/usuarios", Icon: Users },
     { label: "Backup (em breve)", Icon: Database },
   ];
 

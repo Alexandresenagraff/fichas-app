@@ -10,7 +10,6 @@ import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda from "../components/DetalhesComanda";
 import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
-import TestePadrao from "../components/TestePadrao";
 import MuralRecados from "../components/MuralRecados";
 import { urgenciaPertenceAoAmbiente } from "../lib/urgenciaPorSetor";
 
@@ -601,7 +600,6 @@ function ArteContent() {
           </div>
         </div>
 
-        {normalizarTexto(designerAtivo).trim() === "alexandre" && <TestePadrao />}
         {/* PESQUISA */}
         <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
           <Search size={16} className="text-zinc-500 ml-1" />
