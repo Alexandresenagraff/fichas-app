@@ -11,6 +11,8 @@ import DetalhesComanda from "../components/DetalhesComanda";
 import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
 import MuralRecados from "../components/MuralRecados";
+import TestePadrao from "../components/TestePadrao";
+import { referenciaPadraoAlexandre } from "../lib/padraoAcesso";
 import { urgenciaPertenceAoAmbiente } from "../lib/urgenciaPorSetor";
 
 import app from "../../firebase/config";
@@ -772,10 +774,32 @@ function ArteContent() {
   );
 }
 
+function AcessoArte() {
+  const parametros = useSearchParams();
+  const alexandre = normalizarTexto(parametros.get("designer") || "").trim() === "alexandre";
+  const [acesso, setAcesso] = useState<{ hash: string; salt: string } | null | undefined>(undefined);
+  const [liberado, setLiberado] = useState(false);
+  const [erroAcesso, setErroAcesso] = useState(false);
+  useEffect(() => {
+    if (!alexandre) return;
+    return onSnapshot(referenciaPadraoAlexandre, (snapshot) => {
+      if (!snapshot.exists()) { setAcesso(null); setErroAcesso(false); return; }
+      const dados = snapshot.data();
+      if (typeof dados.hash !== "string" || typeof dados.salt !== "string") { setErroAcesso(true); return; }
+      setAcesso({ hash: dados.hash, salt: dados.salt }); setErroAcesso(false);
+    }, () => setErroAcesso(true));
+  }, [alexandre]);
+  if (!alexandre) return <ArteContent />;
+  if (erroAcesso) return <main className="flex min-h-screen items-center justify-center bg-slate-900 p-6 text-center text-white"><div><p>Não foi possível verificar o acesso. Confira a conexão e tente novamente.</p><a className="mt-4 inline-block text-sky-300" href="/inicio">Voltar ao início</a></div></main>;
+  if (acesso === undefined) return <main className="min-h-screen bg-slate-900 p-6 text-white">Verificando acesso...</main>;
+  if (acesso && !liberado) return <main className="min-h-screen bg-slate-900"><TestePadrao hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} /></main>;
+  return <ArteContent />;
+}
+
 export default function Arte() {
   return (
     <Suspense fallback={<main className="min-h-screen bg-black text-white p-3"><DashboardSkeleton /></main>}>
-      <ArteContent />
+      <AcessoArte />
     </Suspense>
   );
 }
