@@ -103,6 +103,7 @@ function ComercialContent() {
   const [valorTotal, setValorTotal] = useState("");
   const [entrada, setEntrada] = useState("");
   const [dataEntrada, setDataEntrada] = useState("");
+  const [salvandoFicha, setSalvandoFicha] = useState(false);
   const [pagamentoFicha, setPagamentoFicha] = useState<Ficha | null>(null);
   const [valorPagamento, setValorPagamento] = useState("");
   const [dataPagamento, setDataPagamento] = useState("");
@@ -126,6 +127,13 @@ function ComercialContent() {
     if (totalManual && valorTotal && centavos(valorTotal) !== soma && !window.confirm("Substituir o valor final informado pela soma dos itens?")) return;
     setValorTotal((soma / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     setTotalManual(false);
+  }
+
+  function limparFormulario() {
+    setCliente(""); setEmail(""); setVendedor(vendedorParam); setObservacao("");
+    setDesigner(""); setPedido(""); setEntrega(""); setUrgenciaExtrema(false);
+    setDetalhesComanda(novaComanda()); setLinhasComanda([]); setTotalManual(false);
+    setValorTotal(""); setEntrada(""); setDataEntrada("");
   }
 
   useEffect(() => {
@@ -154,12 +162,11 @@ function ComercialContent() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         if (modalAlteracao) setModalAlteracao(false);
-        else if (modalAberto) { setModalAberto(false); setUrgenciaExtrema(false); }
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [modalAberto, modalAlteracao]);
+  }, [modalAlteracao]);
 
   const fichaIdParam = searchParams.get("fichaId");
 
@@ -189,6 +196,7 @@ function ComercialContent() {
   }, [fichaIdParam, pedidos]);
 
   async function salvarFicha() {
+    if (salvandoFicha) return;
     if (!cliente.trim()) {
       alert("Digite o nome do cliente");
       return;
@@ -223,6 +231,7 @@ function ComercialContent() {
       return;
     }
 
+    setSalvandoFicha(true);
     try {
       await addDoc(collection(db, "fichas"), {
         cliente,
@@ -265,21 +274,13 @@ function ComercialContent() {
       } else {
         setMensagemSalva("Pedido salvo!");
       }
-      setCliente("");
-      setEmail("");
-      setVendedor(vendedorParam); // Reset back to default seller parameter if present
-      setObservacao("");
-      setDesigner("");
-      setPedido("");
-      setEntrega("");
-      setUrgenciaExtrema(false);
-      setDetalhesComanda(novaComanda());
-      setLinhasComanda([]); setTotalManual(false);
-      setValorTotal(""); setEntrada(""); setDataEntrada("");
+      limparFormulario();
       setModalAberto(false);
     } catch (error) {
       console.error(error);
       alert("Erro ao salvar");
+    } finally {
+      setSalvandoFicha(false);
     }
   }
 
@@ -659,7 +660,6 @@ function ComercialContent() {
       {modalAberto && (
         <div
           className="fixed inset-0 bg-black/80 z-50 flex items-start justify-center p-3 overflow-y-auto"
-          onClick={() => { setModalAberto(false); setUrgenciaExtrema(false); }}
         >
           <div
             className="bg-zinc-900 rounded-3xl shadow-2xl p-4 sm:p-6 mt-4 sm:mt-10 border border-zinc-800/80 w-full max-w-md animate-[slideDown_0.2s_ease-out]"
@@ -667,12 +667,18 @@ function ComercialContent() {
           >
             <div className="flex items-center justify-between gap-2 mb-3">
               <h2 className="text-xl font-extrabold tracking-tight text-white">NOVO PEDIDO</h2>
+              <div className="flex items-center gap-3">
+              <button type="button" disabled={salvandoFicha} onClick={() => { if (window.confirm("Limpar todos os dados deste pedido e começar novamente?")) limparFormulario(); }} className="min-h-10 px-2 text-xs font-bold text-sky-300 hover:text-sky-100 disabled:opacity-50">LIMPAR</button>
               <button
-                onClick={() => { setModalAberto(false); setUrgenciaExtrema(false); }}
-                className="text-zinc-500 hover:text-white transition-colors cursor-pointer"
+                type="button"
+                aria-label="Fechar novo pedido"
+                disabled={salvandoFicha}
+                onClick={() => setModalAberto(false)}
+                className="p-2 text-zinc-500 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 <X size={20} />
               </button>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -695,7 +701,7 @@ function ComercialContent() {
                 <button type="button" onClick={() => setUrgenciaExtrema((ativa) => !ativa)} aria-pressed={urgenciaExtrema} aria-label={urgenciaExtrema ? "Urgência extrema ativada; toque para desativar" : "Ativar urgência extrema"} title={urgenciaExtrema ? "Urgência extrema ativada" : "Ativar urgência extrema"} className={`flex min-h-12 min-w-14 items-center justify-center gap-1 rounded-xl border px-3 text-white transition ${urgenciaExtrema ? "border-white bg-red-600 ring-2 ring-red-300" : "border-red-800 bg-red-900 hover:bg-red-800"}`}>
                   <Siren size={21} aria-hidden="true" />{urgenciaExtrema && <span className="text-[10px] font-bold">ATIVA</span>}
                 </button>
-                <button onClick={salvarFicha} className="min-h-12 flex-1 rounded-xl bg-blue-600 p-3 text-xs font-bold text-white shadow-lg transition hover:bg-blue-700 active:scale-95">SALVAR</button>
+                <button type="button" disabled={salvandoFicha} onClick={salvarFicha} className="min-h-12 flex-1 rounded-xl bg-blue-600 p-3 text-xs font-bold text-white shadow-lg transition hover:bg-blue-700 active:scale-95 disabled:opacity-50">{salvandoFicha ? "SALVANDO..." : "SALVAR"}</button>
               </div>
             </div>
           </div>
