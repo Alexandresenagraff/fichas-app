@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useState } from "react";
 import { Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import AcessoIndividual from "../components/AcessoIndividual";
 import app from "../../firebase/config";
 import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
@@ -117,7 +118,7 @@ function CosturaContent() {
 export default function Costura() {
   return (
     <Suspense fallback={null}>
-      <CosturaContent />
+      <AcessoIndividual setor="costura" parametro="costureiro" nomes={["CELINA", "PAULO"]}><CosturaContent /></AcessoIndividual>
     </Suspense>
   );
 }

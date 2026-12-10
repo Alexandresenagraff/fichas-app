@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Check } from "lucide-react";
 import app from "../../firebase/config";
 import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
+import AcessoIndividual from "../components/AcessoIndividual";
 import { Ficha, formatarDataHora } from "../lib/helpers";
 
 const db = getFirestore(app);
@@ -47,7 +48,7 @@ function AcaoImpressao({ ficha }: { ficha: Ficha }) {
   </div>;
 }
 
-export default function Impressao() {
+function ImpressaoContent() {
   return (
     <SectorDashboard
       title="IMPRESSÃO"
@@ -58,4 +59,8 @@ export default function Impressao() {
       actionRenderer={(ficha: Ficha) => <AcaoImpressao ficha={ficha} />}
     />
   );
+}
+
+export default function Impressao() {
+  return <Suspense fallback={<main className="min-h-screen bg-slate-900 p-6 text-white">Carregando...</main>}><AcessoIndividual setor="impressao" parametro="impressor" nomes={["ÍCARO", "CÉSAR"]}><ImpressaoContent /></AcessoIndividual></Suspense>;
 }

@@ -4,12 +4,12 @@ import { useRef, useState, type PointerEvent } from "react";
 import { LockKeyhole, X } from "lucide-react";
 import { getFirestore, runTransaction } from "firebase/firestore";
 import app from "../../firebase/config";
-import { calcularPadrao, referenciaPadraoAlexandre } from "../lib/padraoAcesso";
+import { calcularPadrao, referenciaPadrao, type SetorAcesso } from "../lib/padraoAcesso";
 
 type Etapa = "criar" | "confirmar" | "testar" | "sucesso";
 const posicao = (n: number) => ({ x: 40 + (n % 3) * 60, y: 40 + Math.floor(n / 3) * 60 });
 
-export default function TestePadrao({ desbloquear, hash, salt, redefinir = false }: { desbloquear?: () => void; hash?: string; salt?: string; redefinir?: boolean }) {
+export default function TestePadrao({ desbloquear, hash, salt, redefinir = false, nome = "ALEXANDRE", setor = "designer" }: { desbloquear?: () => void; hash?: string; salt?: string; redefinir?: boolean; nome?: string; setor?: SetorAcesso }) {
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<Etapa>("criar");
   const [primeiro, setPrimeiro] = useState<number[]>([]);
@@ -77,10 +77,11 @@ export default function TestePadrao({ desbloquear, hash, salt, redefinir = false
       const saltNovo = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
       const hashNovo = await calcularPadrao(primeiro, saltNovo);
       await runTransaction(getFirestore(app), async (transacao) => {
-        const existente = await transacao.get(referenciaPadraoAlexandre);
-        if (!redefinir && existente.exists()) throw new Error("Já existe um padrão cadastrado para Alexandre.");
+        const referencia = referenciaPadrao(setor, nome);
+        const existente = await transacao.get(referencia);
+        if (!redefinir && existente.exists()) throw new Error(`Já existe um padrão cadastrado para ${nome}.`);
         if (redefinir && !existente.exists()) throw new Error("O padrão anterior não existe mais. Atualize a tela.");
-        transacao.set(referenciaPadraoAlexandre, { hash: hashNovo, salt: saltNovo });
+        transacao.set(referencia, { hash: hashNovo, salt: saltNovo });
       });
       setEtapa("sucesso"); setPrimeiro([]);
     } catch (error) { setAviso(error instanceof Error ? error.message : "Não foi possível salvar. Tente novamente."); }
@@ -88,10 +89,10 @@ export default function TestePadrao({ desbloquear, hash, salt, redefinir = false
   }
 
   return <>
-    {!desbloquear && <button type="button" onClick={() => { if (!redefinir || window.confirm("Deseja redefinir o padrão de Alexandre? O padrão atual só será substituído após você cadastrar e confirmar o novo.")) setAberto(true); }} className="mb-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-sky-700/50 bg-sky-950/40 px-3 text-xs font-semibold text-sky-100"><LockKeyhole size={15} /> {redefinir ? "REDEFINIR PADRÃO" : "CADASTRAR PADRÃO DE ACESSO"}</button>}
+    {!desbloquear && <button type="button" onClick={() => { if (!redefinir || window.confirm(`Deseja redefinir o padrão de ${nome}? O padrão atual só será substituído após você cadastrar e confirmar o novo.`)) setAberto(true); }} className="mb-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-sky-700/50 bg-sky-950/40 px-3 text-xs font-semibold text-sky-100"><LockKeyhole size={15} /> {redefinir ? "REDEFINIR PADRÃO" : "CADASTRAR PADRÃO DE ACESSO"}</button>}
     {(aberto || desbloquear) && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4" onClick={desbloquear ? undefined : fechar}>
       <section role="dialog" aria-modal="true" aria-labelledby="titulo-teste-padrao" className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-5 text-center text-white shadow-xl" onClick={(evento) => evento.stopPropagation()}>
-        <div className="flex items-center justify-between"><h2 id="titulo-teste-padrao" className="font-bold">{desbloquear ? "ACESSO · ALEXANDRE" : "CADASTRAR PADRÃO · ALEXANDRE"}</h2>{!desbloquear && <button type="button" onClick={fechar} aria-label="Fechar" className="p-2"><X size={18} /></button>}</div>
+        <div className="flex items-center justify-between"><h2 id="titulo-teste-padrao" className="font-bold">{desbloquear ? `ACESSO · ${nome}` : `CADASTRAR PADRÃO · ${nome}`}</h2>{!desbloquear && <button type="button" onClick={fechar} aria-label="Fechar" className="p-2"><X size={18} /></button>}</div>
         {etapa === "sucesso" ? <div className="py-12"><p className="text-lg font-bold text-emerald-300">Padrão cadastrado!</p><p className="mt-2 text-sm text-slate-300">Agora você pode usá-lo nos seus aparelhos.</p><button type="button" onClick={fechar} className="mt-5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold">Concluir</button></div> : <>
           <p className="mt-5 text-sm font-semibold">{desbloquear ? "Desenhe seu padrão para entrar" : etapa === "criar" ? "Desenhe um padrão" : "Desenhe novamente para confirmar"}</p>
           <svg viewBox="0 0 200 200" role="img" aria-label="Grade de nove pontos. Arraste ligando pelo menos quatro pontos." className="mx-auto mt-3 block w-52 max-w-full touch-none select-none" onPointerDown={(evento) => { evento.preventDefault(); desenho.current = []; setPadrao([]); setAviso(""); setConfirmacaoPronta(false); arrastando.current = true; evento.currentTarget.setPointerCapture(evento.pointerId); ponto(evento); }} onPointerMove={(evento) => { if (arrastando.current) ponto(evento); }} onPointerUp={terminar} onPointerCancel={() => { arrastando.current = false; desenho.current = []; setPadrao([]); }}>

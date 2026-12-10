@@ -10,6 +10,7 @@ import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda, { novaComanda } from "../components/DetalhesComanda";
 import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
+import AcessoIndividual from "../components/AcessoIndividual";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
 
 import app from "../../firebase/config";
@@ -779,7 +780,7 @@ export default function Comercial() {
         </main>
       }
     >
-      <ComercialContent />
+      <AcessoIndividual setor="vendedor" parametro="vendedor" nomes={VENDEDORES}><ComercialContent /></AcessoIndividual>
     </Suspense>
   );
 }

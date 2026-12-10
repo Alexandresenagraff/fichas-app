@@ -2,6 +2,12 @@ import { doc, getFirestore } from "firebase/firestore";
 import app from "../../firebase/config";
 
 export const referenciaPadraoAlexandre = doc(getFirestore(app), "acessos_teste", "alexandre");
+export type SetorAcesso = "designer" | "vendedor" | "costura" | "impressao";
+export function normalizarAcesso(nome: string) { return nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
+export function referenciaPadrao(setor: SetorAcesso, nome: string) {
+  const chave = normalizarAcesso(nome);
+  return doc(getFirestore(app), "acessos_teste", setor === "designer" && chave === "alexandre" ? "alexandre" : `${setor}_${chave}`);
+}
 
 export async function calcularPadrao(padrao: number[], salt: string) {
   const encoder = new TextEncoder();
