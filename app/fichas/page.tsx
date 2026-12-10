@@ -427,14 +427,13 @@ function HomeContent() {
                           </div>
                         )}
                         <div className="flex gap-2 flex-shrink-0">
-                          <button
-                            onClick={() => iniciarEdicao(ficha)}
-                            className="text-zinc-500 hover:text-blue-400 active:scale-90 transition-all duration-150 p-1"
-                            title="Editar ficha"
-                          >
-                            <Pencil size={18} />
-                          </button>
-
+                          {editandoId === ficha.id ? <>
+                            <button type="button" onClick={salvarEdicao} className="flex min-h-10 items-center gap-1 rounded-lg bg-emerald-700 px-2 text-xs font-bold text-white hover:bg-emerald-600" title="Salvar alterações" aria-label="Salvar alterações">
+                              <CheckCircle2 size={18} /> SALVAR
+                            </button>
+                            <button type="button" onClick={() => setEditandoId("")} className="min-h-10 p-2 text-zinc-400 hover:text-white" title="Cancelar edição" aria-label="Cancelar edição"><X size={18} /></button>
+                          </> : <>
+                          <button type="button" onClick={() => iniciarEdicao(ficha)} className="text-zinc-500 hover:text-blue-400 active:scale-90 transition-all duration-150 p-1" title="Editar ficha" aria-label="Editar ficha"><Pencil size={18} /></button>
                           <button
                             onClick={() => excluirFicha(ficha.id || "")}
                             className="text-zinc-500 hover:text-red-500 active:scale-90 transition-all duration-150 p-1"
@@ -442,6 +441,7 @@ function HomeContent() {
                           >
                             <Trash2 size={18} />
                           </button>
+                          </>}
                         </div>
                       </div>
 

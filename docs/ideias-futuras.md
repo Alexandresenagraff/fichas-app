@@ -1,5 +1,13 @@
 # Ideias futuras — FICHAS
 
+## Edições e histórico dos pedidos
+
+- Avaliar futuramente como permitir correções sem que alterações em pedidos passem despercebidas pelos outros setores, especialmente depois de a produção ter começado.
+- O usuário demonstrou preocupação com responsabilização: uma alteração silenciosa poderia ocultar um erro original e fazer a responsabilidade recair sobre outro setor.
+- Discutir um histórico de alterações (o que mudou, valores anteriores e novos, responsável e data/hora), avisos aos setores afetados e eventuais regras para alterações após o início da produção.
+- Antes de implementar, combinar com o usuário quais campos podem ser editados, quem pode alterar, como identificar a pessoa e como lidar com pedidos antigos. Não modificar o fluxo de edição por enquanto.
+- Considerar também casos de uma compra dividida em várias comandas/modelos, sem presumir que pedidos do mesmo cliente sejam da mesma compra; avaliar como vinculá-los se o usuário desejar.
+
 ## Acesso individual por senha
 
 ### Combinado para ampliar o padrão de desbloqueio
@@ -7,6 +15,7 @@
 - Usar como referência o teste de Alexandre: desenho em nove pontos, confirmação do desenho e botão **Confirmar**.
 - O padrão deve ser cadastrado em **Administração → Usuários**, uma vez, para uso no celular e no computador.
 - Oferecer **Redefinir padrão** na Administração quando a pessoa esquecer o desenho. Pedir confirmação e só substituir o padrão anterior após cadastrar e confirmar o novo.
+- Ideia futura: na tela de desbloqueio, mostrar uma orientação discreta como **“Esqueceu seu padrão? Peça à administração para redefinir.”**; a redefinição fica em Administração → Usuários → Senhas de acesso. Não adicionar o aviso até o usuário pedir.
 - Alexandre é o primeiro teste; os outros usuários serão incluídos quando o usuário solicitar, sem mudar os acessos deles antes disso.
 - A trava inicial de Alexandre é simples, destinada à organização: não equivale à proteção dos dados. Proteger a Administração posteriormente e definir uma recuperação segura antes de considerar os acessos realmente protegidos.
 - Ao configurar as permissões, reservar a visão geral do Comercial à gestão; cada vendedor terá acesso à própria área.
