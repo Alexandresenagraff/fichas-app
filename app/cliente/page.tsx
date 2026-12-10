@@ -41,27 +41,6 @@ function situacaoCliente(pedido: Ficha): { texto: string; indice: number | null 
     : situacao;
 }
 
-function mensagemCliente(pedido: Ficha): string {
-  if (pedido.entregaStatus) {
-    if (pedido.retirada) return "Seu pedido está pronto para retirada.";
-    if (pedido.envio) return "Seu pedido foi enviado ao destinatário.";
-    return "Seu pedido foi finalizado.";
-  }
-  switch (etapaDaFicha(pedido)) {
-    case "arteParaCriar": return "A arte do seu pedido está na fila para criação.";
-    case "aguardandoAprovacao": return "A arte está aguardando aprovação para continuar.";
-    case "alteracaoSolicitada": return "A arte está aguardando as alterações solicitadas.";
-    case "exportacao": return "A arte foi aprovada e estamos preparando o pedido para produção.";
-    case "impressao":
-    case "prensa":
-    case "corte":
-    case "costura": return "Seu pedido está seguindo pelas etapas de produção.";
-    case "conferencia": return "Seu pedido está aguardando a conferência final.";
-    case "entrega": return "Seu pedido está aguardando envio ou retirada.";
-    default: return "Acompanhe aqui o andamento do seu pedido.";
-  }
-}
-
 export default function Cliente() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -209,7 +188,7 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
                 </div>
                 <div className="mb-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs">
                   <p className="text-blue-200">Situação atual <span aria-hidden="true">—</span> <strong className="uppercase text-white">{situacaoCliente(pedido).texto}</strong></p>
-                  <p className="mt-1 text-zinc-300">{mensagemCliente(pedido)}</p>
+                  {pedido.observacao?.trim() && <p className="mt-1 whitespace-pre-wrap break-words text-zinc-300"><span className="font-semibold text-blue-200">Observações:</span> {pedido.observacao}</p>}
                 </div>
 
                 <div className="mb-2 w-full bg-zinc-100 border border-zinc-200/60 rounded-full h-6 overflow-hidden relative" role="progressbar" aria-label="Progresso do pedido" aria-valuemin={0} aria-valuemax={100} aria-valuenow={porcentagemPedido(pedido)}>
