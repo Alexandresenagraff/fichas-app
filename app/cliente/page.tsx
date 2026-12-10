@@ -185,10 +185,10 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
                 <div className="mb-2 grid grid-cols-2 gap-2 rounded-lg border border-sky-300/20 bg-sky-300/10 px-3 py-2 text-xs">
                   <p className="min-w-0 text-zinc-300"><span>Pedido</span><br /><strong className="text-white">{pedido.pedido ? pedido.pedido.split("-").reverse().join("/") : "-"}</strong></p>
                   <p className="min-w-0"><span className="text-sky-200">Entrega prevista</span><br /><strong className="text-sm text-white">{pedido.entrega ? pedido.entrega.split("-").reverse().join("/") : "Ainda não informada"}</strong></p>
+                  {pedido.observacao?.trim() && <p className="col-span-2 whitespace-pre-wrap break-words text-zinc-300"><span className="font-semibold text-sky-200">Observações:</span> {pedido.observacao}</p>}
                 </div>
                 <div className="mb-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs">
                   <p className="text-blue-200">Situação atual <span aria-hidden="true">—</span> <strong className="uppercase text-white">{situacaoCliente(pedido).texto}</strong></p>
-                  {pedido.observacao?.trim() && <p className="mt-1 whitespace-pre-wrap break-words text-zinc-300"><span className="font-semibold text-blue-200">Observações:</span> {pedido.observacao}</p>}
                 </div>
 
                 <div className="mb-2 w-full bg-zinc-100 border border-zinc-200/60 rounded-full h-6 overflow-hidden relative" role="progressbar" aria-label="Progresso do pedido" aria-valuemin={0} aria-valuemax={100} aria-valuenow={porcentagemPedido(pedido)}>
