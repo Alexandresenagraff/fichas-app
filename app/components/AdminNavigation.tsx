@@ -26,9 +26,9 @@ export default function AdminNavigation({ onNovoPedido }: { onNovoPedido?: () =>
       } else {
         router.push(href);
       }
-    }} className={`flex min-w-0 min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[10px] font-semibold transition-all active:scale-95 sm:min-h-14 sm:gap-1 ${ativo ? "text-blue-400" : "text-slate-400 hover:text-white"}`} aria-current={ativo ? "page" : undefined}>
+    }} className={`flex min-w-0 min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-0 text-[9px] font-semibold transition-all active:scale-95 sm:min-h-14 sm:gap-1 sm:text-[10px] ${ativo ? "text-blue-400" : "text-slate-400 hover:text-white"}`} aria-current={ativo ? "page" : undefined}>
       <Icon size={19} strokeWidth={ativo ? 2.5 : 2} />
-      <span>{label}</span>
+      <span className="whitespace-nowrap">{label}</span>
     </button>;
   }
 
@@ -39,10 +39,10 @@ export default function AdminNavigation({ onNovoPedido }: { onNovoPedido?: () =>
         aria-label="Navegação administrativa principal"
         className="fixed inset-x-0 bottom-0 z-40 px-2 pt-4 [padding-bottom:max(0.4rem,env(safe-area-inset-bottom))] sm:px-4"
       >
-        <div className="relative mx-auto grid max-w-2xl grid-cols-2 items-center rounded-[26px] border border-slate-700/80 bg-slate-950/95 px-1 py-1 shadow-[0_8px_28px_rgba(0,0,0,0.4)] backdrop-blur-xl">
-          <div className="grid min-w-0 grid-cols-2 pr-6">{primaryItems.slice(0, 2).map(itemNavegacao)}</div>
-          <button type="button" onClick={() => onNovoPedido ? onNovoPedido() : router.push("/comercial?novo=1")} aria-label="Criar novo pedido" title="Novo pedido" className="absolute left-1/2 -top-3 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg ring-4 ring-slate-950 transition hover:bg-blue-500 active:scale-95 sm:h-12 sm:w-12"><Plus size={25} aria-hidden="true" /></button>
-          <div className="grid min-w-0 grid-cols-3 pl-6">
+        <div className="relative mx-auto grid max-w-2xl grid-cols-2 items-center rounded-[26px] bg-slate-950/95 px-1 py-1 shadow-[0_8px_28px_rgba(0,0,0,0.3)] backdrop-blur-xl">
+          <div className="grid min-w-0 grid-cols-2 pl-6 pr-6 sm:pl-8 sm:pr-8">{primaryItems.slice(0, 2).map(itemNavegacao)}</div>
+          <button type="button" onClick={() => onNovoPedido ? onNovoPedido() : router.push("/comercial?novo=1")} aria-label="Criar novo pedido" title="Novo pedido" className="absolute left-1/2 -top-3 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg transition hover:bg-blue-500 active:scale-95 sm:h-12 sm:w-12"><Plus size={25} aria-hidden="true" /></button>
+          <div className="grid min-w-0 grid-cols-3 pl-6 pr-1 sm:pl-8">
           {primaryItems.slice(2).map(itemNavegacao)}
           <button
             onClick={() => setMenuAberto(true)}
