@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, X, Calendar, User, Eye, EyeOff, Siren, CheckCircle2 } from "lucide-react";
+import { Plus, Search, X, Calendar, User, Eye, EyeOff, Siren, CheckCircle2 } from "lucide-react";
 import NotificationBell from "../components/NotificationBell";
 import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
@@ -758,7 +758,10 @@ function ComercialContent() {
           </div>
         </div>
       )}
-      <AdminNavigation onNovoPedido={() => setModalAberto(true)} />
+      <button type="button" onClick={() => setModalAberto(true)} aria-label="Criar novo pedido" title="Novo pedido" className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg transition hover:scale-105 hover:bg-blue-800 active:scale-95">
+        <Plus size={28} aria-hidden="true" />
+      </button>
+      <AdminNavigation />
     </main>
   );
 }
