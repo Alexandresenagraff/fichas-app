@@ -5,6 +5,7 @@ import { Check, ThumbsUp, X } from "lucide-react";
 import Image from "next/image";
 import { collection, doc, getFirestore, onSnapshot, query, serverTimestamp, updateDoc, where, type Timestamp } from "firebase/firestore";
 import app from "../../firebase/config";
+import { prepararSireneExtrema, tocarBipRecado } from "../lib/notificationSounds";
 
 type Recado = { id: string; cliente: string; setor: string; mensagem: string; visto: boolean; resolvido: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
 const db = getFirestore(app);
@@ -24,13 +25,37 @@ export default function MuralRecados({ sireneAtiva = false, designer }: { sirene
 
   useEffect(() => {
     const destinatario = designer?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+    const tituloOriginal = document.title;
+    let inicializado = false;
+    let idsConhecidos = new Set<string>();
+    const prepararSom = () => prepararSireneExtrema();
+    if (destinatario) {
+      window.addEventListener("pointerdown", prepararSom);
+      window.addEventListener("keydown", prepararSom);
+    }
     const consulta = destinatario
       ? query(collection(db, "recados_producao"), where("destinatarioDesigner", "==", destinatario))
       : query(collection(db, "recados_producao"), where("setor", "==", "Costura"));
-    return onSnapshot(consulta, (snapshot) => {
-    setRecados(snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Recado).sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0)));
-    setErro("");
+    const cancelar = onSnapshot(consulta, { includeMetadataChanges: true }, (snapshot) => {
+      const lista = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Recado);
+      if (destinatario) {
+        const quantidade = lista.filter((recado) => !recado.resolvido).length;
+        document.title = quantidade ? `(${quantidade}) ${tituloOriginal}` : tituloOriginal;
+        if (inicializado && lista.some((recado) => !recado.resolvido && !idsConhecidos.has(recado.id))) void tocarBipRecado();
+        idsConhecidos = new Set(lista.map((recado) => recado.id));
+        if (!snapshot.metadata.fromCache) inicializado = true;
+      }
+      setRecados(lista.sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0)));
+      setErro("");
     }, () => setErro("Não foi possível carregar os recados."));
+    return () => {
+      cancelar();
+      if (destinatario) {
+        document.title = tituloOriginal;
+        window.removeEventListener("pointerdown", prepararSom);
+        window.removeEventListener("keydown", prepararSom);
+      }
+    };
   }, [designer]);
 
   async function atualizar(recado: Recado, acao: "visto" | "resolvido") {

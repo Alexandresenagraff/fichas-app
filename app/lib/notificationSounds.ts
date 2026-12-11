@@ -140,6 +140,29 @@ export function prepararSireneExtrema() {
   }
 }
 
+export async function tocarBipRecado(): Promise<void> {
+  if (typeof window === "undefined" || !areNotificationSoundsEnabled()) return;
+  try {
+    const context = getAudioContext();
+    if (!context || context.state !== "running") return;
+    const inicio = context.currentTime;
+    const oscillator = context.createOscillator();
+    const ganho = context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(740, inicio);
+    ganho.gain.setValueAtTime(0.0001, inicio);
+    ganho.gain.exponentialRampToValueAtTime(0.12, inicio + 0.02);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.25);
+    oscillator.connect(ganho);
+    ganho.connect(context.destination);
+    oscillator.start(inicio);
+    oscillator.stop(inicio + 0.26);
+    oscillator.onended = () => { oscillator.disconnect(); ganho.disconnect(); };
+  } catch {
+    // O navegador pode bloquear o áudio até o usuário interagir com a página.
+  }
+}
+
 export async function tocarSireneExtrema(fichaId: string, deduplicar = true): Promise<boolean> {
   if (typeof window === "undefined" || !areNotificationSoundsEnabled()) return false;
   try {
