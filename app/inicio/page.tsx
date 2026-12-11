@@ -145,7 +145,7 @@ export default function Inicio() {
               })}
             </svg>
             <button ref={botaoEquilibrio} type="button" className={estilos.bola} onPointerDown={iniciarArrasto} onPointerMove={moverEquilibrio} onPointerUp={() => { ignorarCliqueEquilibrio.current = Boolean(arrastoEquilibrio.current?.moveu); arrastoEquilibrio.current = null; }} onPointerCancel={() => { ignorarCliqueEquilibrio.current = true; arrastoEquilibrio.current = null; }} onClick={abrirEquilibrio} aria-expanded={equilibrioAberto} aria-controls="leque-designers" aria-label={`${equilibrioAberto ? "Fechar" : "Abrir"} equilíbrio de pedidos. Arraste para mover.`}>
-              <span>EQUILÍBRIO<br />DE PEDIDOS</span><span className={estilos.indicacao} aria-hidden="true">{equilibrioAberto ? "−" : "+"}</span>
+              <span>EQUILÍBRIO<br />DE PEDIDOS<br /><span className={estilos.indicacao}>DESIGNERS</span></span>
             </button>
           </div>
         </section>

@@ -1,7 +1,7 @@
 .painel { position: fixed; left: 1px; bottom: calc(5rem + env(safe-area-inset-bottom) - 106px); width: 220px; height: 279px; z-index: 35; pointer-events: none; }
 .bola { position: absolute; left: 15px; top: 106px; z-index: 2; display: flex; width: 66px; height: 66px; align-items: center; justify-content: center; border: 2px solid #d8e4f4; border-radius: 50%; background: radial-gradient(circle at 30% 24%, #fff, #e2edf9); color: #192640; text-align: center; font-size: 9px; font-weight: 800; line-height: 1.2; box-shadow: 0 5px 20px #050b1a70, inset 0 0 0 3px #ffffff80; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; }
 .bola:focus-visible { outline: 3px solid #60a5fa; outline-offset: 4px; }
-.indicacao { position: absolute; bottom: 9px; font-size: 14px; line-height: 1; color: #54708e; }
+.indicacao { display: inline-block; margin-top: 3px; font-size: 8px; line-height: 1; color: #54708e; }
 .leque { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
 .leque.aberto { opacity: 1; }
 .parte { transform-box: view-box; transform-origin: 65px 190px; transition: transform .48s ease; }
