@@ -23,7 +23,7 @@ function AcaoPrensa({ ficha }: { ficha: Ficha }) {
   async function concluir() {
     if (!destino || !ficha.id || salvando) return;
     const nome = destino === "paulo" ? "Paulo" : "Celina";
-    if (!window.confirm(`Confirmar prensagem concluída e separar o pedido para ${nome}?`)) return;
+    if (!window.confirm(`Confirmar prensagem concluída do pedido de ${ficha.cliente} e separar para ${nome}?`)) return;
     setSalvando(true); setErro("");
     try {
       await runTransaction(db, async (transacao) => {

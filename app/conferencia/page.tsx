@@ -37,7 +37,7 @@ export default function Conferencia() {
       completedCondition={completedCondition}
       actionRenderer={(ficha: Ficha) => (
         <button
-          onClick={() => marcarConferido(ficha.id || "")}
+          onClick={() => { if (window.confirm(`Confirmar que o pedido de ${ficha.cliente} foi conferido e embalado?`)) void marcarConferido(ficha.id || ""); }}
           className="w-full bg-teal-600 hover:bg-teal-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
         >
           <Check size={14} /> CONFERIDO E EMBALADO

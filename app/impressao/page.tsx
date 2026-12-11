@@ -22,6 +22,7 @@ function AcaoImpressao({ ficha }: { ficha: Ficha }) {
 
   async function marcarImpresso(nome: "ÍCARO" | "CÉSAR") {
     if (!ficha.id || salvando) return;
+    if (!window.confirm(`Confirmar que ${nome} imprimiu o pedido de ${ficha.cliente}?`)) return;
     setSalvando(true);
     setErro("");
     try {

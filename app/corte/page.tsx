@@ -39,7 +39,7 @@ export default function Corte() {
       completedCondition={completedCondition}
       actionRenderer={(ficha: Ficha) => (
         <button
-          onClick={() => marcarCortado(ficha.id || "")}
+          onClick={() => { if (window.confirm(`Confirmar que o pedido de ${ficha.cliente} foi cortado?`)) void marcarCortado(ficha.id || ""); }}
           className="w-full bg-orange-655 hover:bg-orange-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
         >
           <Check size={14} /> CORTADO

@@ -21,6 +21,7 @@ function AcoesTransporte({ ficha }: { ficha: Ficha }) {
 
   async function confirmar() {
     if (!nome.trim() || !destino || !ficha.id || salvando) return;
+    if (!window.confirm(`Confirmar que ${nome.trim()} levou o pedido de ${ficha.cliente} para ${destino === "paulo" ? "Paulo" : "Celina"}?`)) return;
     setSalvando(true);
     setErro("");
     try {

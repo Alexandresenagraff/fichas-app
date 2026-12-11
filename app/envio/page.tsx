@@ -52,13 +52,13 @@ export default function Envio() {
       actionRenderer={(ficha: Ficha) => (
         <div className="grid grid-cols-2 gap-2">
           <button
-            onClick={() => marcarEnvio(ficha.id || "")}
+            onClick={() => { if (window.confirm(`Confirmar o envio do pedido de ${ficha.cliente}?`)) void marcarEnvio(ficha.id || ""); }}
             className="w-full bg-indigo-600 hover:bg-indigo-755 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
           >
             <Truck size={14} /> ENVIO
           </button>
           <button
-            onClick={() => marcarRetirada(ficha.id || "")}
+            onClick={() => { if (window.confirm(`Confirmar a retirada do pedido de ${ficha.cliente}?`)) void marcarRetirada(ficha.id || ""); }}
             className="w-full bg-green-600 hover:bg-green-755 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
           >
             <Store size={14} /> RETIRADA

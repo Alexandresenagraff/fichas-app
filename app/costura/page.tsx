@@ -19,6 +19,7 @@ function RecolherPedido({ ficha, costureiro }: { ficha: Ficha; costureiro?: Cost
 
   async function confirmar() {
     if (!ficha.id || !nome.trim() || salvando) return;
+    if (!window.confirm(`Confirmar que ${nome.trim()} recolheu e trouxe o pedido de ${ficha.cliente} para a empresa?`)) return;
     setSalvando(true); setErro("");
     try {
       await runTransaction(db, async (transacao) => {
@@ -104,7 +105,7 @@ function CosturaContent() {
           <ProblemaPedido ficha={ficha} />
           {ficha.costuraConcluida && ficha.controleTransporteCostura === true && !ficha.retornoCosturaConfirmado && !ficha.conferencia && <RecolherPedido ficha={ficha} costureiro={costureiro} />}
           {!ficha.costuraConcluida && <button
-            onClick={() => marcarCosturaConcluida(ficha.id || "", costureiro)}
+            onClick={() => { if (window.confirm(`Confirmar que a costura do pedido de ${ficha.cliente} foi concluída?`)) void marcarCosturaConcluida(ficha.id || "", costureiro); }}
             className="w-full bg-pink-600 hover:bg-pink-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
           >
             <Check size={14} /> COSTURA CONCLUÍDA
