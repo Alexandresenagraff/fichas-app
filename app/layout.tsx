@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body><script dangerouslySetInnerHTML={{ __html: `(function(){var h=location.hostname.toLowerCase(),e=h==='senagraff-empresa.vercel.app',v=h==='senagraff-cliente-vip.vercel.app';if(!e&&!v)return;var m=document.querySelector('link[rel="manifest"]');if(m)m.setAttribute('href',e?'/manifest-empresa.json':'/manifest-vip.json');var a=document.createElement('link');a.rel='apple-touch-icon';a.href=e?'/icone-empresa-192.png':'/icone-vip-192.png';document.head.appendChild(a);})();` }} />{children}</body>
     </html>
   );
 }
