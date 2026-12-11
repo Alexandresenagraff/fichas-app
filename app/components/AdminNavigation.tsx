@@ -27,7 +27,7 @@ export default function AdminNavigation() {
         router.push(href);
       }
     }} className={`flex min-w-0 min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-0 text-[9px] font-semibold transition-all active:scale-95 sm:min-h-14 sm:gap-1 sm:text-[10px] ${ativo ? "text-blue-400" : "text-slate-400 hover:text-white"}`} aria-current={ativo ? "page" : undefined}>
-      <Icon size={19} strokeWidth={ativo ? 2.5 : 2} />
+      <Icon size={href === "/pesquisa" ? 25 : 19} strokeWidth={ativo ? 2.5 : 2} />
       <span className={href === "/pesquisa" ? "sr-only" : "whitespace-nowrap"}>{label}</span>
     </button>;
   }
