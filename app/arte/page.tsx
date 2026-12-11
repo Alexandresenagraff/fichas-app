@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Plus, Search, X, FileText, Check, Undo2, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Search, X, FileText, Check, Undo2, Eye, EyeOff } from "lucide-react";
 import NotificationBell from "../components/NotificationBell";
 import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
@@ -56,6 +56,13 @@ function normalizarTexto(texto?: string) {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
+
+const coresContador: Record<string, string> = {
+  alexandre: "bg-[#c9b4bc] text-rose-950",
+  lazaro: "bg-[#b3c8be] text-emerald-950",
+  edivan: "bg-[#b4c4ce] text-sky-950",
+  paulao: "bg-[#c5c9cf] text-black",
+};
 
 function dataDoPedido(ficha: Ficha) {
   const correspondencia = ficha.pedido?.match(/^(\d{4})-(\d{2})-/);
@@ -593,12 +600,6 @@ function ArteContent() {
             <div className="order-2 sm:order-none">
               <NotificationBell />
             </div>
-            <button
-              onClick={() => router.push("/comercial?novo=1")}
-              className="order-1 sm:order-none bg-blue-600 hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-200 rounded-xl px-4 py-2 text-xs font-bold text-white flex items-center gap-1 cursor-pointer"
-            >
-              <Plus size={13} /> Novo
-            </button>
           </div>
         </div>
 
@@ -625,44 +626,7 @@ function ArteContent() {
 
         {designerAtivo && (
           <section className="mb-3">
-            <button type="button" onClick={() => setFiltrosAbertos((aberto) => !aberto)} aria-expanded={filtrosAbertos} aria-controls="filtros-pedidos-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
-              <span>FILTRAR PEDIDOS{anoSelecionado !== "todos" && <span className="ml-2 font-normal text-sky-300">{mesSelecionado !== "todos" ? `${meses[Number(mesSelecionado) - 1]} / ` : ""}{anoSelecionado}</span>}</span>
-              {filtrosAbertos ? <EyeOff size={17} aria-label="Recolher filtros" /> : <Eye size={17} aria-label="Visualizar filtros" />}
-            </button>
-            <div id="filtros-pedidos-designer" hidden={!filtrosAbertos} className="mt-2 grid grid-cols-2 gap-2">
-            <select
-              value={anoSelecionado}
-              onChange={(event) => {
-                setAnoSelecionado(event.target.value);
-                setMesSelecionado("todos");
-              }}
-              className="w-full bg-zinc-900 border border-zinc-800/80 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-300 outline-none focus:border-zinc-600"
-              aria-label="Filtrar por ano"
-            >
-              <option value="todos">Todos os anos</option>
-              {anosDisponiveis.map((ano) => (
-                <option key={ano} value={ano}>{ano}</option>
-              ))}
-            </select>
-            <select
-              value={mesSelecionado}
-              onChange={(event) => setMesSelecionado(event.target.value)}
-              disabled={anoSelecionado === "todos"}
-              className="w-full bg-zinc-900 border border-zinc-800/80 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-300 outline-none focus:border-zinc-600 disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Filtrar por mês"
-            >
-              <option value="todos">Todos os meses</option>
-              {meses.map((mes, index) => (
-                <option key={mes} value={index + 1}>{mes}</option>
-              ))}
-            </select>
-            </div>
-          </section>
-        )}
-
-        {designerAtivo && (
-          <section className="mb-3">
-            <button type="button" onClick={() => setContadorAberto((aberto) => !aberto)} aria-expanded={contadorAberto} aria-controls="contador-geral-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
+            <button type="button" onClick={() => setContadorAberto((aberto) => !aberto)} aria-expanded={contadorAberto} aria-controls="contador-geral-designer" className={`flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-left text-xs font-bold ${coresContador[normalizarTexto(designerAtivo).trim()] || "bg-zinc-900 text-zinc-200"}`}>
               <span>CONTADOR GERAL</span>
               {contadorAberto ? <EyeOff size={17} aria-label="Recolher contador" /> : <Eye size={17} aria-label="Visualizar contador" />}
             </button>
@@ -707,6 +671,23 @@ function ArteContent() {
                 );
               })}
             </div>
+            </div>
+          </section>
+        )}
+
+        {designerAtivo && (
+          <section className="mb-3">
+            <button type="button" onClick={() => setFiltrosAbertos((aberto) => !aberto)} aria-expanded={filtrosAbertos} aria-controls="filtros-pedidos-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
+              <span>FILTRAR PEDIDOS{anoSelecionado !== "todos" && <span className="ml-2 font-normal text-sky-300">{mesSelecionado !== "todos" ? `${meses[Number(mesSelecionado) - 1]} / ` : ""}{anoSelecionado}</span>}</span>
+              {filtrosAbertos ? <EyeOff size={17} aria-label="Recolher filtros" /> : <Eye size={17} aria-label="Visualizar filtros" />}
+            </button>
+            <div id="filtros-pedidos-designer" hidden={!filtrosAbertos} className="mt-2 grid grid-cols-2 gap-2">
+              <select value={anoSelecionado} onChange={(event) => { setAnoSelecionado(event.target.value); setMesSelecionado("todos"); }} className="w-full bg-zinc-900 border border-zinc-800/80 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-300 outline-none focus:border-zinc-600" aria-label="Filtrar por ano">
+                <option value="todos">Todos os anos</option>{anosDisponiveis.map((ano) => <option key={ano} value={ano}>{ano}</option>)}
+              </select>
+              <select value={mesSelecionado} onChange={(event) => setMesSelecionado(event.target.value)} disabled={anoSelecionado === "todos"} className="w-full bg-zinc-900 border border-zinc-800/80 rounded-xl px-3 py-2.5 text-xs font-semibold text-zinc-300 outline-none focus:border-zinc-600 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Filtrar por mês">
+                <option value="todos">Todos os meses</option>{meses.map((mes, index) => <option key={mes} value={index + 1}>{mes}</option>)}
+              </select>
             </div>
           </section>
         )}
