@@ -22,8 +22,12 @@ function diasParaEntrega(data: string | undefined, agora: number): number | null
 function PedidoLista({ fichas }: { fichas: Ficha[] }) {
   if (!fichas.length) return <p className="py-2 text-xs text-slate-400">Nenhum pedido nesta lista.</p>;
   return <ul className="space-y-2">{fichas.map((ficha) => <li key={ficha.id} className="rounded-lg bg-slate-800 p-3 text-xs">
-    <Link href={`/fichas?fichaId=${encodeURIComponent(ficha.id || "")}`} className="font-bold text-sky-200 hover:underline">{ficha.cliente || "Cliente não informado"}</Link>
-    <p className="mt-1 text-slate-300">Entrega: {ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "Não informada"} · {ETAPAS.find((etapa) => etapa.id === etapaDaFicha(ficha))?.label || "EM ACOMPANHAMENTO"}</p>
+    <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-2 gap-y-1">
+      <Link href={`/fichas?fichaId=${encodeURIComponent(ficha.id || "")}`} className="min-w-0 break-words font-bold text-sky-200 hover:underline">{ficha.cliente || "Cliente não informado"}</Link>
+      <p className="min-w-0 break-words text-[10px] text-slate-300"><span className="font-semibold">VENDEDOR:</span> {ficha.vendedor || "Não informado"}</p>
+      <p className="min-w-0 break-words text-slate-300">Entrega: {ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "Não informada"} · {ETAPAS.find((etapa) => etapa.id === etapaDaFicha(ficha))?.label || "EM ACOMPANHAMENTO"}</p>
+      <p className="min-w-0 break-words text-[10px] text-slate-300"><span className="font-semibold">DESIGNER:</span> {ficha.designer || "Não informado"}</p>
+    </div>
   </li>)}</ul>;
 }
 
