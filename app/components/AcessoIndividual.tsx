@@ -14,13 +14,12 @@ function AcessoNome({ nome, setor, children }: { nome: string; setor: SetorAcess
     if (!snapshot.exists()) { setAcesso(null); setErro(false); return; }
     const dados = snapshot.data();
     if (typeof dados.hash !== "string" || typeof dados.salt !== "string") { setErro(true); return; }
-    if (dados.tipo === "pin" && (setor !== "designer" || normalizarAcesso(nome) !== "paulao")) { setErro(true); return; }
     if (dados.tipo && dados.tipo !== "pin") { setErro(true); return; }
     setAcesso({ hash: dados.hash, salt: dados.salt, tipo: dados.tipo }); setErro(false);
   }, () => setErro(true)), [nome, setor]);
   if (erro) return <main className="flex min-h-screen items-center justify-center bg-slate-900 p-6 text-center text-white"><div><p>Não foi possível verificar o acesso. Confira a conexão e tente novamente.</p><a className="mt-4 inline-block text-sky-300" href="/inicio">Voltar ao início</a></div></main>;
   if (acesso === undefined) return <main className="min-h-screen bg-slate-900 p-6 text-white">Verificando acesso...</main>;
-  if (acesso && !liberado) return <main className="min-h-screen bg-slate-900">{acesso.tipo === "pin" ? <AcessoPin hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} /> : <TestePadrao nome={nome} setor={setor} hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} />}</main>;
+  if (acesso && !liberado) return <main className="min-h-screen bg-slate-900">{acesso.tipo === "pin" ? <AcessoPin nome={nome} setor={setor} hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} /> : <TestePadrao nome={nome} setor={setor} hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} />}</main>;
   return children;
 }
 

@@ -14,8 +14,7 @@ function Pessoa({ nome, setor }: { nome: string; setor: SetorAcesso }) {
   const [cadastrado, setCadastrado] = useState<boolean | null>(null);
   const [erro, setErro] = useState(false);
   useEffect(() => onSnapshot(referenciaPadrao(setor, nome), (snapshot) => { setCadastrado(snapshot.exists()); setErro(false); }, () => setErro(true)), [nome, setor]);
-  const permitePin = setor === "designer" && nome === "PAULÃO";
-  return <div className="rounded-xl bg-slate-800 p-3"><h3 className="text-sm font-bold">{nome}</h3><div className="mt-2">{erro ? <p role="alert" className="text-xs text-red-300">Não foi possível verificar o cadastro.</p> : cadastrado === null ? <p className="text-xs text-slate-300">Verificando cadastro...</p> : <><p className="mb-2 text-xs text-slate-300">{cadastrado ? "Acesso cadastrado" : "Acesso ainda não cadastrado"}{permitePin ? " · Escolha desenho ou PIN" : ""}</p><TestePadrao nome={nome} setor={setor} redefinir={cadastrado} />{permitePin && <AcessoPin redefinir={cadastrado} />}</>}</div></div>;
+  return <div className="rounded-xl bg-slate-800 p-3"><h3 className="text-sm font-bold">{nome}</h3><div className="mt-2">{erro ? <p role="alert" className="text-xs text-red-300">Não foi possível verificar o cadastro.</p> : cadastrado === null ? <p className="text-xs text-slate-300">Verificando cadastro...</p> : <><p className="mb-2 text-xs text-slate-300">{cadastrado ? "Acesso cadastrado" : "Acesso ainda não cadastrado"} · Escolha desenho ou PIN</p><TestePadrao nome={nome} setor={setor} redefinir={cadastrado} /><AcessoPin nome={nome} setor={setor} redefinir={cadastrado} /></>}</div></div>;
 }
 
 export default function Usuarios() {
