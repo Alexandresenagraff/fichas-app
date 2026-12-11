@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Check, ThumbsUp } from "lucide-react";
+import { collection, doc, getFirestore, onSnapshot, serverTimestamp, updateDoc, type Timestamp } from "firebase/firestore";
+import app from "../../firebase/config";
+import AdminNavigation from "../components/AdminNavigation";
+import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
+import { categoriaDaFicha, etapaDaFicha, ETAPAS, type Ficha } from "../lib/helpers";
+
+type Recado = { id: string; fichaId?: string; cliente?: string; setor?: string; mensagem?: string; visto?: boolean; resolvido?: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
+const db = getFirestore(app);
+
+function diasParaEntrega(data: string | undefined, agora: number): number | null {
+  if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
+  const [ano, mes, dia] = data.split("-").map(Number);
+  const hoje = new Date(agora);
+  return Math.round((Date.UTC(ano, mes - 1, dia) - Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 86400000);
+}
+
+function PedidoLista({ fichas }: { fichas: Ficha[] }) {
+  if (!fichas.length) return <p className="py-2 text-xs text-slate-400">Nenhum pedido nesta lista.</p>;
+  return <ul className="space-y-2">{fichas.map((ficha) => <li key={ficha.id} className="rounded-lg bg-slate-800 p-3 text-xs">
+    <Link href={`/fichas?fichaId=${encodeURIComponent(ficha.id || "")}`} className="font-bold text-sky-200 hover:underline">{ficha.cliente || "Cliente não informado"}</Link>
+    <p className="mt-1 text-slate-300">Entrega: {ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "Não informada"} · {ETAPAS.find((etapa) => etapa.id === etapaDaFicha(ficha))?.label || "EM ACOMPANHAMENTO"}</p>
+  </li>)}</ul>;
+}
+
+export default function ApoioProducao() {
+  const [fichas, setFichas] = useState<Ficha[]>([]);
+  const [recados, setRecados] = useState<Recado[]>([]);
+  const [carregandoFichas, setCarregandoFichas] = useState(true);
+  const [carregandoRecados, setCarregandoRecados] = useState(true);
+  const [erroFichas, setErroFichas] = useState(false);
+  const [erroRecados, setErroRecados] = useState(false);
+  const [erroAcao, setErroAcao] = useState("");
+  const [atualizando, setAtualizando] = useState("");
+  const [agora, setAgora] = useState(() => Date.now());
+
+  useEffect(() => {
+    const cancelarFichas = onSnapshot(collection(db, "fichas"), (snapshot) => { setFichas(snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Ficha)); setErroFichas(false); setCarregandoFichas(false); }, () => { setErroFichas(true); setCarregandoFichas(false); });
+    const cancelarRecados = onSnapshot(collection(db, "recados_producao"), (snapshot) => { setRecados(snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Recado).sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0))); setErroRecados(false); setCarregandoRecados(false); }, () => { setErroRecados(true); setCarregandoRecados(false); });
+    const timer = window.setInterval(() => setAgora(Date.now()), 60000);
+    return () => { cancelarFichas(); cancelarRecados(); window.clearInterval(timer); };
+  }, []);
+
+  const listas = useMemo(() => {
+    const ativas = fichas.filter((ficha) => ficha.venda && !ficha.entregaStatus).sort((a, b) => (a.entrega || "9999-99-99").localeCompare(b.entrega || "9999-99-99"));
+    return {
+      atrasados: ativas.filter((ficha) => categoriaDaFicha(ficha) === "atrasados"),
+      urgentes: ativas.filter((ficha) => categoriaDaFicha(ficha) !== "atrasados" && (categoriaDaFicha(ficha) === "urgentes" || ficha.urgenciaExtrema)),
+      proximos: ativas.filter((ficha) => { const dias = diasParaEntrega(ficha.entrega, agora); return dias !== null && dias >= 0 && dias <= 7; }),
+      recolhimento: ativas.filter((ficha) => ficha.costuraConcluida && ficha.controleTransporteCostura === true && !ficha.retornoCosturaConfirmado && !ficha.conferencia),
+    };
+  }, [fichas, agora]);
+  const pendentes = recados.filter((recado) => !recado.resolvido);
+  const resolvidos = recados.filter((recado) => { if (!recado.resolvido) return false; const data = recado.resolvidoEm?.toMillis?.() ?? recado.criadoEm?.toMillis?.(); return !data || agora - data < 86400000; });
+
+  async function atualizar(recado: Recado, acao: "visto" | "resolvido") {
+    if (atualizando) return;
+    if (acao === "resolvido" && !window.confirm(`Marcar o recado de ${recado.cliente || "este pedido"} como resolvido para todos?`)) return;
+    setAtualizando(recado.id); setErroAcao("");
+    try { await updateDoc(doc(db, "recados_producao", recado.id), acao === "visto" ? { visto: true, vistoEm: serverTimestamp() } : { resolvido: true, resolvidoEm: serverTimestamp() }); }
+    catch { setErroAcao("Não foi possível atualizar o recado. Tente novamente."); }
+    finally { setAtualizando(""); }
+  }
+
+  function exibirRecados(lista: Recado[], historico = false) {
+    if (carregandoRecados) return <p className="py-2 text-xs text-slate-400">Carregando recados...</p>;
+    if (erroRecados) return <p role="alert" className="py-2 text-xs text-red-300">Não foi possível carregar os recados.</p>;
+    if (!lista.length) return <p className="py-2 text-xs text-slate-400">Nenhum recado {historico ? "resolvido recentemente" : "pendente"}.</p>;
+    return <ul className="space-y-2">{lista.map((recado) => <li key={recado.id} className="rounded-lg bg-slate-800 p-3 text-xs">
+      <p className="font-bold text-white">{recado.fichaId ? <Link className="text-sky-200 hover:underline" href={`/fichas?fichaId=${encodeURIComponent(recado.fichaId)}`}>{recado.cliente || "Pedido"}</Link> : recado.cliente || "Pedido"} <span className="font-normal text-slate-300">· {recado.setor || "Produção"}</span></p>
+      <p className="mt-1 whitespace-pre-wrap break-words text-slate-100">{recado.mensagem}</p>
+      <p className="mt-1 text-[10px] text-slate-400">{recado.criadoEm?.toDate ? recado.criadoEm.toDate().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Data indisponível"} · {historico ? "Resolvido" : recado.visto ? "Visto" : "Aguardando visualização"}</p>
+      {!historico && <div className="mt-2 flex flex-wrap gap-2"><button type="button" disabled={recado.visto || Boolean(atualizando)} onClick={() => void atualizar(recado, "visto")} className="flex min-h-9 items-center gap-1 rounded-lg border border-sky-400/40 px-3 text-sky-200 disabled:opacity-50"><ThumbsUp size={14} /> {recado.visto ? "Visto" : "Marcar como visto"}</button><button type="button" disabled={Boolean(atualizando)} onClick={() => void atualizar(recado, "resolvido")} className="flex min-h-9 items-center gap-1 rounded-lg border border-emerald-400/40 px-3 text-emerald-200 disabled:opacity-50"><Check size={14} /> Resolvido</button></div>}
+    </li>)}</ul>;
+  }
+
+  return <main className="min-h-screen bg-slate-800 pb-28 text-white"><CabecalhoSenagraff subtitulo="APOIO À PRODUÇÃO" compacto /><div className="relative mx-auto max-w-md px-3">
+    <div className="mb-4 mt-2 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900"><ArrowLeft size={18} /></Link><div><h1 className="text-xl font-bold">APOIO À PRODUÇÃO</h1><p className="text-xs text-slate-300">DENIS</p></div></div>
+    {erroAcao && <p role="alert" className="mb-2 text-xs text-red-300">{erroAcao}</p>}
+    <div className="space-y-2">
+      <details open className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">RECADOS PENDENTES ({carregandoRecados ? "..." : erroRecados ? "—" : pendentes.length})</summary><div className="mt-3">{exibirRecados(pendentes)}</div><p className="mt-3 text-[10px] text-slate-400">Visto e Resolvido são compartilhados com os outros setores; o visto não identifica quem leu.</p></details>
+      {([{ titulo: "ATRASADOS", lista: listas.atrasados }, { titulo: "URGENTES", lista: listas.urgentes }, { titulo: "ENTREGA NOS PRÓXIMOS 7 DIAS", lista: listas.proximos }, { titulo: "AGUARDANDO RECOLHIMENTO", lista: listas.recolhimento }] as const).map(({ titulo, lista }) => <details key={titulo} className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">{titulo} ({carregandoFichas ? "..." : erroFichas ? "—" : lista.length})</summary><div className="mt-3">{erroFichas ? <p role="alert" className="text-xs text-red-300">Não foi possível carregar os pedidos.</p> : carregandoFichas ? <p className="text-xs text-slate-400">Carregando pedidos...</p> : <PedidoLista fichas={lista} />}</div></details>)}
+      <details className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">RECADOS RESOLVIDOS ({carregandoRecados ? "..." : erroRecados ? "—" : resolvidos.length})</summary><div className="mt-3">{exibirRecados(resolvidos, true)}</div><p className="mt-2 text-[10px] text-slate-400">Recados resolvidos ficam visíveis por 24 horas.</p></details>
+    </div><p className="mt-3 text-[10px] text-slate-400">As listas podem incluir o mesmo pedido. Os recados pendentes mostram problemas informados; a tela não identifica automaticamente pedidos parados.</p>
+  </div><AdminNavigation /></main>;
+}

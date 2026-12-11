@@ -17,7 +17,7 @@ function normalizarNome(nome: string): string {
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const [grupoAberto, setGrupoAberto] = useState<"comercial" | "designers" | "costura" | "impressao" | null>(null);
+  const [grupoAberto, setGrupoAberto] = useState<"comercial" | "designers" | "costura" | "impressao" | "apoio" | null>(null);
   const [administracaoAberta, setAdministracaoAberta] = useState(false);
 
   function navegar(url: string) {
@@ -37,7 +37,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   ];
   const costura = { id: "costura" as const, label: "Costura", Icon: Shirt, items: [{ label: "Celina", href: "/costura?costureiro=celina" }, { label: "Paulo", href: "/costura?costureiro=paulo" }] };
   const impressao = { id: "impressao" as const, label: "Impressão", Icon: Printer, items: [{ label: "ÍCARO", href: "/impressao?impressor=ICARO" }, { label: "CÉSAR", href: "/impressao?impressor=CESAR" }] };
-  const menuSetores = [...grupos, impressao, ...setores.slice(0, 2), { label: "Envio para Costura", href: "/envio-costura", Icon: Truck }, costura, { label: "Patch", href: "/patch", Icon: Shirt }, ...setores.slice(2)];
+  const apoio = { id: "apoio" as const, label: "Apoio à Produção", Icon: ClipboardCheck, items: [{ label: "DENIS", href: "/apoio-producao" }] };
+  const menuSetores = [...grupos, impressao, ...setores.slice(0, 2), { label: "Envio para Costura", href: "/envio-costura", Icon: Truck }, costura, { label: "Patch", href: "/patch", Icon: Shirt }, ...setores.slice(2), apoio];
   const administracao = [
     { label: "Relatórios", href: "/relatorios", Icon: BarChart3 },
     { label: "Configurações", href: "/configuracoes", Icon: Settings },
@@ -62,7 +63,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             }
             const { id, label, Icon, items } = item;
             const aberto = grupoAberto === id;
-            const rotaDoGrupo = id === "designers" ? "/arte" : `/${id}`;
+            const rotaDoGrupo = id === "designers" ? "/arte" : id === "apoio" ? "/apoio-producao" : `/${id}`;
             return <div key={id}>
               <button onClick={() => setGrupoAberto(aberto ? null : id)} className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${aberto || pathname === rotaDoGrupo ? "bg-blue-50 text-blue-700" : "text-slate-700 hover:bg-slate-50"}`}>
                 <span className="flex items-center gap-3"><Icon size={18} />{label}</span>{aberto ? <ChevronDown size={17} /> : <ChevronRight size={17} />}
