@@ -9,7 +9,7 @@
 .folha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 285mm; margin: auto; background: #fff; }
 .comanda { box-sizing: border-box; min-width: 0; min-height: 198mm; padding: 4mm; background: #fff; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
 .segundaVia { border-left: 1px dashed #777; }
-.cabecalho { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #333; padding: 6px; }
+.cabecalho { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #333; padding: 6px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .cabecalho h1 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1; }
 .cabecalho strong { font-size: 9px; letter-spacing: .05em; }
 .cabecalho p, .identificacao p, .financeiro p { margin: 2px 0; }
@@ -18,7 +18,8 @@
 .titulo { margin: 7px 0 3px; font-size: 10px; font-weight: bold; }
 .tabela { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
 .tabela th, .tabela td { border: 1px solid #555; padding: 4px; text-align: left; vertical-align: top; }
-.tabela th { background: #e5e7eb; font-weight: bold; }
+.tabela thead { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.tabela th { font-weight: bold; }
 .tabela th:first-child { width: 11%; }
 .tabela th:nth-child(2) { width: 53%; }
 .tabela th:nth-child(3), .tabela th:nth-child(4) { width: 18%; }

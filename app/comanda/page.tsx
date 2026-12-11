@@ -10,6 +10,7 @@ import styles from "./print.module.css";
 
 const moeda = (centavos: number) => (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const data = (valor?: string) => /^\d{4}-\d{2}-\d{2}$/.test(valor || "") ? valor!.split("-").reverse().join("/") : "—";
+const coresDesigner: Record<string, string> = { alexandre: "#ead5dd", lazaro: "#d8e9df", edivan: "#d8e8f2", paulao: "#e1e4e8" };
 
 function ComandaImpressao() {
   const id = useSearchParams().get("id") || "";
@@ -44,11 +45,13 @@ function ComandaImpressao() {
   const totalPago = pagamentos.reduce((total, pagamento) => total + pagamento.valorCentavos, 0);
   const somaItens = somaItensRegistrados(itens);
   const valoresDivergentes = somaItens !== null && ficha.valorTotalCentavos != null && somaItens !== ficha.valorTotalCentavos;
+  const designerNormalizado = (ficha.designer || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  const corDesigner = coresDesigner[designerNormalizado] || "#e5e7eb";
 
   return <main className={styles.tela}>
-    <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A4 na horizontal para imprimir duas vias lado a lado. Confira a prévia: comandas longas podem ocupar mais de uma folha.</p>{valoresDivergentes && <p role="status" className={styles.alerta}>Confira os valores: a soma dos itens é {moeda(somaItens)} e o total do pedido é {moeda(ficha.valorTotalCentavos!)}. A diferença pode ser um desconto ou algum item não incluído.</p>}</div>
+    <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A4 na horizontal para imprimir duas vias lado a lado. Para imprimir as cores, ative “gráficos de plano de fundo” nas opções de impressão. Confira a prévia: comandas longas podem ocupar mais de uma folha.</p>{valoresDivergentes && <p role="status" className={styles.alerta}>Confira os valores: a soma dos itens é {moeda(somaItens)} e o total do pedido é {moeda(ficha.valorTotalCentavos!)}. A diferença pode ser um desconto ou algum item não incluído.</p>}</div>
     <div className={styles.folha}>{[1, 2].map((via) => <article key={via} className={`${styles.comanda} ${via === 2 ? styles.segundaVia : ""}`}>
-      <header className={styles.cabecalho}><div><h1>SENAGRAFF</h1><strong>COMANDA DE PEDIDO</strong></div><div><p><b>Pedido:</b> {data(ficha.pedido)}</p><p><b>Entrega:</b> {data(ficha.entrega)}</p></div></header>
+      <header className={styles.cabecalho} style={{ backgroundColor: corDesigner }}><div><h1>SENAGRAFF</h1><strong>COMANDA DE PEDIDO</strong></div><div><p><b>Pedido:</b> {data(ficha.pedido)}</p><p><b>Entrega:</b> {data(ficha.entrega)}</p></div></header>
       <section className={styles.identificacao}>
         <p><b>Cliente:</b> {ficha.cliente || "—"}</p>
         <p><b>Contato / código:</b> {ficha.email || "—"}</p>
@@ -56,7 +59,7 @@ function ComandaImpressao() {
         <p><b>Observação:</b> {ficha.observacao || "—"}</p>
       </section>
       <h2 className={styles.titulo}>DESCRIÇÃO DOS ITENS</h2>
-      <table className={styles.tabela}><thead><tr><th>QTD.</th><th>DESCRIÇÃO</th><th>V. UNIT.</th><th>TOTAL</th></tr></thead><tbody>
+      <table className={styles.tabela}><thead style={{ backgroundColor: corDesigner }}><tr><th>QTD.</th><th>DESCRIÇÃO</th><th>V. UNIT.</th><th>TOTAL</th></tr></thead><tbody>
         {itens.length ? itens.map((item, indice) => <tr key={indice}><td>{String(item.quantidade).padStart(2, "0")}</td><td className={styles.descricao}>{item.descricao}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.valorUnitarioCentavos) : "—"}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.quantidade * item.valorUnitarioCentavos) : "—"}</td></tr>) : <tr><td colSpan={4} className={styles.vazio}>Nenhum item descrito.</td></tr>}
       </tbody></table>
       <section className={styles.grupos}>{grupos.map((grupo) => <div key={grupo.titulo}><h2>{grupo.titulo}</h2><p>{grupo.valores.length ? grupo.valores.join(", ") : "Não informado"}</p></div>)}</section>
