@@ -36,7 +36,7 @@ export default function Pesquisa() {
 
   return <main className="min-h-screen bg-slate-800 pb-28 text-white">
     <CabecalhoSenagraff />
-    <div className="mx-auto max-w-xl px-4 pb-6">
+    <div className="relative z-10 mx-auto mt-6 max-w-xl px-4 pb-6">
       <h1 className="mb-3 text-xl font-extrabold">PESQUISAR PEDIDOS</h1>
       <div className="mt-5 flex min-h-12 items-center gap-2 rounded-xl bg-zinc-900 px-3">
         <Search size={19} className="shrink-0 text-slate-400" aria-hidden="true" />
