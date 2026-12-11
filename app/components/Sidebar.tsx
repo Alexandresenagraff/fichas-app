@@ -37,7 +37,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   ];
   const costura = { id: "costura" as const, label: "Costura", Icon: Shirt, items: [{ label: "Celina", href: "/costura?costureiro=celina" }, { label: "Paulo", href: "/costura?costureiro=paulo" }] };
   const impressao = { id: "impressao" as const, label: "Impressão", Icon: Printer, items: [{ label: "ÍCARO", href: "/impressao?impressor=ICARO" }, { label: "CÉSAR", href: "/impressao?impressor=CESAR" }] };
-  const menuSetores = [...grupos, impressao, ...setores.slice(0, 2), { label: "Envio para Costura", href: "/envio-costura", Icon: Truck }, costura, ...setores.slice(2)];
+  const menuSetores = [...grupos, impressao, ...setores.slice(0, 2), { label: "Envio para Costura", href: "/envio-costura", Icon: Truck }, costura, { label: "Patch", href: "/patch", Icon: Shirt }, ...setores.slice(2)];
   const administracao = [
     { label: "Relatórios", href: "/relatorios", Icon: BarChart3 },
     { label: "Configurações", href: "/configuracoes", Icon: Settings },

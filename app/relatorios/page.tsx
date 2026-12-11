@@ -183,6 +183,7 @@ function RelatoriosContent() {
       prensa: 0,
       corte: 0,
       costura: 0,
+      patch: 0,
       conferencia: 0,
       entrega: 0,
     };

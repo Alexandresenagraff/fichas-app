@@ -32,6 +32,7 @@ function situacaoCliente(pedido: Ficha): { texto: string; indice: number | null 
     prensa: { texto: "Aguardando prensagem", indice: 4 },
     corte: { texto: "Aguardando corte", indice: 5 },
     costura: { texto: "Aguardando costura", indice: 6 },
+    patch: { texto: "Em produção", indice: null },
     conferencia: { texto: "Aguardando conferência", indice: 7 },
     entrega: { texto: "Aguardando envio ou retirada", indice: 8 },
   };

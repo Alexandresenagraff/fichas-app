@@ -35,7 +35,7 @@ const moeda = (valor: number) => (valor / 100).toLocaleString("pt-BR", { style: 
 const coresContador: Record<Etapa, string> = {
   arteParaCriar: "text-amber-400", aguardandoAprovacao: "text-yellow-400", alteracaoSolicitada: "text-red-400",
   exportacao: "text-yellow-400", impressao: "text-sky-400", prensa: "text-orange-400", corte: "text-blue-400",
-  costura: "text-pink-400", conferencia: "text-teal-400", entrega: "text-emerald-400",
+  costura: "text-pink-400", patch: "text-purple-400", conferencia: "text-teal-400", entrega: "text-emerald-400",
 };
 
 function ComercialContent() {

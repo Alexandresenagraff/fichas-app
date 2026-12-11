@@ -7,6 +7,7 @@ export type Etapa =
   | "prensa"
   | "corte"
   | "costura"
+  | "patch"
   | "conferencia"
   | "entrega";
 
@@ -87,6 +88,8 @@ export interface Ficha {
   costureiroPaulo: boolean;
   costureiroCelina: boolean;
   costuraConcluida: boolean;
+  patchAplicado?: boolean;
+  patchData?: string;
   conferencia: boolean;
   conferenciaData?: string;
   entregaStatus: boolean;
@@ -115,8 +118,16 @@ export function atribuicaoDoCostureiro(costureiro: Costureiro) {
 }
 
 // Pedidos concluídos no fluxo anterior continuam disponíveis para conferência.
+export function precisaPatch(ficha: Ficha): boolean {
+  return Boolean(ficha.detalhesComanda?.acabamentos?.some((item) => item.trim().toLowerCase() === "patch"));
+}
+
+export function prontoParaPatch(ficha: Ficha): boolean {
+  return Boolean(precisaPatch(ficha) && ficha.costuraConcluida && (ficha.controleTransporteCostura !== true || ficha.retornoCosturaConfirmado));
+}
+
 export function prontoParaConferencia(ficha: Ficha): boolean {
-  return Boolean(ficha.costuraConcluida && (ficha.controleTransporteCostura !== true || ficha.retornoCosturaConfirmado));
+  return Boolean(ficha.costuraConcluida && (ficha.controleTransporteCostura !== true || ficha.retornoCosturaConfirmado) && (!precisaPatch(ficha) || ficha.patchAplicado || ficha.conferencia));
 }
 
 export function formatarDataHora(): string {
@@ -132,6 +143,7 @@ export function formatarDataHora(): string {
 export function etapaDaFicha(ficha: Ficha): Etapa | null {
   if (ficha.entregaStatus) return null;
   if (ficha.conferencia) return "entrega";
+  if (prontoParaPatch(ficha) && !ficha.patchAplicado) return "patch";
   if (prontoParaConferencia(ficha)) return "conferencia";
   if (ficha.costura) return "costura";
   if (ficha.corte) return "costura";
@@ -148,6 +160,8 @@ export function etapaDaFicha(ficha: Ficha): Etapa | null {
 export function validarAlteracaoEtapa(ficha: Ficha, campo: keyof Ficha, ativar: boolean): string | null {
   if (ativar && campo === "corte" && ficha.destinoCostura === "paulo") return "O corte deste pedido é realizado pelo Paulo, fora da empresa.";
   if (ativar && campo === "conferencia" && ficha.controleTransporteCostura === true && !ficha.retornoCosturaConfirmado) return "Confirme o recolhimento do material antes da conferência.";
+  if (ativar && campo === "conferencia" && precisaPatch(ficha) && !ficha.patchAplicado && !ficha.conferencia) return "Conclua a aplicação do patch antes da conferência.";
+  if (!ativar && campo === "costuraConcluida" && ficha.patchAplicado) return "Não é possível desfazer a costura após a aplicação do patch.";
   if (!ativar && campo === "costuraConcluida" && ficha.retornoCosturaConfirmado) return "O material já foi recebido de volta; não é possível desfazer a costura por aqui.";
   const etapas: Array<{ campo: keyof Ficha; nome: string; requisito?: keyof Ficha; requisitoNome?: string }> = [
     { campo: "venda", nome: "venda" },
@@ -243,6 +257,7 @@ export const ETAPAS: EtapaConfig[] = [
   { id: "prensa", label: "PRENSA", ativo: "bg-amber-500 text-white", inativo: "bg-zinc-800 text-zinc-400 hover:bg-zinc-700" },
   { id: "corte", label: "CORTE", ativo: "bg-orange-500 text-white", inativo: "bg-zinc-800 text-zinc-400 hover:bg-zinc-700" },
   { id: "costura", label: "COSTURA", ativo: "bg-pink-500 text-white", inativo: "bg-zinc-800 text-zinc-400 hover:bg-zinc-700" },
+  { id: "patch", label: "PATCH", ativo: "bg-purple-500 text-white", inativo: "bg-zinc-800 text-zinc-400 hover:bg-zinc-700" },
   { id: "conferencia", label: "CONFERÊNCIA", ativo: "bg-teal-500 text-white", inativo: "bg-zinc-800 text-zinc-400 hover:bg-zinc-700" },
   { id: "entrega", label: "ENTREGA", ativo: "bg-green-500 text-white", inativo: "bg-zinc-800 text-zinc-400 hover:bg-zinc-700" },
 ];

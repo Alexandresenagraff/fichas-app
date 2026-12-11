@@ -18,7 +18,7 @@ async function marcarConferido(id: string) {
     await runTransaction(db, async (transacao) => {
       const ref = doc(db, "fichas", id);
       const snapshot = await transacao.get(ref);
-      if (!snapshot.exists() || !prontoParaConferencia(snapshot.data() as Ficha)) throw new Error("Confirme o recolhimento do material antes da conferência.");
+      if (!snapshot.exists() || !prontoParaConferencia(snapshot.data() as Ficha)) throw new Error("Confirme o recolhimento e, quando necessário, a aplicação do patch antes da conferência.");
       transacao.update(ref, { conferencia: true, conferenciaData: formatarDataHora() });
     });
   } catch (error) {

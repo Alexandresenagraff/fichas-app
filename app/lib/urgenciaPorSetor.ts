@@ -2,7 +2,7 @@ import { etapaDaFicha, type Ficha } from "./helpers";
 
 export type DestinoUrgencia =
   | { setor: "designer" | "vendedor" | "costura"; nome: string }
-  | { setor: "impressao" | "prensa" | "corte" | "envio-costura" | "conferencia" };
+  | { setor: "impressao" | "prensa" | "corte" | "envio-costura" | "patch" | "conferencia" };
 
 function normalizar(nome?: string) {
   return (nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
@@ -15,6 +15,7 @@ export function destinoUrgencia(ficha: Ficha): DestinoUrgencia | null {
   if (etapa === "aguardandoAprovacao") return { setor: "vendedor", nome: normalizar(ficha.vendedor) };
   if (etapa === "impressao" || etapa === "prensa" || etapa === "corte") return { setor: etapa };
   if (etapa === "conferencia") return { setor: "conferencia" };
+  if (etapa === "patch") return { setor: "patch" };
   if (etapa === "costura") {
     if ((!ficha.costureiroPaulo && !ficha.costureiroCelina) || (ficha.controleTransporteCostura === true && !ficha.costura)) return { setor: "envio-costura" };
     return { setor: "costura", nome: ficha.costureiroCelina ? "CELINA" : "PAULO" };

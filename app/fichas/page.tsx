@@ -34,6 +34,8 @@ function statusAtual(ficha: Ficha): { completed: string; next: string; finalizad
     return { completed: "ENVIADO AO DESTINATÁRIO", next: "PEDIDO FINALIZADO", finalizado: true };
   }
   if (ficha.conferencia) return { completed: "CONFERIDO E EMBALADO", next: "AGUARDANDO ENVIO" };
+  if (ficha.patchAplicado) return { completed: "PATCH APLICADO", next: "AGUARDANDO CONFERÊNCIA" };
+  if (etapaDaFicha(ficha) === "patch") return { completed: "COSTURA CONCLUÍDA", next: "AGUARDANDO PATCH" };
   if (ficha.costuraConcluida) return { completed: "COSTURA CONCLUÍDA", next: ficha.controleTransporteCostura && !ficha.retornoCosturaConfirmado ? "AGUARDANDO RECOLHIMENTO" : "AGUARDANDO CONFERÊNCIA" };
   if (ficha.costura && ficha.destinoCostura === "paulo") return { completed: "ENVIADO P/ COSTUREIRO(A)", next: "AGUARDANDO COSTURA" };
   if (ficha.corte) return { completed: "CORTADO", next: ficha.costura || ficha.costureiroPaulo || ficha.costureiroCelina ? "AGUARDANDO COSTURA" : "AGUARDANDO ENVIO PARA COSTURA" };
