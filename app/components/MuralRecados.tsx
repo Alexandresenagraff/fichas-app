@@ -10,7 +10,7 @@ import { prepararSireneExtrema, tocarBipRecado } from "../lib/notificationSounds
 type Recado = { id: string; cliente: string; setor: string; mensagem: string; visto: boolean; resolvido: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
 const db = getFirestore(app);
 
-export default function MuralRecados({ sireneAtiva = false, designer }: { sireneAtiva?: boolean; designer?: string }) {
+export default function MuralRecados({ sireneAtiva = false, designer, afastarDoEquilibrio = false }: { sireneAtiva?: boolean; designer?: string; afastarDoEquilibrio?: boolean }) {
   const [recados, setRecados] = useState<Recado[]>([]);
   const [aberto, setAberto] = useState(false);
   const [historico, setHistorico] = useState(false);
@@ -75,11 +75,11 @@ export default function MuralRecados({ sireneAtiva = false, designer }: { sirene
     return !data || agora - data < 24 * 60 * 60 * 1000;
   }) : pendentes;
   return <section>
-    {(pendentes.length > 0 || aberto || erro) && <button type="button" onClick={() => setAberto((atual) => !atual)} aria-label={`Abrir recados: ${pendentes.length} pendentes`} aria-expanded={aberto} aria-controls="mural-recados" className={`fixed left-4 z-40 flex h-14 w-14 items-center justify-center bg-transparent transition-transform hover:scale-105 ${sireneAtiva ? "bottom-[calc(9rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5rem+env(safe-area-inset-bottom))]"}`}>
+    {(pendentes.length > 0 || aberto || erro) && <button type="button" onClick={() => setAberto((atual) => !atual)} aria-label={`Abrir recados: ${pendentes.length} pendentes`} aria-expanded={aberto} aria-controls="mural-recados" className={`fixed left-4 z-40 flex h-14 w-14 items-center justify-center bg-transparent transition-transform hover:scale-105 ${sireneAtiva || afastarDoEquilibrio ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5rem+env(safe-area-inset-bottom))]"}`}>
       <Image src="/icone-recados.png" alt="" width={56} height={56} unoptimized className="h-14 w-14 object-contain drop-shadow-lg" />
       {pendentes.length > 0 && <span className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white" aria-label={`${pendentes.length} recados pendentes`}>{pendentes.length}</span>}
     </button>}
-    {aberto && <div id="mural-recados" className={`fixed left-4 z-50 max-h-[55vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-slate-600 bg-slate-900 p-3 text-white shadow-xl ${sireneAtiva ? "bottom-[calc(13rem+env(safe-area-inset-bottom))]" : "bottom-[calc(9rem+env(safe-area-inset-bottom))]"}`}>
+    {aberto && <div id="mural-recados" className={`fixed left-4 z-50 max-h-[55vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-slate-600 bg-slate-900 p-3 text-white shadow-xl ${sireneAtiva || afastarDoEquilibrio ? "bottom-[calc(13.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(9rem+env(safe-area-inset-bottom))]"}`}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-bold">{designer ? (historico ? "RECADOS RESOLVIDOS" : "RECADOS DA PRODUÇÃO") : (historico ? "RECADOS RESOLVIDOS" : "RECADOS PENDENTES")}</p><div className="flex items-center gap-2"><button type="button" onClick={() => setHistorico((atual) => !atual)} className="min-h-9 text-xs font-semibold text-sky-300">{historico ? "Ver pendentes" : "Ver resolvidos"}</button><button type="button" onClick={() => setAberto(false)} aria-label="Fechar recados" className="p-2 text-slate-300"><X size={16} /></button></div></div>
       {erro && <p role="alert" className="mb-2 text-xs text-red-300">{erro}</p>}
       {!exibidos.length ? <p className="py-2 text-xs text-slate-400">{historico ? "Nenhum recado resolvido." : "Nenhum recado pendente."}</p> : <ul className="space-y-2">{exibidos.map((recado) => <li key={recado.id} className="rounded-lg bg-slate-800 p-3 text-xs">

@@ -88,7 +88,7 @@ export default function AlertaUrgenciaExtrema() {
       if (ignorarClique.current) { ignorarClique.current = false; return; }
       if (pedidos.length === 1 && pedidos[0].id) abrirPedido(pedidos[0].id);
       else setListaAberta(true);
-    }} style={posicao ? { left: posicao.x, top: posicao.y } : undefined} className={`fixed z-40 flex h-16 w-16 touch-none select-none items-center justify-center bg-transparent ${inicio ? "" : "motion-safe:animate-pulse"} ${posicao ? "" : "bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4"}`}>
+    }} style={posicao ? { left: posicao.x, top: posicao.y } : undefined} className={`fixed z-40 flex h-16 w-16 touch-none select-none items-center justify-center bg-transparent ${inicio ? "" : "motion-safe:animate-pulse"} ${posicao ? "" : inicio ? "bottom-[calc(9.5rem+env(safe-area-inset-bottom))] right-4" : "bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4"}`}>
       <Image src="/sirene-urgencia.png" alt="" width={64} height={64} unoptimized draggable={false} className={`${inicio ? "h-12 w-12" : "h-16 w-16"} object-contain`} />
       {pedidos.length > 1 && <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 text-xs font-bold text-red-800">{pedidos.length}</span>}
     </button>
