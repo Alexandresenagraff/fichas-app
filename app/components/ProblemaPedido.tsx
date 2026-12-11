@@ -8,7 +8,8 @@ import type { Ficha } from "../lib/helpers";
 
 type RecadoPedido = { id: string; mensagem: string; setor?: string; visto?: boolean; resolvido?: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
 
-export default function ProblemaPedido({ ficha, setor = "Costura" }: { ficha: Ficha; setor?: "Costura" | "Prensa" }) {
+export default function ProblemaPedido({ ficha, setor = "Costura" }: { ficha: Ficha; setor?: "Costura" | "Prensa" | "Impressão" }) {
+  const paraDesigner = setor !== "Costura";
   const [aberto, setAberto] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -42,7 +43,7 @@ export default function ProblemaPedido({ ficha, setor = "Costura" }: { ficha: Fi
   async function enviar() {
     const texto = mensagem.trim();
     if (!texto || !ficha.id || enviando) return;
-    if (setor === "Prensa" && !ficha.designer?.trim()) {
+    if (paraDesigner && !ficha.designer?.trim()) {
       setAviso("Este pedido não tem designer informado. Informe o designer antes de enviar a correção.");
       return;
     }
@@ -51,12 +52,12 @@ export default function ProblemaPedido({ ficha, setor = "Costura" }: { ficha: Fi
     try {
       await addDoc(collection(getFirestore(app), "recados_producao"), {
         fichaId: ficha.id, cliente: ficha.cliente || "Cliente não informado", setor,
-        ...(setor === "Prensa" ? { destinatarioDesigner: ficha.designer!.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase() } : {}),
+        ...(paraDesigner ? { destinatarioDesigner: ficha.designer!.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase() } : {}),
         mensagem: texto, visto: false, resolvido: false, criadoEm: serverTimestamp(),
       });
       setMensagem("");
       setAberto(false);
-      setAviso(setor === "Prensa" ? `Correção enviada para ${ficha.designer}.` : "Recado enviado para o Início.");
+      setAviso(paraDesigner ? `Recado enviado para ${ficha.designer}.` : "Recado enviado para o Início.");
     } catch {
       setAviso("Não foi possível enviar o recado. Tente novamente.");
     } finally {
@@ -65,10 +66,10 @@ export default function ProblemaPedido({ ficha, setor = "Costura" }: { ficha: Fi
   }
 
   return <div>
-    <button type="button" onClick={() => { setAberto((atual) => !atual); setAviso(""); }} aria-expanded={aberto} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 text-xs font-bold text-amber-200"><MessageSquareWarning size={16} /> {setor === "Prensa" ? "PEDIR CORREÇÃO" : "PROBLEMA NO PEDIDO"}</button>
+    <button type="button" onClick={() => { setAberto((atual) => !atual); setAviso(""); }} aria-expanded={aberto} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 text-xs font-bold text-amber-200"><MessageSquareWarning size={16} /> {setor === "Prensa" ? "PEDIR CORREÇÃO" : setor === "Impressão" ? "RECADO PARA DESIGNER" : "PROBLEMA NO PEDIDO"}</button>
     {aberto && <div className="mt-2 space-y-2 rounded-xl border border-zinc-700 bg-zinc-900 p-3">
-      <label className="block text-xs text-zinc-300">{setor === "Prensa" ? `O que precisa de correção no pedido de ${ficha.cliente}?` : `O que aconteceu com o pedido de ${ficha.cliente}?`}
-        <textarea value={mensagem} onChange={(event) => setMensagem(event.target.value)} maxLength={500} rows={3} placeholder={setor === "Prensa" ? "Ex.: 01 costa e 01 manga L.D." : "Ex.: Faltou uma manga"} className="mt-2 block w-full rounded-lg border border-zinc-700 bg-black p-2 text-sm text-white" />
+      <label className="block text-xs text-zinc-300">{paraDesigner ? `O que o designer precisa saber sobre o pedido de ${ficha.cliente}?` : `O que aconteceu com o pedido de ${ficha.cliente}?`}
+        <textarea value={mensagem} onChange={(event) => setMensagem(event.target.value)} maxLength={500} rows={3} placeholder={setor === "Prensa" ? "Ex.: 01 costa e 01 manga L.D." : setor === "Impressão" ? "Ex.: Faltaram as golas e os patches" : "Ex.: Faltou uma manga"} className="mt-2 block w-full rounded-lg border border-zinc-700 bg-black p-2 text-sm text-white" />
       </label>
       <button type="button" onClick={enviar} disabled={!mensagem.trim() || !ficha.id || enviando} className="min-h-10 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white disabled:opacity-50">{enviando ? "ENVIANDO..." : "ENVIAR RECADO"}</button>
     </div>}

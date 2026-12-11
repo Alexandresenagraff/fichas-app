@@ -9,6 +9,7 @@ import { getFirestore, collection, onSnapshot } from "firebase/firestore";
 import { Ficha, categoriaDaFicha } from "../lib/helpers";
 import { DashboardSkeleton, KpiSkeleton } from "./Skeleton";
 import ClientPdfLink from "./ClientPdfLink";
+import BotaoFicha from "./BotaoFicha";
 import AdminNavigation from "./AdminNavigation";
 import CabecalhoSenagraff from "./CabecalhoSenagraff";
 
@@ -285,6 +286,7 @@ function SectorDashboardContent({
                   </div>
                 )}
 
+                <BotaoFicha pdfLink={ficha.pdfLink} />
                 <div className="mt-2 transition-all duration-200">
                   {actionRenderer(ficha)}
                 </div>
