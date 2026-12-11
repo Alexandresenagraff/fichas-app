@@ -9,6 +9,16 @@ export default function Home() {
   const router = useRouter();
   const [menuAberto, setMenuAberto] = useState(false);
   const [aberturaVisivel, setAberturaVisivel] = useState(true);
+  const [entrada, setEntrada] = useState<"empresa" | "cliente" | "antiga" | null>(null);
+
+  useEffect(() => {
+    const dominio = window.location.hostname.toLowerCase();
+    const destino = dominio === "senagraff-empresa.vercel.app" ? "empresa" : dominio === "senagraff-cliente-vip.vercel.app" ? "cliente" : "antiga";
+    // A escolha depende do endereço aberto no navegador, indisponível na renderização inicial.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEntrada(destino);
+    if (destino === "empresa") router.replace("/inicio");
+  }, [router]);
 
   useEffect(() => {
     let jaMostrada = false;
@@ -20,6 +30,8 @@ export default function Home() {
     const tempo = window.setTimeout(() => setAberturaVisivel(false), jaMostrada || movimentoReduzido ? 0 : 2000);
     return () => window.clearTimeout(tempo);
   }, []);
+
+  if (!entrada || entrada === "empresa") return <main className="min-h-screen bg-slate-800" aria-label="Abrindo a área da empresa" />;
 
   return (
     <main
@@ -35,13 +47,13 @@ export default function Home() {
           <svg className={styles.nome} viewBox="15 315 485 115"><image href="/icon-512.png" width="512" height="512" /></svg>
         </div>
       </div>}
-      <button
+      {entrada === "antiga" && <button
         onClick={() => setMenuAberto(!menuAberto)}
         className="absolute top-4 right-4 text-white p-2.5 bg-zinc-900/60 border border-zinc-800 backdrop-blur-md rounded-xl hover:bg-zinc-800 active:scale-95 transition-all duration-200 cursor-pointer shadow-lg"
         title="Menu"
       >
         {menuAberto ? <X size={20} /> : <Menu size={20} />}
-      </button>
+      </button>}
 
       {menuAberto && (
         <div className="absolute top-16 right-4 bg-zinc-900/90 border border-zinc-800 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden min-w-44 animate-[slideDown_0.2s_ease-out]">
