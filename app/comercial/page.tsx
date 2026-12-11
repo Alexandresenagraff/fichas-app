@@ -479,6 +479,7 @@ function ComercialContent() {
               <p>Total vendido: <strong className="text-base text-white">{moeda(totalVendido)}</strong></p>
               <p>Recebido no mês: <strong>{moeda(recebidoNoMes)}</strong></p>
               <p className="text-zinc-400">Vendas pela data do pedido; sem data, pela data de lançamento. Recebimentos pela data do pagamento.</p>
+              {mesFinanceiro && <a href={`/relatorio-comercial?mes=${encodeURIComponent(mesFinanceiro)}&vendedor=${encodeURIComponent(vendedorDaMeta)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-lg bg-blue-600 px-4 font-bold text-white hover:bg-blue-700">Imprimir relatório mensal</a>}
               <label className="block">Meta do mês (R$)<input type="text" inputMode="decimal" value={meta} onChange={(e) => setMeta(e.target.value)} placeholder="Ex.: 10000,00" className="mt-1 block w-full rounded-lg bg-black p-2 text-white" /></label>
               <button type="button" disabled={salvandoMeta} onClick={salvarMeta} className="min-h-10 rounded-lg bg-blue-700 px-4 font-bold text-white disabled:opacity-50">{salvandoMeta ? "Salvando..." : "Salvar meta"}</button>
               {erroMeta && <p role="alert" className="text-red-400">{erroMeta}</p>}

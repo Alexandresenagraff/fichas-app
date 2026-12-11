@@ -45,6 +45,11 @@ function RelatoriosContent() {
     const hoje = new Date();
     return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`;
   });
+  const [mesRelatorio, setMesRelatorio] = useState(() => {
+    const hoje = new Date();
+    return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`;
+  });
+  const [vendedorRelatorio, setVendedorRelatorio] = useState("");
 
   // Menu States
 
@@ -248,6 +253,13 @@ function RelatoriosContent() {
           </div>
         </div>
 
+        <GavetaRelatorio titulo="Relatório mensal para impressão" className="mb-2 sm:mb-3">
+          <div className="space-y-3 text-xs">
+            <label className="block">Mês<input type="month" value={mesRelatorio} onChange={(e) => setMesRelatorio(e.target.value)} className="mt-1 block w-full max-w-60 rounded-lg bg-black p-2 text-white" /></label>
+            <label className="block">Vendedor<select value={vendedorRelatorio} onChange={(e) => setVendedorRelatorio(e.target.value)} className="mt-1 block w-full max-w-60 rounded-lg bg-black p-2 text-white"><option value="">Todos os vendedores</option>{VENDEDORES.map((vendedor) => <option key={vendedor} value={vendedor}>{vendedor}</option>)}</select></label>
+            {mesRelatorio && <a href={`/relatorio-comercial?mes=${encodeURIComponent(mesRelatorio)}&vendedor=${encodeURIComponent(vendedorRelatorio)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-lg bg-blue-600 px-4 font-bold text-white hover:bg-blue-700">Visualizar e imprimir relatório</a>}
+          </div>
+        </GavetaRelatorio>
         <GavetaRelatorio titulo="Recebimentos por vendedor" className="mb-2 sm:mb-3">
           <p className="mt-1 text-xs text-zinc-400">Valores registrados pela data em que foram recebidos.</p>
           <label className="mt-3 block text-xs text-zinc-400">Mês do recebimento

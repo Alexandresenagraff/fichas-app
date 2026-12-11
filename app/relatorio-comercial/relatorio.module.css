@@ -1,0 +1,23 @@
+.fundo { min-height: 100vh; background: #e2e8f0; padding: 24px 14px; color: #111827; }
+.mensagem { min-height: 100vh; padding: 32px; background: #1e293b; color: white; }
+.acoes { max-width: 900px; margin: 0 auto 16px; font-size: 13px; }
+.acoes button { border: 0; border-radius: 9px; background: #155dfc; color: white; padding: 12px 18px; font-weight: 700; cursor: pointer; }
+.acoes p { margin-top: 8px; }
+.pagina { max-width: 900px; min-height: 800px; margin: auto; padding: 32px; background: white; font: 13px Arial, sans-serif; overflow-wrap: anywhere; }
+.cabecalho { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111827; padding-bottom: 12px; }
+.cabecalho strong { font-size: 24px; }
+.cabecalho h1 { font-size: 12px; font-weight: 700; margin-top: 4px; }
+.cabecalho p { margin: 2px 0; }
+.resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+.resumo div { border: 1px solid #cbd5e1; padding: 8px; }
+.resumo span, .resumo strong { display: block; }
+.resumo strong { margin-top: 4px; font-size: 15px; }
+.pagina h2 { margin: 18px 0 4px; font-size: 13px; font-weight: 700; }
+.nota { color: #475569; margin: 4px 0 8px; font-size: 11px; }
+.pagina table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.pagina th, .pagina td { border: 1px solid #94a3b8; padding: 7px; text-align: left; vertical-align: top; }
+.pagina th { background: #e2e8f0; font-size: 11px; }
+.pagina tr { break-inside: avoid; }
+.pagina footer { margin-top: 22px; text-align: center; color: #64748b; font-size: 10px; }
+@media (max-width: 600px) { .pagina { padding: 18px 12px; font-size: 11px; } .cabecalho { flex-wrap: wrap; } .resumo strong { font-size: 12px; } .pagina th, .pagina td { padding: 5px 3px; } }
+@media print { @page { size: A4 portrait; margin: 12mm; } .fundo { background: white; padding: 0; } .acoes { display: none; } .pagina { max-width: none; min-height: 0; margin: 0; padding: 0; } .pagina thead { display: table-header-group; } .pagina th { background: #e2e8f0; print-color-adjust: exact; } }
