@@ -2,14 +2,14 @@
 
 import { Suspense, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardList, House, ListTodo, Menu, UserRound } from "lucide-react";
+import { ClipboardList, House, Search, Menu, UserRound } from "lucide-react";
 import Sidebar from "./Sidebar";
 import AlertaUrgenciaExtrema from "./AlertaUrgenciaExtrema";
 
 const primaryItems = [
   { label: "Início", href: "/inicio", Icon: House },
   { label: "Pedidos", href: "/fichas", Icon: ClipboardList },
-  { label: "Pendências", href: "/pendencias", Icon: ListTodo },
+  { label: "Pesquisar cliente ou pedido", href: "/pesquisa", Icon: Search },
   { label: "Acesso VIP", href: "/", Icon: UserRound },
 ];
 
@@ -28,7 +28,7 @@ export default function AdminNavigation() {
       }
     }} className={`flex min-w-0 min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-0 text-[9px] font-semibold transition-all active:scale-95 sm:min-h-14 sm:gap-1 sm:text-[10px] ${ativo ? "text-blue-400" : "text-slate-400 hover:text-white"}`} aria-current={ativo ? "page" : undefined}>
       <Icon size={19} strokeWidth={ativo ? 2.5 : 2} />
-      <span className="whitespace-nowrap">{label}</span>
+      <span className={href === "/pesquisa" ? "sr-only" : "whitespace-nowrap"}>{label}</span>
     </button>;
   }
 

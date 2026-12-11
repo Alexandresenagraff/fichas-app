@@ -40,6 +40,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const apoio = { id: "apoio" as const, label: "Apoio à Produção", Icon: ClipboardCheck, items: [{ label: "DENIS", href: "/apoio-producao" }] };
   const menuSetores = [...grupos, impressao, ...setores.slice(0, 2), { label: "Envio para Costura", href: "/envio-costura", Icon: Truck }, costura, { label: "Patch", href: "/patch", Icon: Shirt }, ...setores.slice(2), apoio];
   const administracao = [
+    { label: "Pendências", href: "/pendencias", Icon: ClipboardCheck },
     { label: "Relatórios", href: "/relatorios", Icon: BarChart3 },
     { label: "Configurações", href: "/configuracoes", Icon: Settings },
     { label: "Usuários", href: "/usuarios", Icon: Users },
