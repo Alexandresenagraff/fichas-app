@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock3, ListTodo, Plus } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock3, Plus } from "lucide-react";
 import Link from "next/link";
 import { collection, getFirestore, onSnapshot } from "firebase/firestore";
 import app from "../../firebase/config";
@@ -9,6 +9,7 @@ import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import MuralRecados from "../components/MuralRecados";
 import { categoriaDaFicha, DESIGNERS, Ficha } from "../lib/helpers";
+import estilos from "./equilibrio.module.css";
 
 const db = getFirestore(app);
 const coresDesigner: Record<string, string> = {
@@ -28,6 +29,7 @@ function normalizarDesigner(nome?: string) {
 export default function Inicio() {
   const [fichas, setFichas] = useState<Ficha[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [equilibrioAberto, setEquilibrioAberto] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -91,20 +93,19 @@ export default function Inicio() {
         </section>
 
         <section className="mt-4 sm:mt-6" aria-label="Distribuição de artes pendentes por designer">
-          <div className="relative flex items-center justify-center px-7">
-            <h2 className="text-center text-base font-bold text-white">DISTRIBUIÇÃO DE PEDIDOS - DESIGNERS</h2>
-            <ListTodo className="absolute right-0 shrink-0 text-blue-600" size={22} />
-          </div>
-          <div className="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-2">
-            {DESIGNERS.map((designer) => (
-              <div key={designer} className="grid min-w-0 grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.1fr)] items-center text-white">
-                <span className={`flex min-h-10 min-w-0 items-center justify-center rounded-xl px-1 text-center text-[clamp(11px,3.4vw,16px)] font-extrabold leading-tight sm:text-base ${coresDesigner[designer] || "bg-slate-600 text-white"}`}><span className="max-w-full break-words">{designer}</span></span>
-                <span aria-hidden="true" className={`h-2 w-2 ${coresDesigner[designer] || "bg-slate-600 text-white"}`} />
-                <span className={`flex min-h-10 items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold sm:text-xs ${coresDesigner[designer] || "bg-slate-600 text-white"}`}>NA FILA <strong className="text-base font-extrabold sm:text-lg">{carregando ? "–" : String(artesPendentesPorDesigner[designer].total).padStart(2, "0")}</strong></span>
-                <span aria-hidden="true" className={`h-2 w-2 ${coresDesigner[designer] || "bg-slate-600 text-white"}`} />
-                <span className={`flex min-h-10 items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-semibold sm:text-xs ${coresDesigner[designer] || "bg-slate-600 text-white"}`}>URGENTES <strong className="text-base font-extrabold sm:text-lg">{carregando ? "–" : String(artesPendentesPorDesigner[designer].urgentes).padStart(2, "0")}</strong></span>
-              </div>
-            ))}
+          <div className={estilos.painel}>
+            <button type="button" className={estilos.bola} onClick={() => setEquilibrioAberto((aberto) => !aberto)} aria-expanded={equilibrioAberto} aria-controls="leque-designers" aria-label={`${equilibrioAberto ? "Fechar" : "Abrir"} equilíbrio de pedidos`}>
+              <span>EQUILÍBRIO<br />DE PEDIDOS</span><span className={estilos.indicacao} aria-hidden="true">{equilibrioAberto ? "−" : "+"}</span>
+            </button>
+            <div id="leque-designers" className={`${estilos.leque} ${equilibrioAberto ? estilos.aberto : ""}`} aria-hidden={!equilibrioAberto}>
+              {DESIGNERS.map((designer) => (
+                <div key={designer} className={`${estilos.faixa} ${coresDesigner[designer] || "bg-slate-600 text-white"}`}>
+                  <span className={estilos.nome}>{designer}</span>
+                  <span className={estilos.dado}>NA FILA <strong>{carregando ? "–" : String(artesPendentesPorDesigner[designer].total).padStart(2, "0")}</strong></span>
+                  <span className={estilos.dado}>URG. <strong>{carregando ? "–" : String(artesPendentesPorDesigner[designer].urgentes).padStart(2, "0")}</strong></span>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       </div>

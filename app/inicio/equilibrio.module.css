@@ -1,0 +1,39 @@
+.painel {
+  display: flex;
+  align-items: center;
+  width: min(100%, 510px);
+  min-height: 110px;
+}
+
+.bola {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 108px;
+  height: 108px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f4f6f8;
+  color: #192640;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+  box-shadow: 0 5px 20px #050b1a44;
+  cursor: pointer;
+}
+
+.bola:focus-visible { outline: 3px solid #60a5fa; outline-offset: 4px; }
+.indicacao { position: absolute; bottom: 12px; font-size: 16px; line-height: 1; color: #54708e; }
+.leque { flex: 1; min-width: 0; max-height: 0; margin-left: -12px; overflow: hidden; opacity: 0; transform: scaleX(.15); transform-origin: left center; transition: max-height .42s ease, opacity .28s ease, transform .42s ease; }
+.leque.aberto { max-height: 280px; opacity: 1; transform: scaleX(1); }
+.faixa { display: flex; min-height: 52px; align-items: center; gap: 6px; margin: 3px 0; padding: 8px 12px 8px 22px; border-radius: 5px 30px 30px 5px; }
+.faixa:nth-child(1), .faixa:nth-child(4) { width: 91%; }
+.faixa:nth-child(2), .faixa:nth-child(3) { width: 100%; }
+.nome { flex: 1; min-width: 0; font-size: clamp(10px, 2.8vw, 14px); font-weight: 800; overflow-wrap: anywhere; }
+.dado { white-space: nowrap; font-size: clamp(8px, 2vw, 10px); font-weight: 700; }
+.dado strong { font-size: clamp(13px, 3.2vw, 17px); }
+@media (max-width: 380px) { .bola { flex-basis: 92px; height: 92px; font-size: 10px; } .faixa { gap: 4px; padding-right: 7px; padding-left: 17px; } }
+@media (prefers-reduced-motion: reduce) { .leque { transition: none; } }
