@@ -1,11 +1,18 @@
-.painel { position: relative; width: min(100%, 300px); height: 130px; transition: height .4s ease; }
-.painelAberto { height: min(380px, calc((100vw - 24px) * 1.2667)); }
-.bola { position: absolute; left: 0; top: 50%; z-index: 1; display: flex; width: 43.333%; aspect-ratio: 1; align-items: center; justify-content: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: #f4f6f8; color: #192640; text-align: center; font-size: 11px; font-weight: 800; line-height: 1.25; box-shadow: 0 5px 20px #050b1a44; cursor: pointer; }
+.painel { position: fixed; left: 1px; top: calc(45vh - 155px); width: 245px; height: 310px; z-index: 35; pointer-events: none; }
+.bola { position: absolute; left: 15px; top: 117px; z-index: 2; display: flex; width: 76px; height: 76px; align-items: center; justify-content: center; border: 2px solid #d8e4f4; border-radius: 50%; background: radial-gradient(circle at 30% 24%, #fff, #e2edf9); color: #192640; text-align: center; font-size: 10px; font-weight: 800; line-height: 1.2; box-shadow: 0 5px 20px #050b1a70, inset 0 0 0 3px #ffffff80; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; }
 .bola:focus-visible { outline: 3px solid #60a5fa; outline-offset: 4px; }
-.indicacao { position: absolute; bottom: 17%; font-size: 16px; line-height: 1; color: #54708e; }
-.leque { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(.2); transform-origin: 21.667% 50%; transition: opacity .25s ease, transform .4s ease; pointer-events: none; }
-.leque.aberto { opacity: 1; transform: scale(1); }
-.nome { fill: #14283a; font: 800 11px Arial, sans-serif; }
-.dado { fill: #14283a; font: 700 9px Arial, sans-serif; }
-.numero { font-size: 12px; font-weight: 800; }
-@media (prefers-reduced-motion: reduce) { .painel, .leque { transition: none; } }
+.indicacao { position: absolute; bottom: 9px; font-size: 14px; line-height: 1; color: #54708e; }
+.leque { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.leque.aberto { opacity: 1; }
+.parte { transform-box: view-box; transform-origin: 65px 190px; transition: transform .48s ease; }
+.parte1 { transform: rotate(-45deg); }
+.parte2 { transform: rotate(-90deg); }
+.parte3 { transform: rotate(-135deg); }
+.aberto .parte { transform: rotate(0deg); }
+.aberto .parte1 { transition-delay: .04s; }
+.aberto .parte2 { transition-delay: .08s; }
+.aberto .parte3 { transition-delay: .12s; }
+.nome { fill: #14283a; font: 800 13px Arial, sans-serif; }
+.dado { fill: #14283a; font: 700 10px Arial, sans-serif; }
+.numero { font-size: 14px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .leque, .parte { transition: none; } }

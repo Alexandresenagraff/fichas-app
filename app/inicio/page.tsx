@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { AlertTriangle, CheckCircle2, Clock3, Plus } from "lucide-react";
 import Link from "next/link";
 import { collection, getFirestore, onSnapshot } from "firebase/firestore";
@@ -30,6 +30,37 @@ export default function Inicio() {
   const [fichas, setFichas] = useState<Ficha[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [equilibrioAberto, setEquilibrioAberto] = useState(false);
+  const [posicaoEquilibrio, setPosicaoEquilibrio] = useState<{ x: number; y: number } | null>(null);
+  const arrastoEquilibrio = useRef<{ x: number; y: number; dx: number; dy: number; moveu: boolean } | null>(null);
+  const ignorarCliqueEquilibrio = useRef(false);
+
+  function iniciarArrasto(evento: PointerEvent<HTMLButtonElement>) {
+    if (evento.button !== 0) return;
+    const caixa = evento.currentTarget.getBoundingClientRect();
+    arrastoEquilibrio.current = { x: evento.clientX, y: evento.clientY, dx: evento.clientX - caixa.left, dy: evento.clientY - caixa.top, moveu: false };
+    ignorarCliqueEquilibrio.current = false;
+    evento.currentTarget.setPointerCapture(evento.pointerId);
+  }
+
+  function moverEquilibrio(evento: PointerEvent<HTMLButtonElement>) {
+    const arrasto = arrastoEquilibrio.current;
+    if (!arrasto || (!arrasto.moveu && Math.hypot(evento.clientX - arrasto.x, evento.clientY - arrasto.y) < 8)) return;
+    arrasto.moveu = true;
+    const limiteX = equilibrioAberto ? Math.max(0, window.innerWidth - 230) : window.innerWidth - 76;
+    const minY = equilibrioAberto ? 117 : 0;
+    const maxY = equilibrioAberto ? Math.max(minY, window.innerHeight - 193) : window.innerHeight - 76;
+    setPosicaoEquilibrio({ x: Math.max(0, Math.min(limiteX, evento.clientX - arrasto.dx)), y: Math.max(minY, Math.min(maxY, evento.clientY - arrasto.dy)) });
+  }
+
+  function abrirEquilibrio() {
+    if (ignorarCliqueEquilibrio.current) { ignorarCliqueEquilibrio.current = false; return; }
+    if (!equilibrioAberto) {
+      const x = posicaoEquilibrio?.x ?? 16;
+      const y = posicaoEquilibrio?.y ?? window.innerHeight * .45 - 38;
+      setPosicaoEquilibrio({ x: Math.max(0, Math.min(window.innerWidth - 230, x)), y: Math.max(117, Math.min(window.innerHeight - 193, y)) });
+    }
+    setEquilibrioAberto((aberto) => !aberto);
+  }
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -92,13 +123,13 @@ export default function Inicio() {
           ))}
         </section>
 
-        <section className="mt-4 sm:mt-6" aria-label="Distribuição de artes pendentes por designer">
-          <div className={`${estilos.painel} ${equilibrioAberto ? estilos.painelAberto : ""}`}>
+        <section aria-label="Distribuição de artes pendentes por designer">
+          <div className={estilos.painel} style={posicaoEquilibrio ? { left: posicaoEquilibrio.x - 15, top: posicaoEquilibrio.y - 117 } : undefined}>
             <svg id="leque-designers" className={`${estilos.leque} ${equilibrioAberto ? estilos.aberto : ""}`} viewBox="0 0 300 380" aria-hidden={!equilibrioAberto} role="img" aria-label="Pedidos na fila e urgentes por designer">
-              {partesLeque.map(({ designer, cor, caminho, x, y }) => {
+              {partesLeque.map(({ designer, cor, caminho, x, y }, indice) => {
                 const fila = carregando ? "–" : String(artesPendentesPorDesigner[designer]?.total ?? 0).padStart(2, "0");
                 const urgentes = carregando ? "–" : String(artesPendentesPorDesigner[designer]?.urgentes ?? 0).padStart(2, "0");
-                return <g key={designer}>
+                return <g key={designer} className={`${estilos.parte} ${estilos[`parte${indice}`]}`}>
                   <title>{`${designer}: ${fila} na fila, ${urgentes} urgentes`}</title>
                   <path d={caminho} fill={cor} stroke="#1e293b" strokeWidth="2" />
                   <text x={x} y={y} textAnchor="middle" className={estilos.nome}>{designer}</text>
@@ -107,7 +138,7 @@ export default function Inicio() {
                 </g>;
               })}
             </svg>
-            <button type="button" className={estilos.bola} onClick={() => setEquilibrioAberto((aberto) => !aberto)} aria-expanded={equilibrioAberto} aria-controls="leque-designers" aria-label={`${equilibrioAberto ? "Fechar" : "Abrir"} equilíbrio de pedidos`}>
+            <button type="button" className={estilos.bola} onPointerDown={iniciarArrasto} onPointerMove={moverEquilibrio} onPointerUp={() => { ignorarCliqueEquilibrio.current = Boolean(arrastoEquilibrio.current?.moveu); arrastoEquilibrio.current = null; }} onPointerCancel={() => { ignorarCliqueEquilibrio.current = true; arrastoEquilibrio.current = null; }} onClick={abrirEquilibrio} aria-expanded={equilibrioAberto} aria-controls="leque-designers" aria-label={`${equilibrioAberto ? "Fechar" : "Abrir"} equilíbrio de pedidos. Arraste para mover.`}>
               <span>EQUILÍBRIO<br />DE PEDIDOS</span><span className={estilos.indicacao} aria-hidden="true">{equilibrioAberto ? "−" : "+"}</span>
             </button>
           </div>
