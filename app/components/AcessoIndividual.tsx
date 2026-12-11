@@ -6,7 +6,7 @@ import { normalizarAcesso, referenciaPadrao, type SetorAcesso } from "../lib/pad
 import TestePadrao from "./TestePadrao";
 import AcessoPin from "./AcessoPin";
 
-function AcessoNome({ nome, setor, children }: { nome: string; setor: SetorAcesso; children: ReactNode }) {
+export function AcessoNome({ nome, setor, children }: { nome: string; setor: SetorAcesso; children: ReactNode }) {
   const [acesso, setAcesso] = useState<{ hash: string; salt: string; tipo?: string } | null | undefined>();
   const [liberado, setLiberado] = useState(false);
   const [erro, setErro] = useState(false);

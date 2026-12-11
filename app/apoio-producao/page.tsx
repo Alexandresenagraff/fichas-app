@@ -7,6 +7,7 @@ import { collection, doc, getFirestore, onSnapshot, serverTimestamp, updateDoc, 
 import app from "../../firebase/config";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
+import { AcessoNome } from "../components/AcessoIndividual";
 import { categoriaDaFicha, etapaDaFicha, ETAPAS, type Ficha } from "../lib/helpers";
 
 type Recado = { id: string; fichaId?: string; cliente?: string; setor?: string; mensagem?: string; visto?: boolean; resolvido?: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
@@ -31,7 +32,7 @@ function PedidoLista({ fichas }: { fichas: Ficha[] }) {
   </li>)}</ul>;
 }
 
-export default function ApoioProducao() {
+function ApoioProducaoContent() {
   const [fichas, setFichas] = useState<Ficha[]>([]);
   const [recados, setRecados] = useState<Recado[]>([]);
   const [carregandoFichas, setCarregandoFichas] = useState(true);
@@ -91,4 +92,8 @@ export default function ApoioProducao() {
       <details className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">RECADOS RESOLVIDOS ({carregandoRecados ? "..." : erroRecados ? "—" : resolvidos.length})</summary><div className="mt-3">{exibirRecados(resolvidos, true)}</div><p className="mt-2 text-[10px] text-slate-400">Recados resolvidos ficam visíveis por 24 horas.</p></details>
     </div><p className="mt-3 text-[10px] text-slate-400">As listas podem incluir o mesmo pedido. Os recados pendentes mostram problemas informados; a tela não identifica automaticamente pedidos parados.</p>
   </div><AdminNavigation /></main>;
+}
+
+export default function ApoioProducao() {
+  return <AcessoNome nome="DENIS" setor="apoio"><ApoioProducaoContent /></AcessoNome>;
 }

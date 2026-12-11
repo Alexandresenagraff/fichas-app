@@ -2,7 +2,7 @@ import { doc, getFirestore } from "firebase/firestore";
 import app from "../../firebase/config";
 
 export const referenciaPadraoAlexandre = doc(getFirestore(app), "acessos_teste", "alexandre");
-export type SetorAcesso = "designer" | "vendedor" | "costura" | "impressao";
+export type SetorAcesso = "designer" | "vendedor" | "costura" | "impressao" | "apoio";
 export function normalizarAcesso(nome: string) { return nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
 export function referenciaPadrao(setor: SetorAcesso, nome: string) {
   const chave = normalizarAcesso(nome);
