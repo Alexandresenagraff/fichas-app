@@ -38,7 +38,7 @@ export default function Pesquisa() {
     <CabecalhoSenagraff />
     <div className="mx-auto max-w-xl px-4 pb-6">
       <h1 className="mb-3 text-xl font-extrabold">PESQUISAR PEDIDOS</h1>
-      <div className="flex min-h-12 items-center gap-2 rounded-xl bg-zinc-900 px-3">
+      <div className="mt-5 flex min-h-12 items-center gap-2 rounded-xl bg-zinc-900 px-3">
         <Search size={19} className="shrink-0 text-slate-400" aria-hidden="true" />
         <input type="search" value={busca} onChange={(event) => setBusca(event.target.value)} aria-label="Pesquisar cliente, código ou descrição do pedido" placeholder="Cliente, código ou descrição" className="min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-zinc-500" />
         {busca && <button type="button" onClick={() => setBusca("")} aria-label="Limpar pesquisa" className="rounded-lg p-2 text-zinc-400 hover:text-white"><X size={17} /></button>}
