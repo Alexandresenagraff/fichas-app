@@ -45,7 +45,7 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
       {modelagemAberta && <div className="border-t border-zinc-700 p-2">
         <p className="mb-2 text-xs text-zinc-400">Marque todas as opções que se aplicam ao pedido.</p>
         <div className="grid gap-y-1">
-          {grupos.map(({ chave, titulo, opcoes }) => <fieldset key={chave} className="min-w-0">
+          {grupos.map(({ chave, titulo, opcoes }) => <fieldset key={chave} className="min-w-0 border-b border-zinc-700/70 pb-1 last:border-b-0 last:pb-0">
             <legend className="mb-1 text-[10px] font-bold uppercase tracking-wide text-blue-300">{titulo}</legend>
             <div className="flex flex-wrap gap-x-3">
             {opcoes.filter((opcao) => chave !== "tecidos" || opcao === "Dry fit liso" || opcao === "Outro" || (dados.tecidos || []).includes(opcao)).map((opcao) => <label key={opcao} className={`flex min-h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap ${chave === "tecidos" ? "text-xs" : "text-[10px] uppercase"}`}>
