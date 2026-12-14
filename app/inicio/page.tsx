@@ -48,9 +48,9 @@ export default function Inicio() {
     const arrasto = arrastoEquilibrio.current;
     if (!arrasto || (!arrasto.moveu && Math.hypot(evento.clientX - arrasto.x, evento.clientY - arrasto.y) < 8)) return;
     arrasto.moveu = true;
-    const limiteX = equilibrioAberto ? Math.max(0, window.innerWidth - 205) : window.innerWidth - 66;
-    const minY = equilibrioAberto ? 106 : 0;
-    const maxY = equilibrioAberto ? Math.max(minY, window.innerHeight - 257) : window.innerHeight - 66;
+    const limiteX = equilibrioAberto ? Math.max(0, window.innerWidth - 200) : window.innerWidth - 56;
+    const minY = equilibrioAberto ? 111 : 0;
+    const maxY = equilibrioAberto ? Math.max(minY, window.innerHeight - 252) : window.innerHeight - 56;
     setPosicaoEquilibrio({ x: Math.max(0, Math.min(limiteX, evento.clientX - arrasto.dx)), y: Math.max(minY, Math.min(maxY, evento.clientY - arrasto.dy)) });
   }
 
@@ -59,9 +59,9 @@ export default function Inicio() {
     if (!equilibrioAberto) {
       const caixa = botaoEquilibrio.current?.getBoundingClientRect();
       const x = caixa?.left ?? 16;
-      const y = caixa?.top ?? window.innerHeight - 146;
+      const y = caixa?.top ?? window.innerHeight - 136;
       posicaoFechada.current = { x, y };
-      setPosicaoEquilibrio({ x: Math.max(0, Math.min(window.innerWidth - 205, x)), y: Math.max(106, Math.min(window.innerHeight - 257, y)) });
+      setPosicaoEquilibrio({ x: Math.max(0, Math.min(window.innerWidth - 200, x)), y: Math.max(111, Math.min(window.innerHeight - 252, y)) });
     } else if (posicaoFechada.current) {
       setPosicaoEquilibrio(posicaoFechada.current);
     }
@@ -131,7 +131,7 @@ export default function Inicio() {
         </section>
 
         <section aria-label="Distribuição de artes pendentes por designer">
-          <div className={estilos.painel} style={posicaoEquilibrio ? { left: posicaoEquilibrio.x - 15, top: posicaoEquilibrio.y - 106 } : undefined}>
+          <div className={estilos.painel} style={posicaoEquilibrio ? { left: posicaoEquilibrio.x - 20, top: posicaoEquilibrio.y - 111 } : undefined}>
             <svg id="leque-designers" className={`${estilos.leque} ${equilibrioAberto ? estilos.aberto : ""}`} viewBox="0 0 300 380" aria-hidden={!equilibrioAberto} role="img" aria-label="Pedidos na fila e urgentes por designer">
               {partesLeque.map(({ designer, cor, caminho, x, y }, indice) => {
                 const fila = carregando ? "–" : String(artesPendentesPorDesigner[designer]?.total ?? 0).padStart(2, "0");
@@ -151,7 +151,7 @@ export default function Inicio() {
           </div>
         </section>
       </div>
-      <Link href="/comercial?novo=1" aria-label="Criar novo pedido" title="Novo pedido" className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg transition hover:scale-105 hover:bg-blue-800 active:scale-95">
+      <Link href="/comercial?novo=1" aria-label="Criar novo pedido" title="Novo pedido" className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(145deg,#303238,#17181c)] text-white shadow-[0_6px_20px_#0009,inset_0_1px_4px_#ffffff20] transition hover:scale-105 active:scale-95">
         <Plus size={28} aria-hidden="true" />
       </Link>
       <AdminNavigation />
