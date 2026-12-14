@@ -37,7 +37,26 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
     setDescricaoAberta(true);
   }
 
-  return <section className="@container rounded-xl border border-zinc-700 bg-zinc-900 text-zinc-200">
+  return <div className="space-y-2">
+    {editavel && <section className="@container rounded-xl border border-zinc-700 bg-zinc-900 text-zinc-200">
+      <button type="button" onClick={() => setModelagemAberta((atual) => !atual)} aria-expanded={modelagemAberta} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-sky-300/30 bg-sky-300/20 px-3 text-left text-xs font-bold text-sky-100 hover:bg-sky-300/30">
+        <span>MODELAGEM, TECIDO E ACABAMENTO</span>{modelagemAberta ? <EyeOff size={17} aria-label="Recolher opções" /> : <Eye size={17} aria-label="Visualizar opções" />}
+      </button>
+      {modelagemAberta && <div className="border-t border-zinc-700 p-2">
+        <p className="mb-2 text-xs text-zinc-400">Marque todas as opções que se aplicam ao pedido.</p>
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 @lg:grid-cols-4">
+          {grupos.map(({ chave, titulo, opcoes }) => <fieldset key={chave} className="min-w-0">
+            <legend className="mb-1 text-[10px] font-bold uppercase tracking-wide text-blue-300">{titulo}</legend>
+            {opcoes.map((opcao) => <label key={opcao} className="flex min-h-7 cursor-pointer items-center gap-1.5 text-xs">
+              <input type="checkbox" aria-label={opcao} checked={(dados[chave] || []).includes(opcao)} onChange={() => alternar(chave, opcao)} className="h-4 w-4 shrink-0 accent-blue-500" />
+              <span className="min-w-0">{opcao === "Performance dry" ? "Perfor. Dry" : opcao === "PP algodão" ? "PP alg." : opcao}</span>
+            </label>)}
+            {chave === "tecidos" && (dados.tecidos || []).includes("Outro") && <label className="mt-1 block text-xs text-zinc-400">Qual tecido?<input type="text" value={dados.outroTecido || ""} onChange={(event) => onChange?.({ ...dados, outroTecido: event.target.value })} className="mt-1 w-full rounded-lg border border-zinc-700 bg-black px-2 py-2 text-xs text-white" /></label>}
+          </fieldset>)}
+        </div>
+      </div>}
+    </section>}
+    <section className="@container rounded-xl border border-zinc-700 bg-zinc-900 text-zinc-200">
     <button type="button" onClick={() => setAberto((atual) => !atual)} aria-expanded={aberto} className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-xs font-bold ${editavel ? "border border-sky-300/30 bg-sky-300/20 text-sky-100 hover:bg-sky-300/30" : ""}`}>
       <span>{editavel ? "DESCREVER COMANDA" : "DETALHES DA COMANDA"}</span>{aberto ? <EyeOff size={17} aria-label="Recolher detalhes" /> : <Eye size={17} aria-label="Visualizar detalhes" />}
     </button>
@@ -63,7 +82,7 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
         <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-blue-300">Descrição dos itens</p>
         <ul className="space-y-1">{dados.itens!.map((item, indice) => <li key={indice} className="rounded-lg border border-sky-300/30 bg-sky-300/20 px-2 py-1.5 text-xs text-sky-100"><span className="font-bold">{String(item.quantidade).padStart(2, "0")} - </span><span className="whitespace-pre-wrap break-words">{item.descricao}</span>{mostrarValores && item.valorUnitarioCentavos != null && <span className="block text-sky-100/70">Unitário: {(item.valorUnitarioCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}</li>)}</ul>
       </div>}
-      <section className="rounded-lg border border-zinc-700 bg-zinc-950/50">
+      {!editavel && <section className="rounded-lg border border-zinc-700 bg-zinc-950/50">
         <button type="button" onClick={() => setModelagemAberta((atual) => !atual)} aria-expanded={modelagemAberta} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-xs font-bold text-zinc-200">
           <span>MODELAGEM, TECIDO E ACABAMENTO</span>{modelagemAberta ? <EyeOff size={16} aria-label="Recolher opções" /> : <Eye size={16} aria-label="Visualizar opções" />}
         </button>
@@ -97,7 +116,8 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
             })}
           </dl>}
         </div>}
-      </section>
+      </section>}
     </div>}
-  </section>;
+    </section>
+  </div>;
 }
