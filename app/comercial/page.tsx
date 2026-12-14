@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search, X, Calendar, User, Eye, EyeOff, Siren, CheckCircle2 } from "lucide-react";
 import NotificationBell from "../components/NotificationBell";
 import ClientPdfLink from "../components/ClientPdfLink";
@@ -29,6 +29,7 @@ import {
 import { DashboardSkeleton } from "../components/Skeleton";
 
 const db = getFirestore(app);
+const RASCUNHO_INICIO = "senagraff-rascunho-novo-pedido-inicio";
 
 const centavos = valorEmCentavos;
 const moeda = (valor: number) => (valor / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -40,7 +41,9 @@ const coresContador: Record<Etapa, string> = {
 
 function ComercialContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const vendedorParam = searchParams.get("vendedor") || "";
+  const veioDoInicio = searchParams.get("origem") === "inicio" && !vendedorParam;
 
   const [modalAberto, setModalAberto] = useState(() => searchParams.get("novo") === "1");
   const [mensagemSalva, setMensagemSalva] = useState("");
@@ -104,6 +107,41 @@ function ComercialContent() {
   const [valorTotal, setValorTotal] = useState("");
   const [entrada, setEntrada] = useState("");
   const [dataEntrada, setDataEntrada] = useState("");
+
+  useEffect(() => {
+    if (!veioDoInicio) return;
+    try {
+      const salvo = sessionStorage.getItem(RASCUNHO_INICIO);
+      if (!salvo) return;
+      const rascunho = JSON.parse(salvo) as {
+        cliente: string; email: string; vendedor: string; observacao: string; designer: string;
+        pedido: string; entrega: string; urgenciaExtrema: boolean; detalhesComanda: ReturnType<typeof novaComanda>;
+        linhasComanda: ItemComandaRascunho[]; totalManual: boolean; valorTotal: string; entrada: string; dataEntrada: string;
+      };
+      // Restaura somente o rascunho desta aba, ao voltar a abrir pelo Início.
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setCliente(rascunho.cliente || ""); setEmail(rascunho.email || ""); setVendedor(rascunho.vendedor || "");
+      setObservacao(rascunho.observacao || ""); setDesigner(rascunho.designer || ""); setPedido(rascunho.pedido || "");
+      setEntrega(rascunho.entrega || ""); setUrgenciaExtrema(Boolean(rascunho.urgenciaExtrema));
+      setDetalhesComanda(rascunho.detalhesComanda || novaComanda()); setLinhasComanda(rascunho.linhasComanda || []);
+      setTotalManual(Boolean(rascunho.totalManual)); setValorTotal(rascunho.valorTotal || "");
+      setEntrada(rascunho.entrada || ""); setDataEntrada(rascunho.dataEntrada || "");
+      /* eslint-enable react-hooks/set-state-in-effect */
+    } catch {
+      // Se não houver rascunho disponível, o formulário permanece vazio.
+    }
+  }, [veioDoInicio]);
+
+  function fecharNovoPedido() {
+    if (!veioDoInicio) { setModalAberto(false); return; }
+    try {
+      sessionStorage.setItem(RASCUNHO_INICIO, JSON.stringify({ cliente, email, vendedor, observacao, designer, pedido, entrega, urgenciaExtrema, detalhesComanda, linhasComanda, totalManual, valorTotal, entrada, dataEntrada }));
+    } catch {
+      alert("Não foi possível guardar o rascunho neste aparelho. Mantenha o formulário aberto para não perder os dados.");
+      return;
+    }
+    router.replace("/inicio");
+  }
   const [salvandoFicha, setSalvandoFicha] = useState(false);
   const [pagamentoFicha, setPagamentoFicha] = useState<Ficha | null>(null);
   const [valorPagamento, setValorPagamento] = useState("");
@@ -131,6 +169,9 @@ function ComercialContent() {
   }
 
   function limparFormulario() {
+    if (veioDoInicio) {
+      try { sessionStorage.removeItem(RASCUNHO_INICIO); } catch { /* O pedido já salvo não depende do rascunho. */ }
+    }
     setCliente(""); setEmail(""); setVendedor(vendedorParam); setObservacao("");
     setDesigner(""); setPedido(""); setEntrega(""); setUrgenciaExtrema(false);
     setDetalhesComanda(novaComanda()); setLinhasComanda([]); setTotalManual(false);
@@ -675,7 +716,7 @@ function ComercialContent() {
                 type="button"
                 aria-label="Fechar novo pedido"
                 disabled={salvandoFicha}
-                onClick={() => setModalAberto(false)}
+                onClick={fecharNovoPedido}
                 className="p-2 text-zinc-500 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 <X size={20} />
