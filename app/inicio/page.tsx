@@ -13,10 +13,10 @@ import estilos from "./equilibrio.module.css";
 
 const db = getFirestore(app);
 const partesLeque = [
-  { designer: "ALEXANDRE", cor: "#c9b4bc", caminho: "M65 10 A180 180 0 0 1 192.28 62.72 L110.25 144.75 A64 64 0 0 0 65 126 Z", x: 112, y: 72 },
-  { designer: "LÁZARO", cor: "#b3c8be", caminho: "M192.28 62.72 A180 180 0 0 1 245 190 L129 190 A64 64 0 0 0 110.25 144.75 Z", x: 182, y: 137 },
-  { designer: "EDIVAN", cor: "#b4c4ce", caminho: "M245 190 A180 180 0 0 1 192.28 317.28 L110.25 235.25 A64 64 0 0 0 129 190 Z", x: 182, y: 237 },
-  { designer: "PAULÃO", cor: "#c5c9cf", caminho: "M192.28 317.28 A180 180 0 0 1 65 370 L65 254 A64 64 0 0 0 110.25 235.25 Z", x: 112, y: 302 },
+  { designer: "ALEXANDRE", cor: "#c9b4bc", caminho: "M57 30 A160 160 0 0 1 118.23 42.18 L68.48 162.28 A30 30 0 0 0 57 160 Z", x: 81, y: 64 },
+  { designer: "LÁZARO", cor: "#b3c8be", caminho: "M118.23 42.18 A160 160 0 0 1 170.14 76.86 L78.21 168.79 A30 30 0 0 0 68.48 162.28 Z", x: 126, y: 83 },
+  { designer: "EDIVAN", cor: "#b4c4ce", caminho: "M170.14 76.86 A160 160 0 0 1 204.82 128.77 L84.72 178.52 A30 30 0 0 0 78.21 168.79 Z", x: 159, y: 118 },
+  { designer: "PAULÃO", cor: "#c5c9cf", caminho: "M204.82 128.77 A160 160 0 0 1 217 190 L87 190 A30 30 0 0 0 84.72 178.52 Z", x: 178, y: 157 },
 ];
 
 function normalizarDesigner(nome?: string) {
@@ -95,7 +95,7 @@ export default function Inicio() {
 
         <section aria-label="Distribuição de artes pendentes por designer">
           <div className={estilos.painel}>
-            <svg id="leque-designers" className={`${estilos.leque} ${equilibrioAberto ? estilos.aberto : ""}`} viewBox="0 0 300 380" aria-hidden={!equilibrioAberto} role="img" aria-label="Pedidos na fila e urgentes por designer">
+            <svg id="leque-designers" className={`${estilos.leque} ${equilibrioAberto ? estilos.aberto : ""}`} viewBox="0 0 260 210" aria-hidden={!equilibrioAberto} role="img" aria-label="Pedidos na fila e urgentes por designer">
               {partesLeque.map(({ designer, cor, caminho, x, y }, indice) => {
                 const fila = carregando ? "–" : String(artesPendentesPorDesigner[designer]?.total ?? 0).padStart(2, "0");
                 const urgentes = carregando ? "–" : String(artesPendentesPorDesigner[designer]?.urgentes ?? 0).padStart(2, "0");
@@ -103,8 +103,8 @@ export default function Inicio() {
                   <title>{`${designer}: ${fila} na fila, ${urgentes} urgentes`}</title>
                   <path d={caminho} fill={cor} stroke="#101114" strokeWidth="2" />
                   <text x={x} y={y} textAnchor="middle" className={estilos.nome}>{designer}</text>
-                  <text x={x} y={y + 16} textAnchor="middle" className={estilos.dado}>FILA <tspan className={estilos.numero}>{fila}</tspan></text>
-                  <text x={x} y={y + 30} textAnchor="middle" className={estilos.dado}>URG. <tspan className={estilos.numero}>{urgentes}</tspan></text>
+                  <text x={x} y={y + 12} textAnchor="middle" className={estilos.dado}>FILA <tspan className={estilos.numero}>{fila}</tspan></text>
+                  <text x={x} y={y + 24} textAnchor="middle" className={estilos.dado}>URG. <tspan className={estilos.numero}>{urgentes}</tspan></text>
                 </g>;
               })}
             </svg>
