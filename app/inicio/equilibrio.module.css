@@ -3,7 +3,7 @@
 .bola:focus-visible { outline: 3px solid #60a5fa; outline-offset: 4px; }
 .indicacao { display: inline-block; margin-top: 3px; font-size: 8px; line-height: 1; color: #bfdbfe; }
 .lista { position: absolute; left: 0; bottom: calc(100% + 12px); display: grid; width: min(260px, calc(100vw - 32px)); gap: 6px; pointer-events: none; }
-.cartao { display: flex; min-height: 46px; align-items: center; gap: 8px; padding: 8px 10px; border-left: 4px solid; border-radius: 10px; background: #27272a; color: #f4f4f5; box-shadow: 0 4px 16px #0007; opacity: 0; transform: translateY(12px); transition: opacity .2s ease, transform .3s ease; }
+.cartao { display: flex; min-height: 46px; align-items: center; gap: 8px; padding: 8px 10px; border-left: 7px solid; border-radius: 10px; background: #27272a; color: #f4f4f5; box-shadow: 0 4px 16px #0007; opacity: 0; transform: translateY(12px); transition: opacity .2s ease, transform .3s ease; }
 .aberto .cartao { opacity: 1; transform: translateY(0); }
 .aberto .cartao:nth-child(3) { transition-delay: .04s; }
 .aberto .cartao:nth-child(2) { transition-delay: .08s; }

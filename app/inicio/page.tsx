@@ -78,7 +78,7 @@ export default function Inicio() {
 
   return (
     <main className="min-h-screen bg-[#101114] pb-28 text-zinc-100">
-      <CabecalhoSenagraff />
+      <CabecalhoSenagraff espacoSuperiorExtra />
       <div className="relative mx-auto max-w-5xl px-3 pb-6 sm:px-6">
         <MuralRecados afastarDoEquilibrio sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && !ficha.conferencia && !ficha.entregaStatus)} />
 
