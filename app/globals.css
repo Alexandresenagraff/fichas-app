@@ -24,6 +24,20 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Visual da empresa: preserva os fundos claros e as cores de identificação. */
+main.bg-slate-800:has(nav[aria-label="Navegação administrativa principal"]) {
+  background-color: #101114;
+}
+main:has(nav[aria-label="Navegação administrativa principal"]) .bg-slate-700 {
+  background-color: #27272a;
+}
+main:has(nav[aria-label="Navegação administrativa principal"]) .bg-slate-800 {
+  background-color: #27272a;
+}
+main:has(nav[aria-label="Navegação administrativa principal"]) .hover\:bg-slate-600:hover {
+  background-color: #3f3f46;
+}
 .shine {
   position: absolute;
   top: 0;

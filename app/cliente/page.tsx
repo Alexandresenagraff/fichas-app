@@ -125,7 +125,7 @@ export default function Cliente() {
 
   return (
     <main className="min-h-screen bg-slate-800 text-white">
-      <CabecalhoSenagraff subtitulo="ÁREA CLIENTE VIP" compacto />
+      <CabecalhoSenagraff subtitulo="ÁREA CLIENTE VIP" compacto visualBlack={false} />
       <div className="relative w-full max-w-2xl mx-auto">
         <div className="px-4 pb-2 pt-4 relative text-white">          <button
             onClick={() => router.push("/")}
