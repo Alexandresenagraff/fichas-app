@@ -29,6 +29,7 @@ function normalizarDesigner(nome?: string) {
 export default function Inicio() {
   const [fichas, setFichas] = useState<Ficha[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [visualBlack, setVisualBlack] = useState(false);
   const [equilibrioAberto, setEquilibrioAberto] = useState(false);
   const [posicaoEquilibrio, setPosicaoEquilibrio] = useState<{ x: number; y: number } | null>(null);
   const botaoEquilibrio = useRef<HTMLButtonElement>(null);
@@ -114,14 +115,16 @@ export default function Inicio() {
   ];
 
   return (
-    <main className="min-h-screen bg-slate-800 pb-28 text-slate-900">
-      <CabecalhoSenagraff />
+    <main className={`min-h-screen pb-28 text-slate-900 ${visualBlack ? "bg-[#101114]" : "bg-slate-800"}`}>
+      <CabecalhoSenagraff visualBlack={visualBlack} />
       <div className="relative mx-auto max-w-5xl px-3 pb-6 sm:px-6">
         <MuralRecados afastarDoEquilibrio sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && !ficha.conferencia && !ficha.entregaStatus)} />
 
+        <div className="mt-2 flex justify-end"><button type="button" onClick={() => setVisualBlack((atual) => !atual)} aria-pressed={visualBlack} className={`rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${visualBlack ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700" : "bg-slate-700/70 text-slate-200 hover:bg-slate-600"}`}>{visualBlack ? "VOLTAR AO VISUAL ATUAL" : "TESTAR VISUAL BLACK"}</button></div>
+
         <section className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-4" aria-label="Resumo dos pedidos">
           {indicadores.map(({ label, value, Icon, className }) => (
-            <div key={label} className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-600 bg-slate-700 px-3 py-2">
+            <div key={label} className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 py-2 ${visualBlack ? "border-zinc-700/70 bg-zinc-800" : "border-slate-600 bg-slate-700"}`}>
               <Icon size={16} className={`shrink-0 ${className}`} />
               <span className="min-w-0 text-xs font-semibold text-slate-100">{label}</span>
               <span className={`ml-auto text-base font-bold ${className}`}>{carregando ? "–" : value}</span>
