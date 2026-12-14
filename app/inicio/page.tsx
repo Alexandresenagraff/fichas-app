@@ -12,12 +12,12 @@ import { categoriaDaFicha, DESIGNERS, Ficha } from "../lib/helpers";
 import estilos from "./equilibrio.module.css";
 
 const db = getFirestore(app);
-const partesLeque = [
-  { designer: "ALEXANDRE", cor: "#c9b4bc", caminho: "M57 30 A160 160 0 0 1 118.23 42.18 L68.48 162.28 A30 30 0 0 0 57 160 Z", x: 81, y: 64 },
-  { designer: "LÁZARO", cor: "#b3c8be", caminho: "M118.23 42.18 A160 160 0 0 1 170.14 76.86 L78.21 168.79 A30 30 0 0 0 68.48 162.28 Z", x: 126, y: 83 },
-  { designer: "EDIVAN", cor: "#b4c4ce", caminho: "M170.14 76.86 A160 160 0 0 1 204.82 128.77 L84.72 178.52 A30 30 0 0 0 78.21 168.79 Z", x: 159, y: 118 },
-  { designer: "PAULÃO", cor: "#c5c9cf", caminho: "M204.82 128.77 A160 160 0 0 1 217 190 L87 190 A30 30 0 0 0 84.72 178.52 Z", x: 178, y: 157 },
-];
+const coresDesigner: Record<string, string> = {
+  ALEXANDRE: "#c9b4bc",
+  "LÁZARO": "#b3c8be",
+  EDIVAN: "#b4c4ce",
+  "PAULÃO": "#c5c9cf",
+};
 
 function normalizarDesigner(nome?: string) {
   return (nome || "")
@@ -95,20 +95,18 @@ export default function Inicio() {
 
         <section aria-label="Distribuição de artes pendentes por designer">
           <div className={estilos.painel}>
-            <svg id="leque-designers" className={`${estilos.leque} ${equilibrioAberto ? estilos.aberto : ""}`} viewBox="0 0 260 210" aria-hidden={!equilibrioAberto} role="img" aria-label="Pedidos na fila e urgentes por designer">
-              {partesLeque.map(({ designer, cor, caminho, x, y }, indice) => {
+            <div id="pedidos-por-designer" className={`${estilos.lista} ${equilibrioAberto ? estilos.aberto : ""}`} aria-hidden={!equilibrioAberto}>
+              {DESIGNERS.map((designer) => {
                 const fila = carregando ? "–" : String(artesPendentesPorDesigner[designer]?.total ?? 0).padStart(2, "0");
                 const urgentes = carregando ? "–" : String(artesPendentesPorDesigner[designer]?.urgentes ?? 0).padStart(2, "0");
-                return <g key={designer} className={`${estilos.parte} ${estilos[`parte${indice}`]}`}>
-                  <title>{`${designer}: ${fila} na fila, ${urgentes} urgentes`}</title>
-                  <path d={caminho} fill={cor} stroke="#101114" strokeWidth="2" />
-                  <text x={x} y={y} textAnchor="middle" className={estilos.nome}>{designer}</text>
-                  <text x={x} y={y + 12} textAnchor="middle" className={estilos.dado}>FILA <tspan className={estilos.numero}>{fila}</tspan></text>
-                  <text x={x} y={y + 24} textAnchor="middle" className={estilos.dado}>URG. <tspan className={estilos.numero}>{urgentes}</tspan></text>
-                </g>;
+                return <div key={designer} className={estilos.cartao} style={{ borderLeftColor: coresDesigner[designer] || "#c5c9cf" }}>
+                  <span className={estilos.nome}>{designer}</span>
+                  <span className={estilos.dado}>NA FILA <strong>{fila}</strong></span>
+                  <span className={estilos.dado}>URG. <strong>{urgentes}</strong></span>
+                </div>;
               })}
-            </svg>
-            <button type="button" className={estilos.bola} onClick={() => setEquilibrioAberto((aberto) => !aberto)} aria-expanded={equilibrioAberto} aria-controls="leque-designers" aria-label={`${equilibrioAberto ? "Fechar" : "Abrir"} pedidos por designer`}>
+            </div>
+            <button type="button" className={estilos.bola} onClick={() => setEquilibrioAberto((aberto) => !aberto)} aria-expanded={equilibrioAberto} aria-controls="pedidos-por-designer" aria-label={`${equilibrioAberto ? "Fechar" : "Abrir"} pedidos por designer`}>
               <span>PEDIDOS<br />POR<br /><span className={estilos.indicacao}>DESIGNER</span></span>
             </button>
           </div>
