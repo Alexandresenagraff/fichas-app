@@ -44,13 +44,13 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
       </button>
       {modelagemAberta && <div className="border-t border-zinc-700 p-2">
         <p className="mb-2 text-xs text-zinc-400">Marque todas as opções que se aplicam ao pedido.</p>
-        <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-          {grupos.map(({ chave, titulo, opcoes }) => <fieldset key={chave} className={`min-w-0 ${chave === "acabamentos" || chave === "golas" ? "col-span-2" : ""}`}>
+        <div className="grid gap-y-1">
+          {grupos.map(({ chave, titulo, opcoes }) => <fieldset key={chave} className="min-w-0">
             <legend className="mb-1 text-[10px] font-bold uppercase tracking-wide text-blue-300">{titulo}</legend>
-            <div className={chave === "acabamentos" || chave === "golas" ? "flex flex-wrap gap-x-3" : ""}>
-            {opcoes.map((opcao) => <label key={opcao} className={`flex min-h-7 cursor-pointer items-center gap-1.5 ${chave === "acabamentos" || chave === "golas" ? "whitespace-nowrap text-[10px] uppercase" : "text-xs"}`}>
+            <div className="flex flex-wrap gap-x-3">
+            {opcoes.filter((opcao) => chave !== "tecidos" || opcao === "Dry fit liso" || opcao === "Outro" || (dados.tecidos || []).includes(opcao)).map((opcao) => <label key={opcao} className={`flex min-h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap ${chave === "tecidos" ? "text-xs" : "text-[10px] uppercase"}`}>
               <input type="checkbox" aria-label={opcao} checked={(dados[chave] || []).includes(opcao)} onChange={() => alternar(chave, opcao)} className="h-4 w-4 shrink-0 accent-blue-500" />
-              <span className="min-w-0">{opcao === "Performance dry" ? "Perfor. Dry" : opcao === "PP algodão" ? "PP alg." : chave === "acabamentos" && opcao === "Selo ouro" ? "Selo" : chave === "golas" && opcao === "G. Polo" ? "Gola Polo" : chave === "golas" && opcao === "Polo (V)" ? "Polo V" : opcao}</span>
+              <span className="min-w-0">{opcao === "Dry fit liso" ? "Dry Fit Liso" : opcao === "Performance dry" ? "Perfor. Dry" : opcao === "PP algodão" ? "PP alg." : chave === "acabamentos" && opcao === "Selo ouro" ? "Selo" : chave === "golas" && opcao === "G. Polo" ? "Gola Polo" : chave === "golas" && opcao === "Polo (V)" ? "Polo V" : opcao}</span>
             </label>)}
             </div>
             {chave === "tecidos" && (dados.tecidos || []).includes("Outro") && <label className="mt-1 block text-xs text-zinc-400">Qual tecido?<input type="text" value={dados.outroTecido || ""} onChange={(event) => onChange?.({ ...dados, outroTecido: event.target.value })} className="mt-1 w-full rounded-lg border border-zinc-700 bg-black px-2 py-2 text-xs text-white" /></label>}
