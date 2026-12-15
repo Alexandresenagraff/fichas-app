@@ -8,6 +8,7 @@ import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda, { novaComanda } from "../components/DetalhesComanda";
+import HistoricoPedido from "../components/HistoricoPedido";
 import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
 import AcessoIndividual from "../components/AcessoIndividual";
@@ -633,6 +634,7 @@ function ComercialContent() {
                 )}
 
                 <div className="mt-2"><DetalhesComanda valor={ficha.detalhesComanda} mostrarValores /></div>
+                <div className="mt-2"><HistoricoPedido ficha={ficha} /></div>
                 {ficha.valorTotalCentavos == null && <ImprimirComanda id={ficha.id} />}
 
                 {ficha.valorTotalCentavos != null && (() => {

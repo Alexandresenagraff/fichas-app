@@ -8,6 +8,7 @@ import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda from "../components/DetalhesComanda";
+import HistoricoPedido from "../components/HistoricoPedido";
 import ImprimirComanda from "../components/ImprimirComanda";
 import ListaVisual from "../components/ListaVisual";
 import MuralRecados from "../components/MuralRecados";
@@ -412,6 +413,7 @@ function ArteContent() {
         )}
 
         <div className="mb-2"><DetalhesComanda valor={ficha.detalhesComanda} /></div>
+        <div className="mb-2"><HistoricoPedido ficha={ficha} /></div>
         <ImprimirComanda id={ficha.id} />
 
         {ficha.observacao && (

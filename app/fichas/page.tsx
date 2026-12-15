@@ -9,6 +9,7 @@ import { atribuicaoDoCostureiro, formatarDataHora, categoriaDaFicha, etapaDaFich
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda from "../components/DetalhesComanda";
+import HistoricoPedido from "../components/HistoricoPedido";
 import StatusToggle from "../components/StatusToggle";
 import { CardSkeleton } from "../components/Skeleton";
 import ClientPdfLink from "../components/ClientPdfLink";
@@ -22,6 +23,7 @@ import {
   deleteDoc,
   doc,
   runTransaction,
+  arrayUnion,
 } from "firebase/firestore";
 
 const db = getFirestore(app);
@@ -281,7 +283,14 @@ function HomeContent() {
         pedido: editPedido,
         entrega: editEntrega,
       };
-      await updateDoc(fichaRef, data);
+      await runTransaction(db, async (transacao) => {
+        const snapshot = await transacao.get(fichaRef);
+        if (!snapshot.exists()) throw new Error("Pedido não encontrado.");
+        const atual = snapshot.data() as Ficha;
+        const nomes = { cliente: "Cliente", email: "Contato / código", vendedor: "Vendedor", observacao: "Observação", designer: "Designer", pedido: "Data do pedido", entrega: "Data de entrega" };
+        const alteracoes = (Object.keys(data) as (keyof typeof data)[]).filter((campo) => (atual[campo] || "") !== data[campo]).map((campo) => ({ campo: nomes[campo], anterior: atual[campo] || "", novo: data[campo] }));
+        if (alteracoes.length) transacao.update(fichaRef, { ...data, historicoEdicoes: arrayUnion({ dataHora: new Date().toISOString(), alteracoes }) });
+      });
 
       setResumoPedidos((prev) =>
         prev.map((item) => (item.id === editandoId ? { ...item, ...data } : item))
@@ -522,6 +531,7 @@ function HomeContent() {
                       {isAberto && (
                         <div id={`detalhes-${ficha.id}`} className="animate-[slideDown_0.2s_ease-out] border-t border-zinc-900 pt-4 space-y-3">
                           <DetalhesComanda valor={ficha.detalhesComanda} mostrarValores />
+                          <HistoricoPedido ficha={ficha} />
                           {/* IDENTIFICAÇÃO DO CLIENTE */}
                           <div>
                             <p className="text-zinc-500 text-[10px] font-bold tracking-wider">

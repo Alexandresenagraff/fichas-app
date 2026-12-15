@@ -66,6 +66,7 @@ export interface Ficha {
   arteAprovada?: boolean;
   alteracaoSolicitada?: boolean;
   historicoAprovacao?: HistoricoAprovacao[];
+  historicoEdicoes?: { dataHora: string; alteracoes: { campo: string; anterior: string; novo: string }[] }[];
   alteracoes?: Alteracao[];
   exportacao: boolean;
   exportacaoData?: string;
