@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { doc, getDoc, getFirestore } from "firebase/firestore";
+import { QRCodeSVG } from "qrcode.react";
 import app from "../../firebase/config";
 import type { Ficha } from "../lib/helpers";
 import { somaItensRegistrados } from "../lib/itensComanda";
@@ -64,6 +65,10 @@ function ComandaImpressao() {
       </tbody></table>
       <section className={styles.grupos}>{grupos.map((grupo) => <div key={grupo.titulo}><h2>{grupo.titulo}</h2><p>{grupo.valores.length ? grupo.valores.join(", ") : "Não informado"}</p></div>)}</section>
       <section className={styles.financeiro}><p><b>Valor total do pedido:</b> {ficha.valorTotalCentavos != null ? moeda(ficha.valorTotalCentavos) : "Não informado"}</p><p><b>Total recebido:</b> {pagamentos.length ? moeda(totalPago) : "Não informado"}</p>{ficha.valorTotalCentavos != null && <p><b>Restante:</b> {moeda(ficha.valorTotalCentavos - totalPago)}{!pagamentos.length && " (sem recebimentos registrados)"}</p>}{pagamentos.length > 0 && <p><b>Recebimentos:</b> {pagamentos.map((pagamento) => `${data(pagamento.data)} — ${moeda(pagamento.valorCentavos)}`).join("; ")}</p>}</section>
+      <div className={styles.qrConsulta}>
+        <QRCodeSVG value={`https://senagraff-empresa.vercel.app/consulta-pedido?id=${encodeURIComponent(id)}`} size={100} level="M" marginSize={4} title="Consultar este pedido" />
+        <span>Escaneie para consultar<br />o andamento do pedido</span>
+      </div>
       <p className={styles.rodape}>Comanda informativa · Dados registrados no pedido</p>
     </article>)}</div>
   </main>;

@@ -30,6 +30,8 @@
 .grupos h2 { margin: 0 0 2px; font-size: 9px; font-weight: bold; text-transform: uppercase; }
 .grupos p { margin: 0; }
 .financeiro { margin-top: 7px; border: 1px solid #555; padding: 5px 6px; break-inside: avoid; }
+.qrConsulta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; break-inside: avoid; color: #333; font-size: 9px; }
+.qrConsulta svg { width: 23mm; height: 23mm; flex: none; background: white; }
 .rodape { margin: 7px 0 0; color: #555; font-size: 8px; text-align: center; }
 @media print {
   .tela { min-height: 0; overflow: visible; padding: 0; background: #fff; }
