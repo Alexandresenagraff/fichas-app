@@ -8,7 +8,6 @@ import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda, { novaComanda } from "../components/DetalhesComanda";
-import HistoricoPedido from "../components/HistoricoPedido";
 import AcoesPedido from "../components/AcoesPedido";
 import ListaVisual from "../components/ListaVisual";
 import AcessoIndividual from "../components/AcessoIndividual";
@@ -575,8 +574,8 @@ function ComercialContent() {
                 id={`ficha-${ficha.id}`}
                 className="bg-zinc-950 border border-zinc-900 rounded-2xl p-5 shadow-lg transition-all duration-200 hover:border-zinc-800/80"
               >
-                <div className="flex items-start justify-between mb-3 gap-3">
-                  <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
+                  <div className="order-2 w-full min-w-0 sm:order-1 sm:w-auto sm:flex-1">
                     <ClientPdfLink
                       pdfLink={ficha.pdfLink}
                       className="text-lg font-bold uppercase break-words leading-tight text-white"
@@ -598,7 +597,7 @@ function ComercialContent() {
                       )}
                     </div>
                   </div>
-                  <div className="flex shrink-0 flex-col items-end"><AcoesPedido id={ficha.id} cliente={ficha.cliente} /><span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">{ficha.designer || "—"}</span></div>
+                  <div className="order-1 ml-auto flex shrink-0 flex-col items-end sm:order-2 sm:ml-0"><AcoesPedido ficha={ficha} mostrarValores /><span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">{ficha.designer || "—"}</span></div>
                 </div>
 
                 {ficha.pedido && (
@@ -631,8 +630,6 @@ function ComercialContent() {
                   </p>
                 )}
 
-                <div className="mt-2"><DetalhesComanda valor={ficha.detalhesComanda} mostrarValores /></div>
-                <div className="mt-2"><HistoricoPedido ficha={ficha} /></div>
 
                 {ficha.valorTotalCentavos != null && (() => {
                   const recebido = (ficha.pagamentos || []).reduce((soma, pagamento) => soma + pagamento.valorCentavos, 0);

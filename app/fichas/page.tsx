@@ -8,8 +8,7 @@ import app from "../../firebase/config";
 import { atribuicaoDoCostureiro, formatarDataHora, categoriaDaFicha, etapaDaFicha, validarAlteracaoEtapa, porcentagemPedido, Ficha, type Costureiro, CategoriaPedido as FiltroPedidos } from "../lib/helpers";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
-import DetalhesComanda from "../components/DetalhesComanda";
-import HistoricoPedido from "../components/HistoricoPedido";
+import AtalhosConsulta from "../components/AtalhosConsulta";
 import StatusToggle from "../components/StatusToggle";
 import { CardSkeleton } from "../components/Skeleton";
 import ClientPdfLink from "../components/ClientPdfLink";
@@ -418,16 +417,16 @@ function HomeContent() {
                     {/* TOPO */}
                     <div>
                       {/* NOME + LIXEIRA */}
-                      <div className="flex justify-between items-start gap-3 mb-1.5 sm:mb-2">
+                      <div className="flex flex-wrap justify-between items-start gap-x-3 gap-y-1 mb-1.5 sm:mb-2">
                         {editandoId === ficha.id ? (
                           <input
                             type="text"
                             value={editCliente}
                             onChange={(e) => setEditCliente(e.target.value)}
-                            className="flex-1 bg-black border border-zinc-700 rounded-xl p-2 text-sm text-white focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 outline-none"
+                            className="order-2 w-full sm:order-1 sm:w-auto sm:flex-1 bg-black border border-zinc-700 rounded-xl p-2 text-sm text-white focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 outline-none"
                           />
                         ) : (
-                          <div className="flex-1 min-w-0">
+                          <div className="order-2 w-full min-w-0 sm:order-1 sm:w-auto sm:flex-1">
                             <ClientPdfLink
                               pdfLink={ficha.pdfLink}
                               className="text-lg sm:text-xl font-extrabold break-words leading-tight uppercase text-white"
@@ -450,13 +449,14 @@ function HomeContent() {
                             </div>
                           </div>
                         )}
-                        <div className="flex gap-2 flex-shrink-0">
+                        <div className="order-1 ml-auto flex items-center gap-0.5 flex-shrink-0 sm:order-2 sm:ml-0">
                           {editandoId === ficha.id ? <>
                             <button type="button" onClick={salvarEdicao} className="flex min-h-10 items-center gap-1 rounded-lg bg-emerald-700 px-2 text-xs font-bold text-white hover:bg-emerald-600" title="Salvar alterações" aria-label="Salvar alterações">
                               <CheckCircle2 size={18} /> SALVAR
                             </button>
                             <button type="button" onClick={() => setEditandoId("")} className="min-h-10 p-2 text-zinc-400 hover:text-white" title="Cancelar edição" aria-label="Cancelar edição"><X size={18} /></button>
                           </> : <>
+                          <AtalhosConsulta ficha={ficha} mostrarValores />
                           <a href={`/comanda?id=${encodeURIComponent(ficha.id)}`} target="_blank" rel="noreferrer" className="text-zinc-500 hover:text-blue-400 active:scale-90 transition-all duration-150 p-1" title="Imprimir comanda" aria-label="Imprimir comanda"><Printer size={18} /></a>
                           <button type="button" onClick={() => iniciarEdicao(ficha)} className="text-zinc-500 hover:text-blue-400 active:scale-90 transition-all duration-150 p-1" title="Editar ficha" aria-label="Editar ficha"><Pencil size={18} /></button>
                           <button
@@ -545,8 +545,6 @@ function HomeContent() {
 
                       {isAberto && (
                         <div id={`detalhes-${ficha.id}`} className="animate-[slideDown_0.2s_ease-out] border-t border-zinc-900 pt-4 space-y-3">
-                          <DetalhesComanda valor={ficha.detalhesComanda} mostrarValores />
-                          <HistoricoPedido ficha={ficha} />
                           {/* IDENTIFICAÇÃO DO CLIENTE */}
                           <div>
                             <p className="text-zinc-500 text-[10px] font-bold tracking-wider">

@@ -16,8 +16,8 @@ const grupos = [
   { chave: "golas", titulo: "Gola", opcoes: ["Gola V", "Gola U", "G. Polo", "Polo (V)"] },
 ] as const;
 
-export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChange, mostrarValores = false }: { valor?: DadosComanda; onChange?: (valor: DadosComanda) => void; linhas?: ItemComandaRascunho[]; onLinhasChange?: (linhas: ItemComandaRascunho[]) => void; mostrarValores?: boolean }) {
-  const [aberto, setAberto] = useState(false);
+export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChange, mostrarValores = false, iniciarAberto = false }: { valor?: DadosComanda; onChange?: (valor: DadosComanda) => void; linhas?: ItemComandaRascunho[]; onLinhasChange?: (linhas: ItemComandaRascunho[]) => void; mostrarValores?: boolean; iniciarAberto?: boolean }) {
+  const [aberto, setAberto] = useState(iniciarAberto);
   const [descricaoAberta, setDescricaoAberta] = useState(false);
   const [modelagemAberta, setModelagemAberta] = useState(false);
   const dados = valor || novaComanda();

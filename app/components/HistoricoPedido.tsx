@@ -23,8 +23,8 @@ function dataOrdenacao(valor?: string): number {
   return Date.parse(valor) || 0;
 }
 
-export default function HistoricoPedido({ ficha }: { ficha: Ficha }) {
-  const [aberto, setAberto] = useState(false);
+export default function HistoricoPedido({ ficha, iniciarAberto = false }: { ficha: Ficha; iniciarAberto?: boolean }) {
+  const [aberto, setAberto] = useState(iniciarAberto);
   const [recados, setRecados] = useState<Recado[]>([]);
   const [erroRecados, setErroRecados] = useState(false);
 

@@ -4,8 +4,11 @@ import { useState } from "react";
 import { Pencil, Printer, Trash2 } from "lucide-react";
 import { deleteDoc, doc, getFirestore } from "firebase/firestore";
 import app from "../../firebase/config";
+import type { Ficha } from "../lib/helpers";
+import AtalhosConsulta from "./AtalhosConsulta";
 
-export default function AcoesPedido({ id, cliente }: { id?: string; cliente?: string }) {
+export default function AcoesPedido({ ficha, mostrarValores = false }: { ficha: Ficha; mostrarValores?: boolean }) {
+  const { id, cliente } = ficha;
   const [excluindo, setExcluindo] = useState(false);
   if (!id) return null;
   const estilo = "inline-flex h-9 w-8 items-center justify-center text-zinc-500 transition hover:text-blue-400 disabled:opacity-50";
@@ -19,6 +22,7 @@ export default function AcoesPedido({ id, cliente }: { id?: string; cliente?: st
   }
 
   return <div className="flex shrink-0 items-center gap-0.5">
+    <AtalhosConsulta ficha={ficha} mostrarValores={mostrarValores} />
     <a href={`/comanda?id=${encodeURIComponent(id)}`} target="_blank" rel="noreferrer" title="Imprimir comanda" aria-label="Imprimir comanda" className={estilo}><Printer size={18} /></a>
     <a href={`/fichas?fichaId=${encodeURIComponent(id)}&editar=1`} title="Editar pedido" aria-label="Editar pedido" className={estilo}><Pencil size={18} /></a>
     <button type="button" onClick={excluir} disabled={excluindo} title="Excluir pedido" aria-label="Excluir pedido" className={`${estilo} hover:text-red-400`}><Trash2 size={18} /></button>

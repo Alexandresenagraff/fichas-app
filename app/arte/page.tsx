@@ -7,8 +7,6 @@ import NotificationBell from "../components/NotificationBell";
 import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
-import DetalhesComanda from "../components/DetalhesComanda";
-import HistoricoPedido from "../components/HistoricoPedido";
 import AcoesPedido from "../components/AcoesPedido";
 import ListaVisual from "../components/ListaVisual";
 import MuralRecados from "../components/MuralRecados";
@@ -358,8 +356,8 @@ function ArteContent() {
         id={`ficha-${ficha.id}`}
         className="bg-zinc-950 border border-zinc-900 rounded-2xl p-3 sm:p-4 shadow-lg transition-all duration-200 hover:border-zinc-800/80"
       >
-        <div className="flex items-start justify-between mb-3 gap-3">
-          <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
+          <div className="order-2 w-full min-w-0 sm:order-1 sm:w-auto sm:flex-1">
             <ClientPdfLink
               pdfLink={ficha.pdfLink}
               className="text-lg font-bold uppercase break-words leading-tight text-white"
@@ -381,9 +379,9 @@ function ArteContent() {
               )}
             </div>
           </div>
-          <AcoesPedido id={ficha.id} cliente={ficha.cliente} />
+          <div className="order-1 ml-auto sm:order-2 sm:ml-0"><AcoesPedido ficha={ficha} /></div>
           {estaAtrasado(ficha) && (
-            <span className="bg-red-655 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
+            <span className="order-3 bg-red-655 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
               ATRASADO
             </span>
           )}
@@ -413,8 +411,6 @@ function ArteContent() {
           </p>
         )}
 
-        <div className="mb-2"><DetalhesComanda valor={ficha.detalhesComanda} /></div>
-        <div className="mb-2"><HistoricoPedido ficha={ficha} /></div>
 
         {ficha.observacao && (
           <div className="bg-zinc-900/60 rounded-xl p-2.5 mb-3 text-xs text-zinc-400 border border-zinc-800/40">
