@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { RotateCw, Pencil, Trash2, Save, X, Eye, EyeOff, AlertTriangle, Clock3, CheckCircle2, Search } from "lucide-react";
+import { RotateCw, Pencil, Printer, Trash2, Save, X, Eye, EyeOff, AlertTriangle, Clock3, CheckCircle2, Search } from "lucide-react";
 
 import app from "../../firebase/config";
 import { atribuicaoDoCostureiro, formatarDataHora, categoriaDaFicha, etapaDaFicha, validarAlteracaoEtapa, porcentagemPedido, Ficha, type Costureiro, CategoriaPedido as FiltroPedidos } from "../lib/helpers";
@@ -246,7 +246,7 @@ function HomeContent() {
   }
 
   async function excluirFicha(id: string) {
-    const confirmar = window.confirm("Deseja mesmo excluir esta ficha?");
+    const confirmar = window.confirm("Excluir este pedido? Ele será removido de todos os setores. Esta ação não pode ser desfeita.");
     if (!confirmar) return;
 
     try {
@@ -270,6 +270,19 @@ function HomeContent() {
     setEditPedido(ficha.pedido || "");
     setEditEntrega(ficha.entrega || "");
   }
+
+  useEffect(() => {
+    if (searchParams.get("editar") !== "1" || !fichaIdParam) return;
+    const ficha = resumoPedidos.find((item) => item.id === fichaIdParam);
+    if (!ficha) return;
+    const timer = window.setTimeout(() => {
+      iniciarEdicao(ficha);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("editar");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [searchParams, fichaIdParam, resumoPedidos]);
 
   async function salvarEdicao() {
     try {
@@ -444,11 +457,13 @@ function HomeContent() {
                             </button>
                             <button type="button" onClick={() => setEditandoId("")} className="min-h-10 p-2 text-zinc-400 hover:text-white" title="Cancelar edição" aria-label="Cancelar edição"><X size={18} /></button>
                           </> : <>
+                          <a href={`/comanda?id=${encodeURIComponent(ficha.id)}`} target="_blank" rel="noreferrer" className="text-zinc-500 hover:text-blue-400 active:scale-90 transition-all duration-150 p-1" title="Imprimir comanda" aria-label="Imprimir comanda"><Printer size={18} /></a>
                           <button type="button" onClick={() => iniciarEdicao(ficha)} className="text-zinc-500 hover:text-blue-400 active:scale-90 transition-all duration-150 p-1" title="Editar ficha" aria-label="Editar ficha"><Pencil size={18} /></button>
                           <button
                             onClick={() => excluirFicha(ficha.id || "")}
                             className="text-zinc-500 hover:text-red-500 active:scale-90 transition-all duration-150 p-1"
                             title="Excluir ficha"
+                            aria-label="Excluir ficha"
                           >
                             <Trash2 size={18} />
                           </button>

@@ -9,7 +9,7 @@ import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda from "../components/DetalhesComanda";
 import HistoricoPedido from "../components/HistoricoPedido";
-import ImprimirComanda from "../components/ImprimirComanda";
+import AcoesPedido from "../components/AcoesPedido";
 import ListaVisual from "../components/ListaVisual";
 import MuralRecados from "../components/MuralRecados";
 import AcessoIndividual from "../components/AcessoIndividual";
@@ -381,6 +381,7 @@ function ArteContent() {
               )}
             </div>
           </div>
+          <AcoesPedido id={ficha.id} cliente={ficha.cliente} />
           {estaAtrasado(ficha) && (
             <span className="bg-red-655 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
               ATRASADO
@@ -414,7 +415,6 @@ function ArteContent() {
 
         <div className="mb-2"><DetalhesComanda valor={ficha.detalhesComanda} /></div>
         <div className="mb-2"><HistoricoPedido ficha={ficha} /></div>
-        <ImprimirComanda id={ficha.id} />
 
         {ficha.observacao && (
           <div className="bg-zinc-900/60 rounded-xl p-2.5 mb-3 text-xs text-zinc-400 border border-zinc-800/40">

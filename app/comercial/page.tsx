@@ -9,7 +9,7 @@ import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda, { novaComanda } from "../components/DetalhesComanda";
 import HistoricoPedido from "../components/HistoricoPedido";
-import ImprimirComanda from "../components/ImprimirComanda";
+import AcoesPedido from "../components/AcoesPedido";
 import ListaVisual from "../components/ListaVisual";
 import AcessoIndividual from "../components/AcessoIndividual";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
@@ -598,9 +598,7 @@ function ComercialContent() {
                       )}
                     </div>
                   </div>
-                  <span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 flex-shrink-0">
-                    {ficha.designer || "—"}
-                  </span>
+                  <div className="flex shrink-0 flex-col items-end"><AcoesPedido id={ficha.id} cliente={ficha.cliente} /><span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">{ficha.designer || "—"}</span></div>
                 </div>
 
                 {ficha.pedido && (
@@ -635,7 +633,6 @@ function ComercialContent() {
 
                 <div className="mt-2"><DetalhesComanda valor={ficha.detalhesComanda} mostrarValores /></div>
                 <div className="mt-2"><HistoricoPedido ficha={ficha} /></div>
-                {ficha.valorTotalCentavos == null && <ImprimirComanda id={ficha.id} />}
 
                 {ficha.valorTotalCentavos != null && (() => {
                   const recebido = (ficha.pagamentos || []).reduce((soma, pagamento) => soma + pagamento.valorCentavos, 0);
@@ -644,7 +641,6 @@ function ComercialContent() {
                     {(ficha.pagamentos || []).map((pagamento, index) => <div key={index} className="flex flex-wrap items-center justify-between gap-2"><span>{pagamento.data.split("-").reverse().join("/")} — {moeda(pagamento.valorCentavos)}</span><button type="button" className="rounded-lg px-2 py-1 font-semibold text-blue-300 hover:bg-zinc-800" onClick={() => { setPagamentoFicha(ficha); setPagamentoEditado({ indice: index, ...pagamento }); setValorPagamento((pagamento.valorCentavos / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })); setDataPagamento(pagamento.data); }}>Corrigir</button></div>)}
                     <div className="flex flex-wrap items-center gap-2 pt-2">
                       {recebido < ficha.valorTotalCentavos! && <button className="min-h-10 rounded-lg bg-blue-600 px-3 py-2 font-bold text-white" onClick={() => { setPagamentoFicha(ficha); setPagamentoEditado(null); setValorPagamento(""); setDataPagamento(""); }}>Registrar pagamento</button>}
-                      <ImprimirComanda id={ficha.id} compacto />
                     </div>
                   </div>;
                 })()}
