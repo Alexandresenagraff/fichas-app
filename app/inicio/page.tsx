@@ -6,7 +6,6 @@ import Link from "next/link";
 import { collection, getFirestore, onSnapshot } from "firebase/firestore";
 import app from "../../firebase/config";
 import AdminNavigation from "../components/AdminNavigation";
-import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import MuralRecados from "../components/MuralRecados";
 import { categoriaDaFicha, DESIGNERS, Ficha } from "../lib/helpers";
 import estilos from "./equilibrio.module.css";
@@ -78,7 +77,13 @@ export default function Inicio() {
 
   return (
     <main className="min-h-screen bg-[#101114] pb-28 text-zinc-100">
-      <CabecalhoSenagraff espacoSuperiorExtra />
+      <header className={estilos.cabecalho}>
+        <div className={estilos.fachada} aria-hidden="true" />
+        <div className={estilos.marca}>
+          <p className="text-center text-4xl font-bold tracking-tight sm:text-[2.6rem]">SENAGRAFF</p>
+          <p className="mt-2 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
+        </div>
+      </header>
       <div className="relative mx-auto max-w-5xl px-3 pb-6 sm:px-6">
         <MuralRecados afastarDoEquilibrio sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && !ficha.conferencia && !ficha.entregaStatus)} />
 
