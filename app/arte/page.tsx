@@ -607,10 +607,11 @@ function ArteContent() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.push("/fichas")}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
+              className={`relative w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white ${normalizarTexto(designerAtivo).trim() === "alexandre" ? "bg-[url('/perfil-alexandre.png')] bg-cover bg-[position:50%_24%] ring-2 ring-white/20" : "border border-zinc-800"}`}
               title="Voltar"
+              aria-label="Voltar para pedidos"
             >
-              <ArrowLeft size={18} />
+              {normalizarTexto(designerAtivo).trim() === "alexandre" ? <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-white shadow-md"><ArrowLeft size={12} aria-hidden="true" /></span> : <ArrowLeft size={18} aria-hidden="true" />}
             </button>
             <div>
               <h1 className="text-xl font-bold tracking-tight">{designerAtivo || "Visão geral de arte"}</h1>
