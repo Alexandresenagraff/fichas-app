@@ -1,5 +1,5 @@
 .cabecalho { position: relative; isolation: isolate; display: flex; min-height: 230px; align-items: center; justify-content: center; overflow: hidden; padding: 56px 16px 32px; }
-.fachada { position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(180deg, rgba(10, 11, 14, .52) 0%, rgba(10, 11, 14, .55) 55%, #101114 100%), url('/fachada-senagraff.png'); background-size: cover; background-position: center 58%; animation: revelarFachada 900ms ease-out both; }
+.fachada { position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(180deg, rgba(10, 11, 14, .52) 0%, rgba(10, 11, 14, .55) 55%, #101114 100%), url('/fachada-sem-arvores.png'); background-size: cover; background-position: center 58%; animation: revelarFachada 900ms ease-out both; }
 .marca { text-shadow: 0 2px 12px #000, 0 1px 4px #000; }
 @keyframes revelarFachada { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 640px) { .cabecalho { min-height: 270px; padding-top: 64px; } .fachada { background-position: center 57%; } }
