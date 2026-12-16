@@ -78,7 +78,11 @@ export default function Inicio() {
   return (
     <main className="min-h-screen bg-[#101114] pb-28 text-zinc-100">
       <header className={estilos.cabecalho}>
-        <div className={estilos.fachada} aria-hidden="true" />
+        <div className={estilos.fotos} aria-hidden="true">
+          <div className={`${estilos.foto} ${estilos.fachada}`} />
+          <div className={`${estilos.foto} ${estilos.uniformeAmarelo}`} />
+          <div className={`${estilos.foto} ${estilos.uniformeVerde}`} />
+        </div>
         <div className={estilos.marca}>
           <p className="text-center text-4xl font-bold tracking-tight sm:text-[2.6rem]">SENAGRAFF</p>
           <p className="mt-2 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
@@ -90,7 +94,7 @@ export default function Inicio() {
 
         <section className="mt-3 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-3 lg:grid-cols-4" aria-label="Resumo dos pedidos">
           {indicadores.map(({ label, value, Icon, className }) => (
-            <div key={label} className="flex min-h-12 items-center gap-2 rounded-xl border border-zinc-700/70 bg-zinc-800 px-3 py-2">
+            <div key={label} className={`${estilos.indicador} flex min-h-12 items-center gap-2 rounded-xl border border-zinc-700/70 bg-zinc-800 px-3 py-2`}>
               <Icon size={16} className={`shrink-0 ${className}`} />
               <span className="min-w-0 text-xs font-semibold text-slate-100">{label}</span>
               <span className={`ml-auto text-base font-bold ${className}`}>{carregando ? "–" : value}</span>
