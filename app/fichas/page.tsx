@@ -10,6 +10,8 @@ import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import AtalhosConsulta from "../components/AtalhosConsulta";
 import OlhoPedido from "../components/OlhoPedido";
+import { correspondePesquisa } from "../lib/pesquisaPedidos";
+import NumeroPedido from "../components/NumeroPedido";
 import StatusToggle from "../components/StatusToggle";
 import { CardSkeleton } from "../components/Skeleton";
 import ClientPdfLink from "../components/ClientPdfLink";
@@ -159,7 +161,7 @@ function HomeContent() {
     if (!termo) return [];
     
     return resumoPedidos.filter((ficha) =>
-      (ficha.cliente || "").toLowerCase().includes(termo)
+      correspondePesquisa(termo, ficha.cliente, ficha.numeroPedido)
     );
   }, [busca, filtroAtivo, resumoPedidos, fichaIdParam]);
 
@@ -349,8 +351,8 @@ function HomeContent() {
             <Search size={16} className="ml-1 shrink-0 text-zinc-500" />
             <input
               type="text"
-              aria-label="Pesquisar cliente"
-              placeholder={filtroAtivo ? `Filtro ativo: ${filtros.find(f => f.id === filtroAtivo)?.label}` : "Pesquisar cliente"}
+              aria-label="Pesquisar cliente ou número do pedido"
+              placeholder={filtroAtivo ? `Filtro ativo: ${filtros.find(f => f.id === filtroAtivo)?.label}` : "Pesquisar cliente ou nº do pedido"}
               value={busca}
               onChange={(e) => {
                 limparFichaDirecionada();
@@ -435,6 +437,7 @@ function HomeContent() {
                             >
                               {ficha.cliente}
                             </ClientPdfLink>
+                            <NumeroPedido ficha={ficha} />
                             <div className="flex flex-wrap gap-1.5">
                               {etapaDaFicha(ficha) === "aguardandoAprovacao" && (
                                 <span className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-[10px] font-extrabold px-2 py-0.5 rounded-md inline-flex items-center gap-1">

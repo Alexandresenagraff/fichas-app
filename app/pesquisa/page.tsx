@@ -29,7 +29,7 @@ export default function Pesquisa() {
     const termo = normalizar(busca.trim());
     if (!termo) return [];
     return fichas.filter((ficha) => {
-      const campos = [ficha.cliente, ficha.email, ficha.id, ficha.observacao, ...(ficha.detalhesComanda?.itens || []).map((item) => item.descricao)];
+      const campos = [ficha.cliente, ficha.email, ficha.id, ficha.numeroPedido, ficha.observacao, ...(ficha.detalhesComanda?.itens || []).map((item) => item.descricao)];
       return campos.some((campo) => typeof campo === "string" && normalizar(campo).includes(termo));
     }).sort((a, b) => (a.cliente || "").localeCompare(b.cliente || "", "pt-BR"));
   }, [busca, fichas]);

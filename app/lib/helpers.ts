@@ -46,6 +46,7 @@ export interface ItemComanda {
 
 export interface Ficha {
   id?: string;
+  numeroPedido?: string;
   cliente: string;
   empresa?: string;
   email?: string;

@@ -16,7 +16,9 @@ import AcessoIndividual from "../components/AcessoIndividual";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
 
 import app from "../../firebase/config";
-import { addDoc, collection, doc, getFirestore, onSnapshot, updateDoc, runTransaction, setDoc } from "firebase/firestore";
+import { collection, doc, getFirestore, onSnapshot, updateDoc, runTransaction, setDoc } from "firebase/firestore";
+import { correspondePesquisa } from "../lib/pesquisaPedidos";
+import NumeroPedido from "../components/NumeroPedido";
 
 import {
   formatarDataHora,
@@ -278,7 +280,7 @@ function ComercialContent() {
 
     setSalvandoFicha(true);
     try {
-      await addDoc(collection(db, "fichas"), {
+      const dadosPedido = {
         cliente,
         email,
         vendedor,
@@ -312,18 +314,33 @@ function ComercialContent() {
         envio: false,
         retirada: false,
         criadoEm: new Date(),
-      });
+      };
+      // O número também é o identificador do documento. A transação impede
+      // sobrescrever outro pedido caso duas pessoas gerem o mesmo número.
+      let numeroSalvo = "";
+      for (let tentativa = 0; tentativa < 5 && !numeroSalvo; tentativa++) {
+        const numero = String(100000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000000);
+        const referencia = doc(db, "fichas", numero);
+        const criado = await runTransaction(db, async (transacao) => {
+          const existente = await transacao.get(referencia);
+          if (existente.exists()) return false;
+          transacao.set(referencia, { ...dadosPedido, numeroPedido: numero });
+          return true;
+        });
+        if (criado) numeroSalvo = numero;
+      }
+      if (!numeroSalvo) throw new Error("Não foi possível gerar um número único. Tente novamente.");
 
       if (urgenciaExtrema) {
-        setMensagemSalva("Pedido salvo com urgência extrema!");
+        setMensagemSalva(`Pedido nº ${numeroSalvo} salvo com urgência extrema!`);
       } else {
-        setMensagemSalva("Pedido salvo!");
+        setMensagemSalva(`Pedido nº ${numeroSalvo} salvo!`);
       }
       limparFormulario();
       setModalAberto(false);
     } catch (error) {
       console.error(error);
-      alert("Erro ao salvar");
+      alert(error instanceof Error && error.message.startsWith("Não foi possível gerar") ? error.message : "Não foi possível salvar o pedido. Confira sua conexão e tente novamente.");
     } finally {
       setSalvandoFicha(false);
     }
@@ -444,7 +461,7 @@ function ComercialContent() {
     const termo = busca.trim().toLowerCase();
     return pedidosDoVendedor.filter((ficha) => {
       const matchBusca =
-        !termo || (ficha.cliente || "").toLowerCase().includes(termo);
+        correspondePesquisa(termo, ficha.cliente, ficha.numeroPedido);
       const matchEtapa = Boolean(termo) || etapaDaFicha(ficha) === abaAtiva;
       return matchBusca && matchEtapa;
     });
@@ -493,7 +510,7 @@ function ComercialContent() {
           <Search size={16} className="text-zinc-500 ml-1" />
           <input
             type="text"
-            placeholder="Pesquisar Cliente"
+            placeholder="Pesquisar cliente ou nº do pedido"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
@@ -587,6 +604,7 @@ function ComercialContent() {
                     >
                       {ficha.cliente}
                     </ClientPdfLink>
+                    <NumeroPedido ficha={ficha} />
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       {etapaDaFicha(ficha) === "aguardandoAprovacao" && (
                         <span className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-[10px] font-extrabold px-2 py-0.5 rounded-md inline-flex items-center gap-1">

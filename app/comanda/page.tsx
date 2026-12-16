@@ -52,7 +52,7 @@ function ComandaImpressao() {
   return <main className={styles.tela}>
     <div className={styles.acoes}><button type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button><p>Escolha papel A4 na horizontal para imprimir duas vias lado a lado. Para imprimir as cores, ative “gráficos de plano de fundo” nas opções de impressão. Confira a prévia: comandas longas podem ocupar mais de uma folha.</p>{valoresDivergentes && <p role="status" className={styles.alerta}>Confira os valores: a soma dos itens é {moeda(somaItens)} e o total do pedido é {moeda(ficha.valorTotalCentavos!)}. A diferença pode ser um desconto ou algum item não incluído.</p>}</div>
     <div className={styles.folha}>{[1, 2].map((via) => <article key={via} className={`${styles.comanda} ${via === 2 ? styles.segundaVia : ""}`}>
-      <header className={styles.cabecalho} style={{ backgroundColor: corDesigner }}><div><h1>SENAGRAFF</h1><strong>COMANDA DE PEDIDO</strong></div><div className={styles.datas}><p><b>Pedido:</b> {data(ficha.pedido)}</p><p className={styles.dataEntrega}><b>Entrega:</b> {data(ficha.entrega)}</p></div></header>
+      <header className={styles.cabecalho} style={{ backgroundColor: corDesigner }}><div><h1>SENAGRAFF</h1><strong>COMANDA DE PEDIDO</strong>{ficha.numeroPedido && <p><b>Nº do pedido:</b> {ficha.numeroPedido}</p>}</div><div className={styles.datas}><p><b>Data do pedido:</b> {data(ficha.pedido)}</p><p className={styles.dataEntrega}><b>Entrega:</b> {data(ficha.entrega)}</p></div></header>
       <section className={styles.identificacao}>
         <div className={styles.dadosIdentificacao}>
           <p><b>Cliente:</b> {ficha.cliente || "—"}</p>

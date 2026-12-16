@@ -9,11 +9,13 @@ import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import AcoesPedido from "../components/AcoesPedido";
 import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
+import { correspondePesquisa, listaDurantePesquisa } from "../lib/pesquisaPedidos";
+import NumeroPedido from "../components/NumeroPedido";
 import OlhoPedido from "../components/OlhoPedido";
 import ListaVisual from "../components/ListaVisual";
 import MuralRecados from "../components/MuralRecados";
 import AcessoIndividual from "../components/AcessoIndividual";
-import { DESIGNERS } from "../lib/helpers";
+import { DESIGNERS, ETAPAS } from "../lib/helpers";
 import { urgenciaPertenceAoAmbiente } from "../lib/urgenciaPorSetor";
 
 import app from "../../firebase/config";
@@ -275,11 +277,11 @@ function ArteContent() {
         ficha.empresa,
         ficha.pedido,
         ficha.id,
+        ficha.numeroPedido,
       ];
-      const matchBusca =
-        !termo || camposDeBusca.some((campo) => normalizarTexto(campo).includes(termo));
-      const matchDesigner = !designerAtivo || ficha.designer?.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === designerAtivo;
-      const matchPeriodo = pertenceAoPeriodo(ficha, anoSelecionado, mesSelecionado);
+      const matchBusca = correspondePesquisa(termo, ...camposDeBusca);
+      const matchDesigner = !designerAtivo || normalizarTexto(ficha.designer).trim() === normalizarTexto(designerAtivo).trim();
+      const matchPeriodo = Boolean(termo) || pertenceAoPeriodo(ficha, anoSelecionado, mesSelecionado);
       return matchBusca && matchDesigner && matchPeriodo;
     });
   }, [fichas, busca, designerAtivo, anoSelecionado, mesSelecionado]);
@@ -366,6 +368,8 @@ function ArteContent() {
             >
               {ficha.cliente}
             </ClientPdfLink>
+            <NumeroPedido ficha={ficha} />
+            {busca.trim() && <p className="mt-1 text-xs font-semibold text-sky-300">{ETAPAS.find((item) => item.id === etapa)?.label || "EM ACOMPANHAMENTO"}</p>}
             <div className="flex flex-wrap gap-1.5 mt-1.5">
               {etapaDaFicha(ficha) === "aguardandoAprovacao" && (
                 <span className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-[10px] font-extrabold px-2 py-0.5 rounded-md inline-flex items-center gap-1">
@@ -570,11 +574,9 @@ function ArteContent() {
   }, [secoes, secaoAtiva]);
 
   const listaExibida = useMemo(() => {
-    if (!situacaoPainelAtiva) return activeSectionList;
-    return fichasFiltradas.filter(
-      (ficha) => situacaoDoPainelDesigner(ficha) === situacaoPainelAtiva
-    );
-  }, [activeSectionList, fichasFiltradas, situacaoPainelAtiva]);
+    const listaSelecionada = situacaoPainelAtiva ? fichasFiltradas.filter((ficha) => situacaoDoPainelDesigner(ficha) === situacaoPainelAtiva) : activeSectionList;
+    return listaDurantePesquisa(busca, fichasFiltradas, listaSelecionada);
+  }, [activeSectionList, fichasFiltradas, situacaoPainelAtiva, busca]);
 
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
@@ -607,7 +609,7 @@ function ArteContent() {
           <Search size={16} className="text-zinc-500 ml-1" />
           <input
             type="text"
-            placeholder="Pesquisar Cliente"
+            placeholder="Pesquisar cliente ou nº do pedido"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
@@ -733,6 +735,7 @@ function ArteContent() {
 
         {/* LISTA */}
         <div className="space-y-3">
+          {busca.trim() && <p className="text-xs text-zinc-400">Busca em todas as etapas e períodos dos pedidos ativos deste ambiente.</p>}
           {carregando ? (
             <DashboardSkeleton />
           ) : listaExibida.length > 0 ? (

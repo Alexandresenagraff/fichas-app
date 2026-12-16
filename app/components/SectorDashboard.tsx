@@ -13,6 +13,8 @@ import BotaoFicha from "./BotaoFicha";
 import AdminNavigation from "./AdminNavigation";
 import CabecalhoSenagraff from "./CabecalhoSenagraff";
 import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
+import { correspondePesquisa, listaDurantePesquisa } from "../lib/pesquisaPedidos";
+import NumeroPedido from "./NumeroPedido";
 
 const db = getFirestore(app);
 
@@ -64,9 +66,8 @@ function SectorDashboardContent({
   }, [entryCondition]);
 
   const fichasFiltradas = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
     return fichas.filter((ficha) => {
-      return !termo || (ficha.cliente || "").toLowerCase().includes(termo);
+      return correspondePesquisa(busca, ficha.cliente, ficha.numeroPedido);
     });
   }, [fichas, busca]);
 
@@ -87,12 +88,14 @@ function SectorDashboardContent({
   }
 
   const listaExibida = useMemo(() => {
-    if (filtroAtivo === "finalizados") return concluidas;
-    if (filtroAtivo === "urgentes") return pendentes.filter((f) => categoriaDaFicha(f) === "urgentes");
-    if (filtroAtivo === "atrasados") return pendentes.filter((f) => categoriaDaFicha(f) === "atrasados");
-    if (filtroAtivo === "noPrazo") return pendentes.filter((f) => categoriaDaFicha(f) === "noPrazo");
-    return pendentes;
-  }, [filtroAtivo, pendentes, concluidas]);
+    let selecionada = pendentes;
+    if (filtroAtivo === "finalizados") selecionada = concluidas;
+    if (filtroAtivo === "urgentes") selecionada = pendentes.filter((f) => categoriaDaFicha(f) === "urgentes");
+    if (filtroAtivo === "atrasados") selecionada = pendentes.filter((f) => categoriaDaFicha(f) === "atrasados");
+    if (filtroAtivo === "noPrazo") selecionada = pendentes.filter((f) => categoriaDaFicha(f) === "noPrazo");
+    const pesquisaveis = fichasFiltradas.filter((ficha) => pendingCondition(ficha) || completedCondition(ficha));
+    return listaDurantePesquisa(busca, pesquisaveis, selecionada);
+  }, [busca, filtroAtivo, fichasFiltradas, pendentes, concluidas, pendingCondition, completedCondition]);
 
   const cardStyle = (id: string) => {
     const isSelected = filtroAtivo === id;
@@ -154,8 +157,8 @@ function SectorDashboardContent({
           <Search size={16} className="text-zinc-500 ml-1" />
           <input
             type="text"
-            aria-label="Pesquisar cliente"
-            placeholder="Pesquisar Cliente"
+            aria-label="Pesquisar cliente ou número do pedido"
+            placeholder="Pesquisar cliente ou nº do pedido"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
@@ -230,6 +233,7 @@ function SectorDashboardContent({
 
         {/* LISTA */}
         <div className="space-y-3">
+          {busca.trim() && <p className="text-xs text-zinc-400">Buscando pedidos pendentes e finalizados deste setor.</p>}
           {carregando ? (
             <DashboardSkeleton />
           ) : listaExibida.length > 0 ? (
@@ -256,6 +260,7 @@ function SectorDashboardContent({
                     </span>
                   )}
                 </div>
+                <NumeroPedido ficha={ficha} />
 
                 {ficha.vendedor && (
                   <p className="text-xs text-zinc-400 mb-1">
@@ -290,7 +295,7 @@ function SectorDashboardContent({
 
                 <BotaoFicha pdfLink={ficha.pdfLink} />
                 <div className="mt-2 transition-all duration-200">
-                  {actionRenderer(ficha)}
+                  {busca.trim() && completedCondition(ficha) && !pendingCondition(ficha) ? <p className="text-xs font-semibold text-emerald-400">Finalizado neste setor</p> : actionRenderer(ficha)}
                 </div>
               </div>
             ))
