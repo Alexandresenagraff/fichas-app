@@ -13,6 +13,8 @@ const primaryItems = [
   { label: "Acesso VIP", href: "/", Icon: UserRound },
 ];
 
+const setoresComFundoNaBarra = new Set(["/arte", "/comercial", "/impressao", "/prensa", "/corte", "/costura", "/patch", "/conferencia", "/envio", "/envio-costura", "/apoio-producao"]);
+
 export default function AdminNavigation() {
   const router = useRouter();
   const pathname = usePathname();
@@ -37,7 +39,7 @@ export default function AdminNavigation() {
       <Suspense fallback={null}><AlertaUrgenciaExtrema /></Suspense>
       <nav
         aria-label="Navegação administrativa principal"
-        className="barra-navegacao-brilho fixed inset-x-0 bottom-0 z-40 pt-1 [padding-bottom:calc(5px+env(safe-area-inset-bottom))]"
+        className={`barra-navegacao-brilho fixed inset-x-0 bottom-0 z-40 pt-1 [padding-bottom:calc(5px+env(safe-area-inset-bottom))] ${setoresComFundoNaBarra.has(pathname) ? "bg-zinc-950/60 backdrop-blur-md" : ""}`}
       >
         <div className="mx-auto grid max-w-2xl grid-cols-5 items-center px-1">
           {primaryItems.map(itemNavegacao)}
