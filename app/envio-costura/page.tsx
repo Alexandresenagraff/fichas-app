@@ -7,6 +7,7 @@ import { collection, doc, getFirestore, onSnapshot, runTransaction } from "fireb
 import app from "../../firebase/config";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
+import { cartaoPedido } from "../lib/estilosSetor";
 import BotaoFicha from "../components/BotaoFicha";
 import { atribuicaoDoCostureiro, formatarDataHora, materialProntoParaEnvioCostura, type Costureiro, type Ficha } from "../lib/helpers";
 
@@ -71,7 +72,7 @@ export default function EnvioCostura() {
     <div className="relative mx-auto max-w-md px-3">
       <div className="mb-3 mt-3 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900"><ArrowLeft size={18} /></Link><h1 className="text-xl font-bold">ENVIO PARA COSTURA</h1></div>
       <p className="mb-3 flex min-h-11 items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-xs font-bold"><Truck size={15} /> A ENVIAR ({aguardandoEnvio.length})</p>
-      {erro ? <p role="alert" className="rounded-xl bg-zinc-900 p-4 text-sm text-red-300">{erro}</p> : carregando ? <p className="rounded-xl bg-zinc-900 p-4 text-sm text-zinc-300">Carregando pedidos...</p> : !lista.length ? <p className="rounded-xl bg-zinc-900 p-4 text-center text-xs text-zinc-400">Nenhum pedido aguardando envio.</p> : <div className="space-y-3">{lista.map((ficha) => <article key={ficha.id} className="rounded-xl bg-zinc-950 p-4">
+      {erro ? <p role="alert" className="rounded-xl bg-zinc-900 p-4 text-sm text-red-300">{erro}</p> : carregando ? <p className="rounded-xl bg-zinc-900 p-4 text-sm text-zinc-300">Carregando pedidos...</p> : !lista.length ? <p className="rounded-xl bg-zinc-900 p-4 text-center text-xs text-zinc-400">Nenhum pedido aguardando envio.</p> : <div className="space-y-3">{lista.map((ficha) => <article key={ficha.id} className={cartaoPedido}>
         <h2 className="font-bold">{ficha.cliente}</h2>
         <p className="mt-1 text-xs text-zinc-400">Entrega: <span className="text-zinc-200">{ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "Não informada"}</span></p>
         <BotaoFicha pdfLink={ficha.pdfLink} />

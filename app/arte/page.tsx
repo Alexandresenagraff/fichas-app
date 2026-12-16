@@ -8,6 +8,7 @@ import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import AcoesPedido from "../components/AcoesPedido";
+import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
 import OlhoPedido from "../components/OlhoPedido";
 import ListaVisual from "../components/ListaVisual";
 import MuralRecados from "../components/MuralRecados";
@@ -355,7 +356,7 @@ function ArteContent() {
       <div
         key={ficha.id}
         id={`ficha-${ficha.id}`}
-        className="bg-zinc-950 border border-zinc-900 rounded-2xl p-3 sm:p-4 shadow-lg transition-all duration-200 hover:border-zinc-800/80"
+        className={cartaoPedido}
       >
         <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
           <div className="order-3 w-full min-w-0">
@@ -641,16 +642,16 @@ function ArteContent() {
                         atual === situacao.id ? null : situacao.id
                       )
                     }
-                    className={`flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-left transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${
+                    className={`${contadorSetor} active:scale-[0.98] ${
                       ativa
                         ? "bg-zinc-800 border-zinc-700 text-white animate-pulse-once"
                         : "bg-zinc-900/80 border-zinc-800/80 hover:bg-zinc-850"
                     }`}
                   >
-                    <span className="text-[9px] font-bold tracking-wide text-zinc-400">
+                    <span className={rotuloContador}>
                       {situacao.label}
                     </span>
-                    <span className={`text-base font-extrabold ${ativa ? "text-white" : situacao.cor}`}>
+                    <span className={`${numeroContador} ${ativa ? "text-white" : situacao.cor}`}>
                       {situacao.quantidade}
                     </span>
                   </button>
@@ -662,9 +663,9 @@ function ArteContent() {
                 const ativo = !situacaoPainelAtiva && secaoAtiva === secao.id;
                 return (
                   <button key={secao.id} onClick={() => { setSituacaoPainelAtiva(null); setSecaoAtiva(secao.id); }}
-                    className={`flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-left transition-all ${ativo ? "bg-zinc-800 border-zinc-700 text-white" : "bg-zinc-900/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-850"}`}>
-                    <span className="text-[9px] font-bold tracking-wide">{secao.label}</span>
-                    <span className={`text-base font-extrabold ${ativo ? "text-white" : secao.cor}`}>{secao.lista.length}</span>
+                    className={`${contadorSetor} ${ativo ? "bg-zinc-800 border-zinc-700 text-white" : "bg-zinc-900/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-850"}`}>
+                    <span className={rotuloContador}>{secao.label}</span>
+                    <span className={`${numeroContador} ${ativo ? "text-white" : secao.cor}`}>{secao.lista.length}</span>
                   </button>
                 );
               })}

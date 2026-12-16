@@ -12,6 +12,7 @@ import ClientPdfLink from "./ClientPdfLink";
 import BotaoFicha from "./BotaoFicha";
 import AdminNavigation from "./AdminNavigation";
 import CabecalhoSenagraff from "./CabecalhoSenagraff";
+import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
 
 const db = getFirestore(app);
 
@@ -95,7 +96,7 @@ function SectorDashboardContent({
 
   const cardStyle = (id: string) => {
     const isSelected = filtroAtivo === id;
-    const base = "flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-left cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ";
+    const base = `${contadorSetor} cursor-pointer active:scale-[0.98] `;
     if (id === "urgentes") {
       return base + (isSelected 
         ? "bg-zinc-800 border-amber-500/70 ring-1 ring-amber-500/50" 
@@ -124,24 +125,24 @@ function SectorDashboardContent({
       <CabecalhoSenagraff subtitulo={title.split(" — ")[0]} compacto />
       <div className="relative max-w-md mx-auto px-3">
         {/* HEADER */}
-        <div className="flex items-center justify-between mb-5 mt-2">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-2 mb-4 mt-2">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => router.push("/fichas")}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
+              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
               title="Voltar"
             >
               <ArrowLeft size={18} />
             </button>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+            <div className="min-w-0">
+              <h1 className="break-words text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
               <p className="text-slate-300 text-xs">{description}</p>
             </div>
           </div>
 
           <button
             onClick={() => window.location.reload()}
-            className="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 rounded-full w-10 h-10 flex items-center justify-center text-zinc-400 hover:text-white"
+            className="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 rounded-full w-10 h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-white"
             title="Atualizar"
           >
             <RotateCw size={16} />
@@ -153,6 +154,7 @@ function SectorDashboardContent({
           <Search size={16} className="text-zinc-500 ml-1" />
           <input
             type="text"
+            aria-label="Pesquisar cliente"
             placeholder="Pesquisar Cliente"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
@@ -179,32 +181,32 @@ function SectorDashboardContent({
               className={cardStyle("urgentes")}
               aria-pressed={filtroAtivo === "urgentes"}
             >
-              <span className="text-[10px] font-bold tracking-wide text-zinc-400">URGENTES</span>
-              <strong className="text-base font-extrabold text-amber-400">{contagem.urgentes}</strong>
+              <span className={rotuloContador}>URGENTES</span>
+              <strong className={`${numeroContador} text-amber-400`}>{contagem.urgentes}</strong>
             </button>
             <button
               onClick={() => toggleFiltro("atrasados")}
               className={cardStyle("atrasados")}
               aria-pressed={filtroAtivo === "atrasados"}
             >
-              <span className="text-[10px] font-bold tracking-wide text-zinc-400">ATRASADOS</span>
-              <strong className="text-base font-extrabold text-red-400">{contagem.atrasados}</strong>
+              <span className={rotuloContador}>ATRASADOS</span>
+              <strong className={`${numeroContador} text-red-400`}>{contagem.atrasados}</strong>
             </button>
             <button
               onClick={() => toggleFiltro("noPrazo")}
               className={cardStyle("noPrazo")}
               aria-pressed={filtroAtivo === "noPrazo"}
             >
-              <span className="text-[10px] font-bold tracking-wide text-zinc-400">NO PRAZO</span>
-              <strong className="text-base font-extrabold text-blue-400">{contagem.noPrazo}</strong>
+              <span className={rotuloContador}>NO PRAZO</span>
+              <strong className={`${numeroContador} text-blue-400`}>{contagem.noPrazo}</strong>
             </button>
             <button
               onClick={() => toggleFiltro("finalizados")}
               className={cardStyle("finalizados")}
               aria-pressed={filtroAtivo === "finalizados"}
             >
-              <span className="text-[10px] font-bold tracking-wide text-zinc-400">FINALIZADOS</span>
-              <strong className="text-base font-extrabold text-green-400">{contagem.finalizados}</strong>
+              <span className={rotuloContador}>FINALIZADOS</span>
+              <strong className={`${numeroContador} text-green-400`}>{contagem.finalizados}</strong>
             </button>
           </div>
         )}
@@ -213,14 +215,14 @@ function SectorDashboardContent({
         <button
           onClick={() => setFiltroAtivo(null)}
           aria-pressed={filtroAtivo === null}
-          className={`flex min-h-11 w-full items-center gap-2 rounded-xl border px-2 py-1 text-left cursor-pointer transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] ${
+          className={`${contadorSetor} w-full cursor-pointer active:scale-[0.99] ${
             filtroAtivo === null
               ? "bg-zinc-800/80 border-zinc-700/60 ring-1 ring-zinc-700/60"
               : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800"
           }`}
         >
-          <span className="text-[10px] font-bold tracking-wide text-zinc-400">TODOS</span>
-          <strong className="text-base font-extrabold text-white">
+          <span className={rotuloContador}>TODOS</span>
+          <strong className={`${numeroContador} text-white`}>
             {carregando ? "..." : fichasFiltradas.length}
           </strong>
         </button>
@@ -234,7 +236,7 @@ function SectorDashboardContent({
             listaExibida.map((ficha) => (
               <div
                 key={ficha.id}
-                className="bg-zinc-950 border border-zinc-900 rounded-2xl p-5 shadow-lg transition-all duration-200 hover:border-zinc-800/80"
+                className={cartaoPedido}
               >
                 <div className="flex items-start justify-between mb-3 gap-2">
                   <ClientPdfLink

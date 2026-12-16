@@ -9,6 +9,7 @@ import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda, { novaComanda } from "../components/DetalhesComanda";
 import AcoesPedido from "../components/AcoesPedido";
+import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
 import OlhoPedido from "../components/OlhoPedido";
 import ListaVisual from "../components/ListaVisual";
 import AcessoIndividual from "../components/AcessoIndividual";
@@ -550,14 +551,14 @@ function ComercialContent() {
                 key={etapa.id}
                 onClick={() => setAbaAtiva(etapa.id)}
                 aria-pressed={ativo}
-                className={`flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${indice === ETAPAS.length - 1 && ETAPAS.length % 2 !== 0 ? "col-span-2" : ""} ${
+                className={`${contadorSetor} active:scale-[0.98] ${indice === ETAPAS.length - 1 && ETAPAS.length % 2 !== 0 ? "col-span-2" : ""} ${
                   ativo 
                     ? "bg-zinc-800 border-zinc-700 text-white" 
                     : "bg-zinc-900 border-zinc-800/85 text-zinc-400 hover:bg-zinc-850 hover:text-zinc-300"
                 }`}
               >
-                <span className="min-w-0 break-words text-[9px] font-bold leading-tight tracking-wide text-zinc-400">{etapa.label}</span>
-                <strong className={`ml-auto shrink-0 text-right text-base font-extrabold tabular-nums ${ativo ? "text-white" : coresContador[etapa.id]}`}>{contagens[etapa.id]}</strong>
+                <span className={rotuloContador}>{etapa.label}</span>
+                <strong className={`${numeroContador} ${ativo ? "text-white" : coresContador[etapa.id]}`}>{contagens[etapa.id]}</strong>
               </button>
             );
           })}
@@ -576,7 +577,7 @@ function ComercialContent() {
               <div
                 key={ficha.id}
                 id={`ficha-${ficha.id}`}
-                className="bg-zinc-950 border border-zinc-900 rounded-2xl p-5 shadow-lg transition-all duration-200 hover:border-zinc-800/80"
+                className={cartaoPedido}
               >
                 <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
                   <div className="order-3 w-full min-w-0">
