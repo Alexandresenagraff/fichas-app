@@ -37,7 +37,7 @@ export default function Corte() {
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}
       completedCondition={completedCondition}
-      actionRenderer={(ficha: Ficha) => (
+      actionRenderer={(ficha: Ficha) => ficha.corte ? <p className="text-xs font-semibold text-emerald-400">Corte concluído{ficha.corteData ? ` · ${ficha.corteData}` : ""}</p> : (
         <button
           onClick={() => { if (window.confirm(`Confirmar que o pedido de ${ficha.cliente} foi cortado?`)) void marcarCortado(ficha.id || ""); }}
           className="w-full bg-orange-655 hover:bg-orange-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"

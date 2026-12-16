@@ -5,6 +5,7 @@ import app from "../../firebase/config";
 import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
 import { Ficha, formatarDataHora, prontoParaConferencia } from "../lib/helpers";
+import { erroConclusaoConferencia } from "../lib/validarConclusao";
 
 const db = getFirestore(app);
 
@@ -18,7 +19,10 @@ async function marcarConferido(id: string) {
     await runTransaction(db, async (transacao) => {
       const ref = doc(db, "fichas", id);
       const snapshot = await transacao.get(ref);
-      if (!snapshot.exists() || !prontoParaConferencia(snapshot.data() as Ficha)) throw new Error("Confirme o recolhimento e, quando necessário, a aplicação do patch antes da conferência.");
+      if (!snapshot.exists()) throw new Error("Pedido não encontrado.");
+      const atual = snapshot.data() as Ficha;
+      const erro = erroConclusaoConferencia(atual.conferencia, atual.entregaStatus, prontoParaConferencia(atual));
+      if (erro) throw new Error(erro);
       transacao.update(ref, { conferencia: true, conferenciaData: formatarDataHora() });
     });
   } catch (error) {
@@ -35,7 +39,7 @@ export default function Conferencia() {
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}
       completedCondition={completedCondition}
-      actionRenderer={(ficha: Ficha) => (
+      actionRenderer={(ficha: Ficha) => ficha.conferencia ? <p className="text-xs font-semibold text-emerald-400">Conferido e embalado{ficha.conferenciaData ? ` · ${ficha.conferenciaData}` : ""}</p> : (
         <button
           onClick={() => { if (window.confirm(`Confirmar que o pedido de ${ficha.cliente} foi conferido e embalado?`)) void marcarConferido(ficha.id || ""); }}
           className="w-full bg-teal-600 hover:bg-teal-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
