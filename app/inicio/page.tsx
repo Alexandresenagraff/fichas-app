@@ -82,7 +82,7 @@ export default function Inicio() {
           <div className={`${estilos.foto} ${estilos.fachada}`} />
         </div>
         <div className={estilos.marca}>
-          <p className="text-center text-4xl font-bold tracking-tight sm:text-[2.6rem]">SENAGRAFF</p>
+          <p className="text-center text-[2.6rem] font-bold tracking-tight sm:text-5xl">SENAGRAFF</p>
           <p className="mt-2 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
         </div>
       </header>

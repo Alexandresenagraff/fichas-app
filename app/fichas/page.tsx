@@ -345,7 +345,7 @@ function HomeContent() {
                   key={filtro.id}
                   onClick={() => selecionarFiltro(filtro.id)}
                   aria-pressed={ativo}
-                  className={`flex min-h-12 items-center gap-2 rounded-xl border bg-slate-700 px-3 py-2 text-left transition hover:bg-slate-600 active:scale-[0.98] ${ativo ? "border-blue-300 ring-2 ring-blue-300" : "border-slate-600"}`}
+                  className={`flex min-h-12 items-center gap-2 rounded-xl bg-slate-700 px-3 py-2 text-left transition hover:bg-slate-600 active:scale-[0.98] ${ativo ? "ring-2 ring-blue-300" : ""}`}
                 >
                   <filtro.Icon size={16} className={`shrink-0 ${filtro.cor}`} />
                   <span className="min-w-0 text-xs font-semibold text-slate-100">{filtro.label}</span>
@@ -366,7 +366,7 @@ function HomeContent() {
         </div>
 
         {/* PESQUISA */}
-        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl shadow-xl p-4 mb-2">
+        <div className="bg-zinc-900 rounded-2xl shadow-xl p-4 mb-2">
           <div className="flex items-center gap-2">
             <Search size={16} className="ml-1 shrink-0 text-zinc-500" />
             <input
@@ -393,7 +393,7 @@ function HomeContent() {
                 setFiltroAtivo(null);
                 carregarResumoPedidos();
               }}
-              className="bg-zinc-850 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 rounded-xl px-3 text-zinc-400 hover:text-white"
+              className="bg-zinc-850 hover:bg-zinc-800 active:scale-95 transition-all duration-150 rounded-xl px-3 text-zinc-400 hover:text-white"
               title="Atualizar pedidos"
             >
               <RotateCw size={15} />
@@ -402,7 +402,7 @@ function HomeContent() {
 
         </div>
 
-        {!busca.trim() && <div className="mb-5 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
+        {!busca.trim() && <div className="mb-5 rounded-2xl bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
 
         {/* RESULTADOS */}
         {(busca || filtroAtivo || fichaIdParam) && (
@@ -420,7 +420,7 @@ function HomeContent() {
                   <div
                     key={ficha.id}
                     id={`ficha-${ficha.id}`}
-                    className="bg-zinc-950 border border-zinc-900 rounded-2xl p-2.5 sm:p-4 shadow-xl transition-all duration-200 hover:border-zinc-800/80"
+                    className="bg-zinc-950 rounded-2xl p-2.5 sm:p-4 shadow-xl"
                   >
                     {/* TOPO */}
                     <div>
@@ -829,7 +829,7 @@ function HomeContent() {
                 );
               })
             ) : (
-              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 text-center text-zinc-400 text-xs">
+              <div className="bg-zinc-900 rounded-2xl p-4 text-center text-zinc-400 text-xs">
                 {filtroAtivo
                   ? "Nenhum pedido encontrado neste filtro"
                   : "Nenhum cliente encontrado"}
@@ -837,7 +837,7 @@ function HomeContent() {
             )}
           </div>
         )}
-        {busca.trim() && <div className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
+        {busca.trim() && <div className="mt-3 rounded-2xl bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
       </div>
       <AdminNavigation />
     </main>
