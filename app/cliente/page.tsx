@@ -8,7 +8,7 @@ import app from "../../firebase/config";
 import {
   getFirestore,
   collection,
-  getDocs,
+  onSnapshot,
   query,
   where,
 } from "firebase/firestore";
@@ -16,6 +16,7 @@ import { Ficha, porcentagemPedido, etapaDaFicha } from "../lib/helpers";
 import { DashboardSkeleton } from "../components/Skeleton";
 import ClientPdfLink from "../components/ClientPdfLink";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
+import { combinarResultadosCliente } from "../lib/consultaCliente";
 
 const db = getFirestore(app);
 
@@ -47,7 +48,7 @@ export default function Cliente() {
   const [email, setEmail] = useState("");
   const consultaAtual = useRef("");
   const [pedidos, setPedidos] = useState<Ficha[]>([]);
-  const [pedidoAberto, setPedidoAberto] = useState<number | null>(null);
+  const [pedidoAberto, setPedidoAberto] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [consultaConcluida, setConsultaConcluida] = useState(false);
   const [erroBusca, setErroBusca] = useState(false);
@@ -68,13 +69,16 @@ export default function Cliente() {
     const valor = email.trim();
     if (!valor) return;
     let ativa = true;
-    const timer = window.setTimeout(async () => {
+    const cancelarConsultas: Array<() => void> = [];
+    const timer = window.setTimeout(() => {
+    if (!ativa || consultaAtual.current.trim() !== valor) return;
     setCarregando(true);
+    setErroBusca(false);
     try {
       const fichasRef = collection(db, "fichas");
       const buscaPorEmail = valor.includes("@");
       const valorDaConsulta = buscaPorEmail ? valor.toLowerCase() : valor;
-      const consultas = [getDocs(query(fichasRef, where("email", "==", valorDaConsulta)))];
+      const consultas = [query(fichasRef, where("email", "==", valorDaConsulta))];
 
       // Fichas antigas podem ter recebido o código como número no Firestore.
       // A consulta por texto cobre os cadastros atuais; esta cobre os anteriores sem alterar dados.
@@ -83,38 +87,46 @@ export default function Cliente() {
           fichasRef,
           where("email", "==", Number(valor))
         );
-        consultas.push(getDocs(consultaCodigoNumerico));
+        consultas.push(consultaCodigoNumerico);
       }
 
-      const snapshots = await Promise.all(consultas);
-      const encontrados = new Map<string, Ficha>();
-
-      snapshots.forEach((snapshot) => {
-        snapshot.forEach((doc) => {
-          encontrados.set(doc.id, { id: doc.id, ...(doc.data() as Ficha) });
+      const grupos: Array<Array<Ficha & { id: string }> | null> = consultas.map(() => null);
+      consultas.forEach((consulta, indice) => {
+        const cancelar = onSnapshot(consulta, (snapshot) => {
+          if (!ativa || consultaAtual.current.trim() !== valor) return;
+          grupos[indice] = snapshot.docs.map((item) => ({ ...item.data() as Ficha, id: item.id }));
+          const pedidosEncontrados = combinarResultadosCliente(grupos);
+          if (!pedidosEncontrados) return;
+          setPedidos(pedidosEncontrados);
+          setConsultaConcluida(true);
+          setErroBusca(false);
+          setCarregando(false);
+          if (pedidosEncontrados.length > 0) {
+            try { localStorage.setItem("clienteEmail", valor); } catch { /* A consulta não depende do armazenamento local. */ }
+          }
+        }, (error) => {
+          console.error(error);
+          if (!ativa || consultaAtual.current.trim() !== valor) return;
+          ativa = false;
+          cancelarConsultas.forEach((cancelarConsulta) => cancelarConsulta());
+          setPedidos([]);
+          setErroBusca(true);
+          setCarregando(false);
         });
+        cancelarConsultas.push(cancelar);
       });
-
-      const pedidosEncontrados = [...encontrados.values()];
-
-      if (!ativa || consultaAtual.current.trim() !== valor) return;
-      setPedidos(pedidosEncontrados);
-      setConsultaConcluida(true);
-      if (pedidosEncontrados.length > 0) {
-        localStorage.setItem("clienteEmail", valor);
-      }
     } catch (error) {
       console.error(error);
-      if (ativa && consultaAtual.current.trim() === valor) setErroBusca(true);
-    } finally {
-      if (ativa && consultaAtual.current.trim() === valor) setCarregando(false);
+      if (ativa && consultaAtual.current.trim() === valor) { setErroBusca(true); setCarregando(false); }
+      cancelarConsultas.forEach((cancelarConsulta) => cancelarConsulta());
     }
     }, 600);
-    return () => { ativa = false; window.clearTimeout(timer); };
+    return () => { ativa = false; window.clearTimeout(timer); cancelarConsultas.forEach((cancelarConsulta) => cancelarConsulta()); };
   }, [email]);
 
   useEffect(() => {
-    const emailSalvo = localStorage.getItem("clienteEmail");
+    let emailSalvo: string | null = null;
+    try { emailSalvo = localStorage.getItem("clienteEmail"); } catch { /* O cliente pode informar o código manualmente. */ }
     if (emailSalvo) {
       consultaAtual.current = emailSalvo;
       // Restaura o campo com o último identificador informado pelo cliente.
@@ -160,7 +172,7 @@ export default function Cliente() {
                 setCarregando(false);
                 setConsultaConcluida(false);
                 setErroBusca(false);
-                if (!valor.trim()) localStorage.removeItem("clienteEmail");
+                if (!valor.trim()) { try { localStorage.removeItem("clienteEmail"); } catch { /* Nada impede a limpeza da tela. */ } }
               }}
               className="w-full bg-transparent text-black text-sm outline-none placeholder-zinc-400"
             />
@@ -199,14 +211,14 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
 
               <button
   onClick={() =>
-    setPedidoAberto(pedidoAberto === index ? null : index)
+    setPedidoAberto(pedidoAberto === pedido.id ? null : pedido.id || null)
   }
-  className={`w-full min-h-11 bg-blue-600 hover:bg-blue-700 hover:scale-[1.01] active:scale-[0.99] text-white font-bold rounded-xl py-2 ${pedidoAberto === index ? "mb-3" : ""} transition duration-200 shadow-sm text-xs uppercase tracking-wider`}
+  className={`w-full min-h-11 bg-blue-600 hover:bg-blue-700 hover:scale-[1.01] active:scale-[0.99] text-white font-bold rounded-xl py-2 ${pedidoAberto === pedido.id ? "mb-3" : ""} transition duration-200 shadow-sm text-xs uppercase tracking-wider`}
 >
-  {pedidoAberto === index ? "RECOLHER" : "VISUALIZAR PROGRESSO"}
+  {pedidoAberto === pedido.id ? "RECOLHER" : "VISUALIZAR PROGRESSO"}
 </button>
 
-                {pedidoAberto === index && (
+                {pedidoAberto === pedido.id && (
                   <div className="animate-[slideDown_0.2s_ease-out] space-y-3">
                     <div className="space-y-2 text-xs">
                       {[
@@ -284,11 +296,11 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
 
       {/* Botão flutuante do WhatsApp */}
       <a
-        href={getWhatsAppLink(pedidoAberto !== null ? pedidos[pedidoAberto] : pedidos.length === 1 ? pedidos[0] : undefined)}
+        href={getWhatsAppLink(pedidos.find((pedido) => pedido.id === pedidoAberto) || (pedidos.length === 1 ? pedidos[0] : undefined))}
         target="_blank"
         rel="noreferrer"
         onClick={(event) => {
-          if (pedidos.length > 1 && pedidoAberto === null) {
+          if (pedidos.length > 1 && !pedidos.some((pedido) => pedido.id === pedidoAberto)) {
             event.preventDefault();
             setEscolhendoPedido((aberto) => !aberto);
           }
