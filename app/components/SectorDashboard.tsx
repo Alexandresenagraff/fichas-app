@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, RotateCw, Search, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, RotateCw, Search, X } from "lucide-react";
 
 import app from "../../firebase/config";
 import { getFirestore, collection, onSnapshot } from "firebase/firestore";
@@ -23,6 +23,7 @@ interface SectorDashboardProps {
   title: string;
   pessoaNome?: string;
   pessoaSetor?: "impressao" | "costura";
+  pedidosRecolhidos?: boolean;
   description: string;
   entryCondition: (ficha: Ficha) => boolean;
   pendingCondition: (ficha: Ficha) => boolean;
@@ -34,6 +35,7 @@ function SectorDashboardContent({
   title,
   pessoaNome,
   pessoaSetor,
+  pedidosRecolhidos = false,
   description,
   entryCondition,
   pendingCondition,
@@ -134,12 +136,9 @@ function SectorDashboardContent({
           {carregando ? (
             <DashboardSkeleton />
           ) : listaExibida.length > 0 ? (
-            listaExibida.map((ficha) => (
-              <div
-                key={ficha.id}
-                className={cartaoPedido}
-              >
-                <div className="flex items-start justify-between mb-3 gap-2">
+            listaExibida.map((ficha) => {
+              const detalhes = <>
+                {!pedidosRecolhidos && <div className="flex items-start justify-between mb-3 gap-2">
                   <ClientPdfLink
                     pdfLink={ficha.pdfLink}
                     className="text-lg font-bold uppercase break-words flex-1 leading-tight text-white"
@@ -156,8 +155,8 @@ function SectorDashboardContent({
                       URGENTE
                     </span>
                   )}
-                </div>
-                <NumeroPedido ficha={ficha} />
+                </div>}
+                {!pedidosRecolhidos && <NumeroPedido ficha={ficha} />}
 
                 {ficha.vendedor && (
                   <p className="text-xs text-zinc-400 mb-1">
@@ -194,8 +193,22 @@ function SectorDashboardContent({
                 <div className="mt-2 transition-all duration-200">
                   {busca.trim() && completedCondition(ficha) && !pendingCondition(ficha) ? <p className="text-xs font-semibold text-emerald-400">Finalizado neste setor</p> : actionRenderer(ficha)}
                 </div>
-              </div>
-            ))
+              </>;
+              if (!pedidosRecolhidos) return <div key={ficha.id} className={cartaoPedido}>{detalhes}</div>;
+              const categoria = categoriaDaFicha(ficha);
+              return <details key={ficha.id} className={`${cartaoPedido} group`}>
+                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 flex-1 break-words text-base font-bold uppercase leading-tight text-white">{ficha.cliente}</span>
+                    {ficha.entrega && (categoria === "urgentes" || categoria === "atrasados") && <span className={`shrink-0 rounded-md px-2 py-0.5 text-[9px] font-extrabold ${categoria === "atrasados" ? "bg-red-600/90 text-white" : "bg-amber-500/90 text-black"}`}>{categoria === "atrasados" ? "ATRASADO" : "URGENTE"}</span>}
+                  </span>
+                  <NumeroPedido ficha={ficha} />
+                  <span className="mt-1 block text-xs leading-relaxed text-zinc-400">Entrega: <span className="font-medium text-zinc-200">{ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "Não informada"}</span>{ficha.designer && <> · Designer: <span className="font-medium text-zinc-200">{ficha.designer}</span></>}</span>
+                  <span className="mt-2 flex items-center gap-1 text-xs font-semibold text-sky-300"><span className="group-open:hidden">Ver pedido</span><span className="hidden group-open:inline">Recolher pedido</span><ChevronDown size={15} className="transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></span>
+                </summary>
+                <div className="mt-3 border-t border-zinc-800 pt-3">{detalhes}</div>
+              </details>;
+            })
           ) : (
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-400 text-xs">
               {busca

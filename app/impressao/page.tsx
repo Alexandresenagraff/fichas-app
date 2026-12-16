@@ -57,6 +57,7 @@ function ImpressaoContent() {
   return (
     <SectorDashboard
       title="IMPRESSÃO"
+      pedidosRecolhidos
       pessoaNome={nomeImpressor}
       pessoaSetor="impressao"
       description="Pedidos aguardando impressão"
