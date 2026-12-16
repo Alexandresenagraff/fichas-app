@@ -63,8 +63,14 @@ function ComandaImpressao() {
       <table className={styles.tabela}><thead style={{ backgroundColor: corDesigner }}><tr><th>QTD.</th><th>DESCRIÇÃO</th><th>V. UNIT.</th><th>TOTAL</th></tr></thead><tbody>
         {itens.length ? itens.map((item, indice) => <tr key={indice}><td>{String(item.quantidade).padStart(2, "0")}</td><td className={styles.descricao}>{item.descricao}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.valorUnitarioCentavos) : "—"}</td><td>{item.valorUnitarioCentavos != null ? moeda(item.quantidade * item.valorUnitarioCentavos) : "—"}</td></tr>) : <tr><td colSpan={4} className={styles.vazio}>Nenhum item descrito.</td></tr>}
       </tbody></table>
-      <section className={styles.grupos}>{grupos.map((grupo) => <div key={grupo.titulo}><h2>{grupo.titulo}</h2><p>{grupo.valores.length ? grupo.valores.join(", ") : "Não informado"}</p></div>)}</section>
-      <section className={styles.financeiro}><p><b>Valor total do pedido:</b> {ficha.valorTotalCentavos != null ? moeda(ficha.valorTotalCentavos) : "Não informado"}</p><p><b>Total recebido:</b> {pagamentos.length ? moeda(totalPago) : "Não informado"}</p>{ficha.valorTotalCentavos != null && <p><b>Restante:</b> {moeda(ficha.valorTotalCentavos - totalPago)}{!pagamentos.length && " (sem recebimentos registrados)"}</p>}{pagamentos.length > 0 && <p><b>Recebimentos:</b> {pagamentos.map((pagamento) => `${data(pagamento.data)} — ${moeda(pagamento.valorCentavos)}`).join("; ")}</p>}</section>
+      <div className={styles.resumoComanda}>
+        <section className={styles.grupos}>{grupos.map((grupo) => <div key={grupo.titulo}><h2>{grupo.titulo}</h2><p>{grupo.valores.length ? grupo.valores.join(", ") : "Não informado"}</p></div>)}</section>
+        <section className={styles.financeiro} aria-label="Valores do pedido">
+          <div className={styles.valorDestaque}><h2>TOTAL GERAL R$</h2><p>{ficha.valorTotalCentavos != null ? moeda(ficha.valorTotalCentavos) : "Não informado"}</p></div>
+          <div className={styles.entradas}><h2>ENTRADAS R$</h2><p>{pagamentos.length ? moeda(totalPago) : "Não informado"}</p>{pagamentos.length > 0 && <div className={styles.recebimentos}>{pagamentos.map((pagamento, indice) => <p key={indice}>{data(pagamento.data)} — {moeda(pagamento.valorCentavos)}</p>)}</div>}</div>
+          {ficha.valorTotalCentavos != null && <p className={styles.restante}><b>Restante:</b> {moeda(ficha.valorTotalCentavos - totalPago)}{!pagamentos.length && " (sem recebimentos registrados)"}</p>}
+        </section>
+      </div>
       <div className={styles.qrConsulta}>
         <QRCodeSVG value={`https://senagraff-empresa.vercel.app/consulta-pedido?id=${encodeURIComponent(id)}`} size={100} level="M" marginSize={4} title="Consultar este pedido" />
         <span>Escaneie para consultar<br />o andamento do pedido</span>

@@ -25,11 +25,18 @@
 .tabela th:nth-child(3), .tabela th:nth-child(4) { width: 18%; }
 .descricao { white-space: pre-wrap; }
 .vazio { color: #555; }
-.grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 7px; }
+.resumoComanda { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 5px; margin-top: 7px; }
+.grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .grupos div { border: 1px solid #777; padding: 4px 5px; break-inside: avoid; }
 .grupos h2 { margin: 0 0 2px; font-size: 9px; font-weight: bold; text-transform: uppercase; }
 .grupos p { margin: 0; }
-.financeiro { margin-top: 7px; border: 1px solid #555; padding: 5px 6px; break-inside: avoid; }
+.financeiro { min-width: 0; break-inside: avoid; }
+.financeiro h2 { margin: 0; text-align: center; font-size: 9px; font-weight: bold; }
+.valorDestaque p, .entradas > p { min-height: 19px; margin: 1px 0 3px; border: 1px solid #555; padding: 4px 5px; font-size: 11px; font-weight: bold; }
+.entradas { border-bottom: 1px solid #555; }
+.entradas > p { margin-bottom: 0; border-bottom: 0; }
+.recebimentos { border: 1px solid #555; border-top: 0; border-bottom: 0; padding: 0 5px 4px; font-size: 9px; }
+.financeiro .restante { margin: 4px 0 0; font-size: 9px; }
 .qrConsulta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; break-inside: avoid; color: #333; font-size: 9px; }
 .qrConsulta svg { width: 23mm; height: 23mm; flex: none; background: white; }
 .rodape { margin: 7px 0 0; color: #555; font-size: 8px; text-align: center; }
