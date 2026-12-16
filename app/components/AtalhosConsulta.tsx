@@ -25,6 +25,7 @@ export default function AtalhosConsulta({ ficha, mostrarValores = false }: { fic
     </div>
     {painel && <dialog ref={dialog} onClose={() => setPainel(null)} className="m-auto max-h-[85dvh] w-[min(28rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-950 p-4 text-white shadow-xl backdrop:bg-black/70">
       <div className="mb-3 flex items-start justify-between gap-3"><p className="min-w-0 break-words text-sm font-bold">{ficha.cliente || "Pedido"}</p><button type="button" autoFocus onClick={() => setPainel(null)} className="shrink-0 p-1 text-zinc-400 hover:text-white" title="Fechar" aria-label="Fechar"><X size={20} /></button></div>
+      {painel === "detalhes" && <p className="mb-3 text-xs font-bold uppercase text-zinc-400">Detalhes da comanda</p>}
       {painel === "detalhes" ? <DetalhesComanda valor={ficha.detalhesComanda} mostrarValores={mostrarValores} iniciarAberto /> : <HistoricoPedido ficha={ficha} iniciarAberto />}
     </dialog>}
   </>;

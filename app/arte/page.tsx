@@ -578,6 +578,25 @@ function ArteContent() {
     return listaDurantePesquisa(busca, fichasFiltradas, listaSelecionada);
   }, [activeSectionList, fichasFiltradas, situacaoPainelAtiva, busca]);
 
+  const renderizarLista = () => (
+        <div className="space-y-3">
+          {busca.trim() && <p className="text-xs text-zinc-400">Busca em todas as etapas e períodos dos pedidos ativos deste ambiente.</p>}
+          {carregando ? (
+            <DashboardSkeleton />
+          ) : listaExibida.length > 0 ? (
+            listaExibida.map((ficha) => renderSecao(ficha))
+          ) : (
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-400 text-xs">
+              {busca
+                ? "Nenhum cliente encontrado"
+                : situacaoPainelAtiva
+                  ? `Nenhum pedido em ${painelGeral.find((s) => s.id === situacaoPainelAtiva)?.label}`
+                  : `Nenhum pedido em ${secoes.find((s) => s.id === secaoAtiva)?.label}`}
+            </div>
+          )}
+        </div>
+  );
+
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
       <CabecalhoSenagraff subtitulo="DESIGNER" compacto />
@@ -624,6 +643,8 @@ function ArteContent() {
             </button>
           )}
         </div>
+
+        {busca.trim() && <div className="mb-3">{renderizarLista()}</div>}
 
         {designerAtivo && (
           <section className="mb-3">
@@ -733,23 +754,8 @@ function ArteContent() {
           })}
         </div>}
 
-        {/* LISTA */}
-        <div className="space-y-3">
-          {busca.trim() && <p className="text-xs text-zinc-400">Busca em todas as etapas e períodos dos pedidos ativos deste ambiente.</p>}
-          {carregando ? (
-            <DashboardSkeleton />
-          ) : listaExibida.length > 0 ? (
-            listaExibida.map((ficha) => renderSecao(ficha))
-          ) : (
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-400 text-xs">
-              {busca
-                ? "Nenhum cliente encontrado"
-                : situacaoPainelAtiva
-                  ? `Nenhum pedido em ${painelGeral.find((s) => s.id === situacaoPainelAtiva)?.label}`
-                  : `Nenhum pedido em ${secoes.find((s) => s.id === secaoAtiva)?.label}`}
-            </div>
-          )}
-        </div>
+        {!busca.trim() && renderizarLista()}
+
       </div>
       {designerAtivo && <MuralRecados key={designerAtivo} designer={designerAtivo} sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && urgenciaPertenceAoAmbiente(ficha, "/arte", designerAtivo, "", ""))} />}
       <AdminNavigation />

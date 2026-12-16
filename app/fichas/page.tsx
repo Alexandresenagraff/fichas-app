@@ -336,6 +336,26 @@ function HomeContent() {
     );
   }, [resumoPedidos]);
 
+  const renderizarFiltros = () => (
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {filtros.map((filtro) => {
+              const ativo = filtroAtivo === filtro.id;
+              return (
+                <button
+                  key={filtro.id}
+                  onClick={() => selecionarFiltro(filtro.id)}
+                  aria-pressed={ativo}
+                  className={`flex min-h-12 items-center gap-2 rounded-xl border bg-slate-700 px-3 py-2 text-left transition hover:bg-slate-600 active:scale-[0.98] ${ativo ? "border-blue-300 ring-2 ring-blue-300" : "border-slate-600"}`}
+                >
+                  <filtro.Icon size={16} className={`shrink-0 ${filtro.cor}`} />
+                  <span className="min-w-0 text-xs font-semibold text-slate-100">{filtro.label}</span>
+                  <span className={`ml-auto text-base font-bold ${filtro.cor}`}>{contagens[filtro.id]}</span>
+                </button>
+              );
+            })}
+          </div>
+  );
+
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white relative">
 
@@ -346,7 +366,7 @@ function HomeContent() {
         </div>
 
         {/* PESQUISA */}
-        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl shadow-xl p-4 mb-5">
+        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl shadow-xl p-4 mb-2">
           <div className="flex items-center gap-2">
             <Search size={16} className="ml-1 shrink-0 text-zinc-500" />
             <input
@@ -380,24 +400,9 @@ function HomeContent() {
             </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {filtros.map((filtro) => {
-              const ativo = filtroAtivo === filtro.id;
-              return (
-                <button
-                  key={filtro.id}
-                  onClick={() => selecionarFiltro(filtro.id)}
-                  aria-pressed={ativo}
-                  className={`flex min-h-12 items-center gap-2 rounded-xl border bg-slate-700 px-3 py-2 text-left transition hover:bg-slate-600 active:scale-[0.98] ${ativo ? "border-blue-300 ring-2 ring-blue-300" : "border-slate-600"}`}
-                >
-                  <filtro.Icon size={16} className={`shrink-0 ${filtro.cor}`} />
-                  <span className="min-w-0 text-xs font-semibold text-slate-100">{filtro.label}</span>
-                  <span className={`ml-auto text-base font-bold ${filtro.cor}`}>{contagens[filtro.id]}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
+
+        {!busca.trim() && <div className="mb-5 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
 
         {/* RESULTADOS */}
         {(busca || filtroAtivo || fichaIdParam) && (
@@ -832,6 +837,7 @@ function HomeContent() {
             )}
           </div>
         )}
+        {busca.trim() && <div className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
       </div>
       <AdminNavigation />
     </main>

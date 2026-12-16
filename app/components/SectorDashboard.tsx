@@ -123,115 +123,7 @@ function SectorDashboardContent({
     return base + "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800";
   };
 
-  return (
-    <main className="min-h-screen bg-slate-800 pb-28 text-white">
-      <CabecalhoSenagraff subtitulo={title.split(" — ")[0]} compacto />
-      <div className="relative max-w-md mx-auto px-3">
-        {/* HEADER */}
-        <div className="flex items-center justify-between gap-2 mb-4 mt-2">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              onClick={() => router.push("/fichas")}
-              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
-              title="Voltar"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div className="min-w-0">
-              <h1 className="break-words text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
-              <p className="text-slate-300 text-xs">{description}</p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => window.location.reload()}
-            className="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 rounded-full w-10 h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-white"
-            title="Atualizar"
-          >
-            <RotateCw size={16} />
-          </button>
-        </div>
-
-        {/* PESQUISA */}
-        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
-          <Search size={16} className="text-zinc-500 ml-1" />
-          <input
-            type="text"
-            aria-label="Pesquisar cliente ou número do pedido"
-            placeholder="Pesquisar cliente ou nº do pedido"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
-          />
-          {busca && (
-            <button
-              onClick={() => setBusca("")}
-              className="absolute right-5 text-zinc-500 hover:text-white transition-colors"
-              title="Limpar busca"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
-
-        {/* CONTADORES */}
-        {carregando ? (
-          <KpiSkeleton />
-        ) : (
-          <div className="grid grid-cols-2 gap-1 rounded-t-xl border border-b-0 border-zinc-900 bg-zinc-950 px-2 pt-2">
-            <button
-              onClick={() => toggleFiltro("urgentes")}
-              className={cardStyle("urgentes")}
-              aria-pressed={filtroAtivo === "urgentes"}
-            >
-              <span className={rotuloContador}>URGENTES</span>
-              <strong className={`${numeroContador} text-amber-400`}>{contagem.urgentes}</strong>
-            </button>
-            <button
-              onClick={() => toggleFiltro("atrasados")}
-              className={cardStyle("atrasados")}
-              aria-pressed={filtroAtivo === "atrasados"}
-            >
-              <span className={rotuloContador}>ATRASADOS</span>
-              <strong className={`${numeroContador} text-red-400`}>{contagem.atrasados}</strong>
-            </button>
-            <button
-              onClick={() => toggleFiltro("noPrazo")}
-              className={cardStyle("noPrazo")}
-              aria-pressed={filtroAtivo === "noPrazo"}
-            >
-              <span className={rotuloContador}>NO PRAZO</span>
-              <strong className={`${numeroContador} text-blue-400`}>{contagem.noPrazo}</strong>
-            </button>
-            <button
-              onClick={() => toggleFiltro("finalizados")}
-              className={cardStyle("finalizados")}
-              aria-pressed={filtroAtivo === "finalizados"}
-            >
-              <span className={rotuloContador}>FINALIZADOS</span>
-              <strong className={`${numeroContador} text-green-400`}>{contagem.finalizados}</strong>
-            </button>
-          </div>
-        )}
-
-        <div className={`mb-4 rounded-b-xl border border-t-0 border-zinc-900 bg-zinc-950 p-2 ${carregando ? "mt-1 rounded-t-xl border-t" : ""}`}>
-        <button
-          onClick={() => setFiltroAtivo(null)}
-          aria-pressed={filtroAtivo === null}
-          className={`${contadorSetor} w-full cursor-pointer active:scale-[0.99] ${
-            filtroAtivo === null
-              ? "bg-zinc-800/80 border-zinc-700/60 ring-1 ring-zinc-700/60"
-              : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800"
-          }`}
-        >
-          <span className={rotuloContador}>TODOS</span>
-          <strong className={`${numeroContador} text-white`}>
-            {carregando ? "..." : fichasFiltradas.length}
-          </strong>
-        </button>
-        </div>
-
-        {/* LISTA */}
+  const renderizarLista = () => (
         <div className="space-y-3">
           {busca.trim() && <p className="text-xs text-zinc-400">Buscando pedidos pendentes e finalizados deste setor.</p>}
           {carregando ? (
@@ -307,6 +199,119 @@ function SectorDashboardContent({
             </div>
           )}
         </div>
+  );
+
+  return (
+    <main className="min-h-screen bg-slate-800 pb-28 text-white">
+      <CabecalhoSenagraff subtitulo={title.split(" — ")[0]} compacto />
+      <div className="relative max-w-md mx-auto px-3">
+        {/* HEADER */}
+        <div className="flex items-center justify-between gap-2 mb-4 mt-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              onClick={() => router.push("/fichas")}
+              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
+              title="Voltar"
+            >
+              <ArrowLeft size={18} />
+            </button>
+            <div className="min-w-0">
+              <h1 className="break-words text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
+              <p className="text-slate-300 text-xs">{description}</p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 rounded-full w-10 h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-white"
+            title="Atualizar"
+          >
+            <RotateCw size={16} />
+          </button>
+        </div>
+
+        {/* PESQUISA */}
+        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
+          <Search size={16} className="text-zinc-500 ml-1" />
+          <input
+            type="text"
+            aria-label="Pesquisar cliente ou número do pedido"
+            placeholder="Pesquisar cliente ou nº do pedido"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            className="w-full bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
+          />
+          {busca && (
+            <button
+              onClick={() => setBusca("")}
+              className="absolute right-5 text-zinc-500 hover:text-white transition-colors"
+              title="Limpar busca"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
+
+        {busca.trim() && <div className="mb-3">{renderizarLista()}</div>}
+
+        {/* CONTADORES */}
+        {carregando ? (
+          <KpiSkeleton />
+        ) : (
+          <div className="grid grid-cols-2 gap-1 rounded-t-xl border border-b-0 border-zinc-900 bg-zinc-950 px-2 pt-2">
+            <button
+              onClick={() => toggleFiltro("urgentes")}
+              className={cardStyle("urgentes")}
+              aria-pressed={filtroAtivo === "urgentes"}
+            >
+              <span className={rotuloContador}>URGENTES</span>
+              <strong className={`${numeroContador} text-amber-400`}>{contagem.urgentes}</strong>
+            </button>
+            <button
+              onClick={() => toggleFiltro("atrasados")}
+              className={cardStyle("atrasados")}
+              aria-pressed={filtroAtivo === "atrasados"}
+            >
+              <span className={rotuloContador}>ATRASADOS</span>
+              <strong className={`${numeroContador} text-red-400`}>{contagem.atrasados}</strong>
+            </button>
+            <button
+              onClick={() => toggleFiltro("noPrazo")}
+              className={cardStyle("noPrazo")}
+              aria-pressed={filtroAtivo === "noPrazo"}
+            >
+              <span className={rotuloContador}>NO PRAZO</span>
+              <strong className={`${numeroContador} text-blue-400`}>{contagem.noPrazo}</strong>
+            </button>
+            <button
+              onClick={() => toggleFiltro("finalizados")}
+              className={cardStyle("finalizados")}
+              aria-pressed={filtroAtivo === "finalizados"}
+            >
+              <span className={rotuloContador}>FINALIZADOS</span>
+              <strong className={`${numeroContador} text-green-400`}>{contagem.finalizados}</strong>
+            </button>
+          </div>
+        )}
+
+        <div className={`mb-4 rounded-b-xl border border-t-0 border-zinc-900 bg-zinc-950 p-2 ${carregando ? "mt-1 rounded-t-xl border-t" : ""}`}>
+        <button
+          onClick={() => setFiltroAtivo(null)}
+          aria-pressed={filtroAtivo === null}
+          className={`${contadorSetor} w-full cursor-pointer active:scale-[0.99] ${
+            filtroAtivo === null
+              ? "bg-zinc-800/80 border-zinc-700/60 ring-1 ring-zinc-700/60"
+              : "bg-zinc-900 border-zinc-800/80 hover:bg-zinc-800"
+          }`}
+        >
+          <span className={rotuloContador}>TODOS</span>
+          <strong className={`${numeroContador} text-white`}>
+            {carregando ? "..." : fichasFiltradas.length}
+          </strong>
+        </button>
+        </div>
+
+        {!busca.trim() && renderizarLista()}
 
         {atualizadoEm && (
           <p className="text-center text-zinc-600 text-[10px] mt-6 tracking-wide">

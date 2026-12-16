@@ -37,6 +37,26 @@ export default function DetalhesComanda({ valor, onChange, linhas, onLinhasChang
     setDescricaoAberta(true);
   }
 
+  if (!editavel) {
+    return <section className="text-zinc-200">
+      {!iniciarAberto && <button type="button" onClick={() => setAberto((atual) => !atual)} aria-expanded={aberto} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200"><span>DETALHES DA COMANDA</span>{aberto ? <EyeOff size={17} aria-label="Recolher detalhes" /> : <Eye size={17} aria-label="Visualizar detalhes" />}</button>}
+      {aberto && <div className={iniciarAberto ? "space-y-4" : "space-y-4 px-1 pt-3"}>
+        {!possuiDados && <p className="text-sm text-zinc-400">Nenhum detalhe informado nesta comanda.</p>}
+        {Boolean(dados.itens?.length) && <div>
+          <h2 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-blue-300">Descrição dos itens</h2>
+          <ul className="divide-y divide-zinc-800">{dados.itens!.map((item, indice) => <li key={indice} className="py-2 text-sm leading-snug text-zinc-100"><span className="font-bold">{String(item.quantidade).padStart(2, "0")} - </span><span className="whitespace-pre-wrap break-words">{item.descricao}</span>{mostrarValores && item.valorUnitarioCentavos != null && <span className="mt-0.5 block text-xs text-zinc-400">Unitário: {(item.valorUnitarioCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}</li>)}</ul>
+        </div>}
+        <div className="border-t border-zinc-800 pt-3"><h2 className="mb-3 text-[11px] font-bold uppercase tracking-wide text-zinc-400">Modelagem, tecido e acabamento</h2>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3">{([grupos[0], grupos[2], grupos[1], grupos[3]] as const).map(({ chave, titulo }) => {
+            const selecionados = (dados[chave] || []).map((opcao) => chave === "tecidos" && opcao === "Outro" && dados.outroTecido?.trim() ? `Outro: ${dados.outroTecido.trim()}` : opcao);
+            if (chave === "tecidos" && dados.outroTecido?.trim() && !(dados.tecidos || []).includes("Outro")) selecionados.push(`Outro: ${dados.outroTecido.trim()}`);
+            return <div key={chave} className="min-w-0"><dt className="text-[11px] font-bold uppercase text-blue-300">{titulo}</dt><dd className="mt-0.5 break-words text-sm text-zinc-200">{selecionados.length ? selecionados.join(", ") : "Não informado"}</dd></div>;
+          })}</dl>
+        </div>
+      </div>}
+    </section>;
+  }
+
   return <div className="space-y-2">
     {editavel && <section className="@container rounded-xl border border-zinc-700 bg-zinc-900 text-zinc-200">
       <button type="button" onClick={() => setModelagemAberta((atual) => !atual)} aria-expanded={modelagemAberta} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-sky-300/30 bg-sky-300/20 px-3 text-left text-xs font-bold text-sky-100 hover:bg-sky-300/30">
