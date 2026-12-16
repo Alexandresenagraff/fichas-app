@@ -629,7 +629,7 @@ function ComercialContent() {
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
       {!vendedorParam && <CabecalhoSenagraff subtitulo="COMERCIAL" compacto />}
-      <div className={`relative max-w-md mx-auto px-3 ${vendedorParam ? "pt-6" : ""}`}>
+      <div className={`relative max-w-md mx-auto px-3 ${vendedorParam ? "pt-10" : ""}`}>
         {mensagemSalva && <div role="status" className="fixed left-1/2 top-4 z-50 flex w-[min(90vw,24rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950 px-4 py-3 text-sm font-semibold text-emerald-100 shadow-lg motion-safe:animate-[pedidoSalvo_0.25s_ease-out]"><CheckCircle2 size={20} className="shrink-0 text-emerald-400" aria-hidden="true" /><span className="flex-1">{mensagemSalva}</span><button type="button" onClick={() => setMensagemSalva("")} aria-label="Fechar aviso" className="p-1"><X size={16} /></button></div>}
         {/* HEADER */}
         <div className={`flex items-center justify-between mb-3 ${vendedorParam ? "mt-2" : "mt-5"}`}>
