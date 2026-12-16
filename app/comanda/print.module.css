@@ -12,12 +12,15 @@
 .cabecalho { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #333; padding: 6px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .cabecalho h1 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1; }
 .cabecalho strong { font-size: 9px; letter-spacing: .05em; }
+.cabecalho p { font-size: 12px; }
 .cabecalho p, .identificacao p, .financeiro p { margin: 2px 0; }
-.identificacao { border: 1px solid #333; border-top: 0; padding: 5px 6px; white-space: pre-wrap; }
+.identificacao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center; border: 1px solid #333; border-top: 0; padding: 5px 6px; white-space: pre-wrap; }
+.dadosIdentificacao { min-width: 0; }
 .duasColunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .titulo { margin: 7px 0 3px; font-size: 10px; font-weight: bold; }
 .tabela { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
 .tabela th, .tabela td { border: 1px solid #555; padding: 4px; text-align: left; vertical-align: top; }
+.tabela tbody tr { height: 5mm; }
 .tabela thead { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .tabela th { font-weight: bold; }
 .tabela th:first-child { width: 11%; }
@@ -30,16 +33,15 @@
 .grupos div { border: 1px solid #777; padding: 4px 5px; break-inside: avoid; }
 .grupos h2 { margin: 0 0 2px; font-size: 9px; font-weight: bold; text-transform: uppercase; }
 .grupos p { margin: 0; }
-.financeiro { min-width: 0; break-inside: avoid; }
+.financeiro { min-width: 0; padding: 4px; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .financeiro h2 { margin: 0; text-align: center; font-size: 9px; font-weight: bold; }
-.valorDestaque p, .entradas > p { min-height: 19px; margin: 1px 0 3px; border: 1px solid #555; padding: 4px 5px; font-size: 11px; font-weight: bold; }
+.valorDestaque p, .entradas > p { min-height: 17px; margin: 1px 0 3px; border: 1px solid #555; padding: 2px 4px; font-size: 11px; font-weight: bold; }
 .entradas { border-bottom: 1px solid #555; }
 .entradas > p { margin-bottom: 0; border-bottom: 0; }
 .recebimentos { border: 1px solid #555; border-top: 0; border-bottom: 0; padding: 0 5px 4px; font-size: 9px; }
 .financeiro .restante { margin: 4px 0 0; font-size: 9px; }
-.qrConsulta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; break-inside: avoid; color: #333; font-size: 9px; }
+.qrConsulta { display: flex; align-items: center; justify-content: center; break-inside: avoid; }
 .qrConsulta svg { width: 23mm; height: 23mm; flex: none; background: white; }
-.rodape { margin: 7px 0 0; color: #555; font-size: 8px; text-align: center; }
 @media print {
   .tela { min-height: 0; overflow: visible; padding: 0; background: #fff; }
   .acoes { display: none; }
