@@ -15,11 +15,14 @@ import CabecalhoSenagraff from "./CabecalhoSenagraff";
 import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
 import { correspondePesquisa, listaDurantePesquisa } from "../lib/pesquisaPedidos";
 import NumeroPedido from "./NumeroPedido";
+import AvatarPessoa from "./AvatarPessoa";
 
 const db = getFirestore(app);
 
 interface SectorDashboardProps {
   title: string;
+  pessoaNome?: string;
+  pessoaSetor?: "impressao" | "costura";
   description: string;
   entryCondition: (ficha: Ficha) => boolean;
   pendingCondition: (ficha: Ficha) => boolean;
@@ -29,6 +32,8 @@ interface SectorDashboardProps {
 
 function SectorDashboardContent({
   title,
+  pessoaNome,
+  pessoaSetor,
   description,
   entryCondition,
   pendingCondition,
@@ -210,13 +215,15 @@ function SectorDashboardContent({
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => router.push("/fichas")}
-              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
+              className="shrink-0 flex items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
               title="Voltar"
+              aria-label="Voltar para pedidos"
             >
-              <ArrowLeft size={18} />
+              {pessoaNome && pessoaSetor ? <AvatarPessoa nome={pessoaNome} setor={pessoaSetor} /> : <span className="flex h-10 w-10 items-center justify-center"><ArrowLeft size={18} /></span>}
             </button>
             <div className="min-w-0">
               <h1 className="break-words text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
+              {pessoaNome && pessoaSetor === "impressao" && <p className="text-xs font-semibold text-zinc-200">{pessoaNome}</p>}
               <p className="text-slate-300 text-xs">{description}</p>
             </div>
           </div>
@@ -230,6 +237,7 @@ function SectorDashboardContent({
           </button>
         </div>
 
+        {pessoaNome && <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />}
         {/* PESQUISA */}
         <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
           <Search size={16} className="text-zinc-500 ml-1" />

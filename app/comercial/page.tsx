@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search, X, Calendar, User, Eye, EyeOff, Siren, CheckCircle2 } from "lucide-react";
 import NotificationBell from "../components/NotificationBell";
+import AvatarPessoa from "../components/AvatarPessoa";
 import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
@@ -500,7 +501,7 @@ function ComercialContent() {
               <div
                 key={ficha.id}
                 id={`ficha-${ficha.id}`}
-                className={cartaoPedido}
+                className={`${cartaoPedido} !border-0`}
               >
                 <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
                   <div className="order-3 w-full min-w-0">
@@ -632,7 +633,8 @@ function ComercialContent() {
         {mensagemSalva && <div role="status" className="fixed left-1/2 top-4 z-50 flex w-[min(90vw,24rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950 px-4 py-3 text-sm font-semibold text-emerald-100 shadow-lg motion-safe:animate-[pedidoSalvo_0.25s_ease-out]"><CheckCircle2 size={20} className="shrink-0 text-emerald-400" aria-hidden="true" /><span className="flex-1">{mensagemSalva}</span><button type="button" onClick={() => setMensagemSalva("")} aria-label="Fechar aviso" className="p-1"><X size={16} /></button></div>}
         {/* HEADER */}
         <div className="flex items-center justify-between mt-5 mb-3">
-          <div>
+          <div className="flex min-w-0 items-center gap-3">
+            {vendedorParam && <AvatarPessoa nome={vendedorParam} setor="comercial" />}
             <h1 className="text-xl font-bold tracking-tight">{vendedorParam || "Acompanhamento de pedidos"}</h1>
           </div>
           <div className="flex items-center gap-2">
@@ -642,8 +644,9 @@ function ComercialContent() {
           </div>
         </div>
 
+        {vendedorParam && <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />}
         {/* BUSCA */}
-        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3 mb-2 relative flex items-center gap-2">
+        <div className="bg-zinc-900 rounded-2xl p-3 mb-2 relative flex items-center gap-2">
           <Search size={16} className="text-zinc-500 ml-1" />
           <input
             type="text"
@@ -667,11 +670,11 @@ function ComercialContent() {
 
         {/* ABAS */}
         <section className="mb-5">
-        <button type="button" onClick={() => setContadorAberto((aberto) => !aberto)} aria-expanded={contadorAberto} aria-controls="contador-geral-comercial" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
+        <button type="button" onClick={() => setContadorAberto((aberto) => !aberto)} aria-expanded={contadorAberto} aria-controls="contador-geral-comercial" className="flex min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
           <span>CONTADOR GERAL</span>
           {contadorAberto ? <EyeOff size={17} aria-label="Recolher contador" /> : <Eye size={17} aria-label="Visualizar contador" />}
         </button>
-        <div id="contador-geral-comercial" hidden={!contadorAberto} className={contadorAberto ? "mt-2 grid grid-cols-2 gap-1 rounded-xl border border-zinc-900 bg-zinc-950 p-2" : "hidden"}>
+        <div id="contador-geral-comercial" hidden={!contadorAberto} className={contadorAberto ? "mt-2 grid grid-cols-2 gap-1 rounded-xl bg-zinc-950 p-2" : "hidden"}>
           {ETAPAS.map((etapa, indice) => {
             const ativo = abaAtiva === etapa.id;
             return (
@@ -679,7 +682,7 @@ function ComercialContent() {
                 key={etapa.id}
                 onClick={() => setAbaAtiva(etapa.id)}
                 aria-pressed={ativo}
-                className={`${contadorSetor} active:scale-[0.98] ${indice === ETAPAS.length - 1 && ETAPAS.length % 2 !== 0 ? "col-span-2" : ""} ${
+                className={`${contadorSetor} !border-0 active:scale-[0.98] ${indice === ETAPAS.length - 1 && ETAPAS.length % 2 !== 0 ? "col-span-2" : ""} ${
                   ativo
                     ? "bg-zinc-800 border-zinc-700 text-white"
                     : "bg-zinc-900 border-zinc-800/85 text-zinc-400 hover:bg-zinc-850 hover:text-zinc-300"
@@ -694,10 +697,10 @@ function ComercialContent() {
         {!contadorAberto && <p className="mt-1 px-1 text-[10px] text-slate-300">Etapa selecionada: {ETAPAS.find((etapa) => etapa.id === abaAtiva)?.label}</p>}
         </section>
 
-        {vendedorParam && <ListaVisual fichas={pedidosDoVendedor} className="mb-1.5" />}
+        {vendedorParam && <ListaVisual fichas={pedidosDoVendedor} className="mb-1.5 [&>button]:border-0" />}
 
         <section className="mb-1.5">
-          <button type="button" onClick={() => setFinanceiroAberto((aberto) => !aberto)} aria-expanded={financeiroAberto} aria-controls="contador-financeiro" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
+          <button type="button" onClick={() => setFinanceiroAberto((aberto) => !aberto)} aria-expanded={financeiroAberto} aria-controls="contador-financeiro" className="flex min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
             <span>CONTADOR FINANCEIRO</span>{financeiroAberto ? <EyeOff size={17} aria-label="Recolher contador financeiro" /> : <Eye size={17} aria-label="Visualizar contador financeiro" />}
           </button>
           <div id="contador-financeiro" hidden={!financeiroAberto} className="mt-2 space-y-3 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-200">

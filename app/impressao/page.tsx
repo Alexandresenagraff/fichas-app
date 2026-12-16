@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
 import app from "../../firebase/config";
 import { getFirestore, doc, runTransaction } from "firebase/firestore";
@@ -51,9 +52,13 @@ function AcaoImpressao({ ficha }: { ficha: Ficha }) {
 }
 
 function ImpressaoContent() {
+  const impressor = useSearchParams().get("impressor") || "";
+  const nomeImpressor = impressor.toUpperCase() === "ICARO" ? "ÍCARO" : impressor.toUpperCase() === "CESAR" ? "CÉSAR" : impressor.toUpperCase();
   return (
     <SectorDashboard
       title="IMPRESSÃO"
+      pessoaNome={nomeImpressor}
+      pessoaSetor="impressao"
       description="Pedidos aguardando impressão"
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}

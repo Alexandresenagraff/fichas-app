@@ -96,6 +96,8 @@ function CosturaContent() {
   return (
     <SectorDashboard
       title={nomeCostureiro ? `COSTURA — ${nomeCostureiro}` : "COSTURA"}
+      pessoaNome={nomeCostureiro}
+      pessoaSetor="costura"
       description={nomeCostureiro ? `Pedidos atribuídos a ${nomeCostureiro}` : "Pedidos aguardando costura"}
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}

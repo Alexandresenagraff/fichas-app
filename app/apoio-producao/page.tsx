@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ThumbsUp } from "lucide-react";
+import { Check, ThumbsUp } from "lucide-react";
 import { collection, doc, getFirestore, onSnapshot, serverTimestamp, updateDoc, type Timestamp } from "firebase/firestore";
 import app from "../../firebase/config";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
+import AvatarPessoa from "../components/AvatarPessoa";
 import AcoesPedido from "../components/AcoesPedido";
 import { AcessoNome } from "../components/AcessoIndividual";
 import { categoriaDaFicha, etapaDaFicha, ETAPAS, type Ficha } from "../lib/helpers";
@@ -86,7 +87,8 @@ function ApoioProducaoContent() {
   }
 
   return <main className="min-h-screen bg-slate-800 pb-28 text-white"><CabecalhoSenagraff subtitulo="APOIO À PRODUÇÃO" compacto /><div className="relative mx-auto max-w-md px-3">
-    <div className="mb-4 mt-2 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900"><ArrowLeft size={18} /></Link><div><h1 className="text-xl font-bold">APOIO À PRODUÇÃO</h1><p className="text-xs text-slate-300">DENIS</p></div></div>
+    <div className="mt-2 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="rounded-full"><AvatarPessoa nome="DENIS" setor="apoio" /></Link><div><h1 className="text-xl font-bold">APOIO À PRODUÇÃO</h1><p className="text-xs text-slate-300">DENIS</p></div></div>
+    <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />
     {erroAcao && <p role="alert" className="mb-2 text-xs text-red-300">{erroAcao}</p>}
     <div className="space-y-2">
       <details open className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">RECADOS PENDENTES ({carregandoRecados ? "..." : erroRecados ? "—" : pendentes.length})</summary><div className="mt-3">{exibirRecados(pendentes)}</div><p className="mt-3 text-[10px] text-slate-400">Visto e Resolvido são compartilhados com os outros setores; o visto não identifica quem leu.</p></details>

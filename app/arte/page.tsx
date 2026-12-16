@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Search, X, FileText, Check, Undo2, Eye, EyeOff } from "lucide-react";
 import NotificationBell from "../components/NotificationBell";
+import AvatarPessoa from "../components/AvatarPessoa";
 import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
@@ -607,11 +608,11 @@ function ArteContent() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.push("/fichas")}
-              className={`relative shrink-0 flex items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white ${normalizarTexto(designerAtivo).trim() === "alexandre" ? "w-14 h-14 bg-[url('/perfil-alexandre.png')] bg-cover bg-[position:50%_24%] ring-2 ring-white/20" : "w-11 h-11 border border-zinc-800"}`}
+              className="relative shrink-0 flex items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white"
               title="Voltar"
               aria-label="Voltar para pedidos"
             >
-              {normalizarTexto(designerAtivo).trim() !== "alexandre" && <ArrowLeft size={18} aria-hidden="true" />}
+              {designerAtivo ? <AvatarPessoa nome={designerAtivo} setor="designer" /> : <span className="flex h-11 w-11 items-center justify-center"><ArrowLeft size={18} aria-hidden="true" /></span>}
             </button>
             <div>
               <h1 className="text-xl font-bold tracking-tight">{designerAtivo || "Visão geral de arte"}</h1>
