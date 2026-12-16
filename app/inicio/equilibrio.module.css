@@ -1,4 +1,4 @@
-.fundoInicio { min-height: 100svh; background-color: #101114; background-image: radial-gradient(ellipse 100% 48% at 75% 100%, #173b80 0%, #101e3d 38%, transparent 78%); background-attachment: fixed; }
+.fundoInicio { min-height: 100svh; background-color: #101114; background-image: radial-gradient(ellipse 100% 35% at 25% 0%, rgba(24, 53, 105, .38), transparent 78%), radial-gradient(ellipse 100% 48% at 75% 100%, #173b80 0%, #101e3d 38%, transparent 78%); background-attachment: fixed; }
 .cabecalho { position: relative; isolation: isolate; display: flex; min-height: 230px; align-items: center; justify-content: center; overflow: hidden; padding: 56px 16px 32px; }
 .fotos { position: absolute; z-index: -1; inset: 0; background: #101114; }
 .fotos::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 28, 56, .80) 0%, rgba(15, 31, 65, .85) 55%, #101114 100%); }

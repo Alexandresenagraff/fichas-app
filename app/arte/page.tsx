@@ -359,7 +359,7 @@ function ArteContent() {
       <div
         key={ficha.id}
         id={`ficha-${ficha.id}`}
-        className={cartaoPedido}
+        className={`${cartaoPedido} !border-0`}
       >
         <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
           <div className="order-3 w-full min-w-0">
@@ -603,15 +603,15 @@ function ArteContent() {
       <CabecalhoSenagraff subtitulo="DESIGNER" compacto />
       <div className="relative max-w-md mx-auto px-3">
         {/* HEADER */}
-        <div className="flex items-center justify-between mb-5 mt-2">
+        <div className="flex items-center justify-between mt-2">
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.push("/fichas")}
-              className={`relative w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white ${normalizarTexto(designerAtivo).trim() === "alexandre" ? "bg-[url('/perfil-alexandre.png')] bg-cover bg-[position:50%_24%] ring-2 ring-white/20" : "border border-zinc-800"}`}
+              className={`relative shrink-0 flex items-center justify-center rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition-all duration-150 text-zinc-300 hover:text-white ${normalizarTexto(designerAtivo).trim() === "alexandre" ? "w-14 h-14 bg-[url('/perfil-alexandre.png')] bg-cover bg-[position:50%_24%] ring-2 ring-white/20" : "w-11 h-11 border border-zinc-800"}`}
               title="Voltar"
               aria-label="Voltar para pedidos"
             >
-              {normalizarTexto(designerAtivo).trim() === "alexandre" ? <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-white shadow-md"><ArrowLeft size={12} aria-hidden="true" /></span> : <ArrowLeft size={18} aria-hidden="true" />}
+              {normalizarTexto(designerAtivo).trim() !== "alexandre" && <ArrowLeft size={18} aria-hidden="true" />}
             </button>
             <div>
               <h1 className="text-xl font-bold tracking-tight">{designerAtivo || "Visão geral de arte"}</h1>
@@ -625,8 +625,10 @@ function ArteContent() {
           </div>
         </div>
 
+        <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />
+
         {/* PESQUISA */}
-        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
+        <div className="bg-zinc-900 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
           <Search size={16} className="text-zinc-500 ml-1" />
           <input
             type="text"
@@ -655,7 +657,7 @@ function ArteContent() {
               {contadorAberto ? <EyeOff size={17} aria-label="Recolher contador" /> : <Eye size={17} aria-label="Visualizar contador" />}
             </button>
             {!contadorAberto && <p className="mt-1 px-1 text-[10px] text-slate-300">Etapa selecionada: {situacaoPainelAtiva ? painelGeral.find((situacao) => situacao.id === situacaoPainelAtiva)?.label : secoes.find((secao) => secao.id === secaoAtiva)?.label}</p>}
-            <div id="contador-geral-designer" hidden={!contadorAberto} className="mt-2 rounded-xl border border-zinc-900 bg-zinc-950 p-2">
+            <div id="contador-geral-designer" hidden={!contadorAberto} className="mt-2 rounded-xl bg-zinc-950 p-2">
             <div className="grid grid-cols-2 gap-1">
               {painelGeral.map((situacao) => {
                 const ativa = situacaoPainelAtiva === situacao.id;
@@ -667,7 +669,7 @@ function ArteContent() {
                         atual === situacao.id ? null : situacao.id
                       )
                     }
-                    className={`${contadorSetor} active:scale-[0.98] ${
+                    className={`${contadorSetor} !border-0 active:scale-[0.98] ${
                       ativa
                         ? "bg-zinc-800 border-zinc-700 text-white animate-pulse-once"
                         : "bg-zinc-900/80 border-zinc-800/80 hover:bg-zinc-850"
@@ -688,7 +690,7 @@ function ArteContent() {
                 const ativo = !situacaoPainelAtiva && secaoAtiva === secao.id;
                 return (
                   <button key={secao.id} onClick={() => { setSituacaoPainelAtiva(null); setSecaoAtiva(secao.id); }}
-                    className={`${contadorSetor} ${ativo ? "bg-zinc-800 border-zinc-700 text-white" : "bg-zinc-900/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-850"}`}>
+                    className={`${contadorSetor} !border-0 ${ativo ? "bg-zinc-800 border-zinc-700 text-white" : "bg-zinc-900/80 border-zinc-800/80 text-zinc-400 hover:bg-zinc-850"}`}>
                     <span className={rotuloContador}>{secao.label}</span>
                     <span className={`${numeroContador} ${ativo ? "text-white" : secao.cor}`}>{secao.lista.length}</span>
                   </button>
@@ -701,7 +703,7 @@ function ArteContent() {
 
         {designerAtivo && (
           <section className="mb-3">
-            <button type="button" onClick={() => setFiltrosAbertos((aberto) => !aberto)} aria-expanded={filtrosAbertos} aria-controls="filtros-pedidos-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
+            <button type="button" onClick={() => setFiltrosAbertos((aberto) => !aberto)} aria-expanded={filtrosAbertos} aria-controls="filtros-pedidos-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
               <span>FILTRAR PEDIDOS{anoSelecionado !== "todos" && <span className="ml-2 font-normal text-sky-300">{mesSelecionado !== "todos" ? `${meses[Number(mesSelecionado) - 1]} / ` : ""}{anoSelecionado}</span>}</span>
               {filtrosAbertos ? <EyeOff size={17} aria-label="Recolher filtros" /> : <Eye size={17} aria-label="Visualizar filtros" />}
             </button>
@@ -716,10 +718,10 @@ function ArteContent() {
           </section>
         )}
 
-        {designerAtivo && <ListaVisual fichas={fichasFinanceiras.filter((ficha) => normalizarTexto(ficha.designer) === normalizarTexto(designerAtivo))} />}
+        {designerAtivo && <ListaVisual className="mb-3 [&>button]:border-0" fichas={fichasFinanceiras.filter((ficha) => normalizarTexto(ficha.designer) === normalizarTexto(designerAtivo))} />}
 
         {designerAtivo && <section className="mb-3">
-          <button type="button" onClick={() => setFinanceiroAberto((aberto) => !aberto)} aria-expanded={financeiroAberto} aria-controls="financeiro-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
+          <button type="button" onClick={() => setFinanceiroAberto((aberto) => !aberto)} aria-expanded={financeiroAberto} aria-controls="financeiro-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
             <span>RELATÓRIOS FINANCEIROS</span>{financeiroAberto ? <EyeOff size={17} aria-label="Recolher relatórios financeiros" /> : <Eye size={17} aria-label="Visualizar relatórios financeiros" />}
           </button>
           <div id="financeiro-designer" hidden={!financeiroAberto} className="mt-2 space-y-3 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-200">

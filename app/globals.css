@@ -56,7 +56,7 @@ body {
 /* Visual da empresa: preserva os fundos claros e as cores de identificação. */
 main.bg-slate-800:has(nav[aria-label="Navegação administrativa principal"]) {
   background-color: #101114;
-  background-image: radial-gradient(ellipse 100% 48% at 75% 100%, #173b80 0%, #101e3d 38%, transparent 78%);
+  background-image: radial-gradient(ellipse 100% 35% at 25% 0%, rgba(24, 53, 105, .38), transparent 78%), radial-gradient(ellipse 100% 48% at 75% 100%, #173b80 0%, #101e3d 38%, transparent 78%);
   background-attachment: fixed;
 }
 main:has(nav[aria-label="Navegação administrativa principal"]) .bg-slate-700 {
