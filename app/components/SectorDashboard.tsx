@@ -11,7 +11,7 @@ import { DashboardSkeleton, KpiSkeleton } from "./Skeleton";
 import ClientPdfLink from "./ClientPdfLink";
 import BotaoFicha from "./BotaoFicha";
 import AdminNavigation from "./AdminNavigation";
-import CabecalhoSenagraff from "./CabecalhoSenagraff";
+import TituloSetor from "./TituloSetor";
 import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
 import { correspondePesquisa, listaDurantePesquisa } from "../lib/pesquisaPedidos";
 import NumeroPedido from "./NumeroPedido";
@@ -226,8 +226,8 @@ function SectorDashboardContent({
 
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
-      {!pessoaNome && <CabecalhoSenagraff subtitulo={title.split(" — ")[0]} compacto />}
-      <div className={`relative max-w-md mx-auto px-3 ${pessoaNome ? "pt-10" : ""}`}>
+      <TituloSetor nome={title.split(" — ")[0]} />
+      <div className="relative max-w-md mx-auto px-3 pt-7">
         {/* HEADER */}
         <div className="flex items-center justify-between gap-2 mb-4 mt-2">
           <div className="flex min-w-0 items-center gap-3">
