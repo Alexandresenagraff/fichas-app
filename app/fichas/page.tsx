@@ -2,13 +2,14 @@
 
 import { useEffect, useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { RotateCw, Pencil, Printer, Trash2, Save, X, Eye, EyeOff, AlertTriangle, Clock3, CheckCircle2, Search } from "lucide-react";
+import { RotateCw, Pencil, Printer, Trash2, Save, X, AlertTriangle, Clock3, CheckCircle2, Search } from "lucide-react";
 
 import app from "../../firebase/config";
 import { atribuicaoDoCostureiro, formatarDataHora, categoriaDaFicha, etapaDaFicha, validarAlteracaoEtapa, porcentagemPedido, Ficha, type Costureiro, CategoriaPedido as FiltroPedidos } from "../lib/helpers";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import AtalhosConsulta from "../components/AtalhosConsulta";
+import OlhoPedido from "../components/OlhoPedido";
 import StatusToggle from "../components/StatusToggle";
 import { CardSkeleton } from "../components/Skeleton";
 import ClientPdfLink from "../components/ClientPdfLink";
@@ -418,15 +419,16 @@ function HomeContent() {
                     <div>
                       {/* NOME + LIXEIRA */}
                       <div className="flex flex-wrap justify-between items-start gap-x-3 gap-y-1 mb-1.5 sm:mb-2">
+                        <div className="order-1"><OlhoPedido aberto={isAberto} controles={`detalhes-${ficha.id}`} onClick={() => alternarPedido(ficha.id || "")} /></div>
                         {editandoId === ficha.id ? (
                           <input
                             type="text"
                             value={editCliente}
                             onChange={(e) => setEditCliente(e.target.value)}
-                            className="order-2 w-full sm:order-1 sm:w-auto sm:flex-1 bg-black border border-zinc-700 rounded-xl p-2 text-sm text-white focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 outline-none"
+                            className="order-3 w-full bg-black border border-zinc-700 rounded-xl p-2 text-sm text-white focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 outline-none"
                           />
                         ) : (
-                          <div className="order-2 w-full min-w-0 sm:order-1 sm:w-auto sm:flex-1">
+                          <div className="order-3 w-full min-w-0">
                             <ClientPdfLink
                               pdfLink={ficha.pdfLink}
                               className="text-lg sm:text-xl font-extrabold break-words leading-tight uppercase text-white"
@@ -449,7 +451,7 @@ function HomeContent() {
                             </div>
                           </div>
                         )}
-                        <div className="order-1 ml-auto flex items-center gap-0.5 flex-shrink-0 sm:order-2 sm:ml-0">
+                        <div className="order-2 ml-auto flex items-center gap-0.5 flex-shrink-0">
                           {editandoId === ficha.id ? <>
                             <button type="button" onClick={salvarEdicao} className="flex min-h-10 items-center gap-1 rounded-lg bg-emerald-700 px-2 text-xs font-bold text-white hover:bg-emerald-600" title="Salvar alterações" aria-label="Salvar alterações">
                               <CheckCircle2 size={18} /> SALVAR
@@ -513,23 +515,6 @@ function HomeContent() {
                           )}
                         </div>
                       </div>
-
-                      <button
-                        onClick={() => alternarPedido(ficha.id || "")}
-                        className="w-full min-h-11 bg-sky-300/20 border border-sky-300/30 hover:bg-sky-300/30 active:scale-[0.99] transition-all duration-200 rounded-xl py-1.5 mb-1.5 text-xs font-semibold text-sky-100 flex items-center justify-center gap-1.5"
-                        aria-expanded={isAberto}
-                        aria-controls={`detalhes-${ficha.id}`}
-                      >
-                        {isAberto ? (
-                          <>
-                            <EyeOff size={14} /> RECOLHER
-                          </>
-                        ) : (
-                          <>
-                            <Eye size={14} /> VISUALIZAR
-                          </>
-                        )}
-                      </button>
 
                       <div className={`text-center text-xs font-semibold space-y-0.5 ${isAberto ? "mb-2" : ""}`}>
                         <p className="text-lime-400 flex items-center justify-center gap-1.5">

@@ -8,6 +8,7 @@ import ClientPdfLink from "../components/ClientPdfLink";
 import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import AcoesPedido from "../components/AcoesPedido";
+import OlhoPedido from "../components/OlhoPedido";
 import ListaVisual from "../components/ListaVisual";
 import MuralRecados from "../components/MuralRecados";
 import AcessoIndividual from "../components/AcessoIndividual";
@@ -357,7 +358,7 @@ function ArteContent() {
         className="bg-zinc-950 border border-zinc-900 rounded-2xl p-3 sm:p-4 shadow-lg transition-all duration-200 hover:border-zinc-800/80"
       >
         <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
-          <div className="order-2 w-full min-w-0 sm:order-1 sm:w-auto sm:flex-1">
+          <div className="order-3 w-full min-w-0">
             <ClientPdfLink
               pdfLink={ficha.pdfLink}
               className="text-lg font-bold uppercase break-words leading-tight text-white"
@@ -379,9 +380,10 @@ function ArteContent() {
               )}
             </div>
           </div>
-          <div className="order-1 ml-auto sm:order-2 sm:ml-0"><AcoesPedido ficha={ficha} /></div>
+          <div className="order-1"><OlhoPedido aberto={aberto} controles={`conteudo-arte-${ficha.id}`} onClick={() => setPedidosAbertos((atual) => ({ ...atual, [ficha.id || ""]: !aberto }))} /></div>
+          <div className="order-2 ml-auto"><AcoesPedido ficha={ficha} /></div>
           {estaAtrasado(ficha) && (
-            <span className="order-3 bg-red-655 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
+            <span className="order-4 bg-red-655 text-white text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md flex-shrink-0">
               ATRASADO
             </span>
           )}
@@ -394,10 +396,7 @@ function ArteContent() {
             {ficha.entrega && <span>Entrega: <span className="text-white font-medium">{ficha.entrega.split("-").reverse().join("/")}</span></span>}
           </p>
         )}
-        <button type="button" aria-expanded={aberto} onClick={() => setPedidosAbertos((atual) => ({ ...atual, [ficha.id || ""]: !aberto }))} className="mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-sky-300/30 bg-sky-300/20 text-xs font-semibold text-sky-100 transition hover:bg-sky-300/30 active:scale-[0.99]">
-          {aberto ? <EyeOff size={14} /> : <Eye size={14} />} {aberto ? "RECOLHER" : "VISUALIZAR"}
-        </button>
-
+        <div id={`conteudo-arte-${ficha.id}`} hidden={!aberto}>
         {aberto && <>
         {ficha.designer && (
           <p className="text-xs text-zinc-400 mb-1">
@@ -559,6 +558,7 @@ function ArteContent() {
           </div>
         )}
         </>}
+        </div>
       </div>
     );
   }

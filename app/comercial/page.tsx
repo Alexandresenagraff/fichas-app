@@ -9,6 +9,7 @@ import AdminNavigation from "../components/AdminNavigation";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import DetalhesComanda, { novaComanda } from "../components/DetalhesComanda";
 import AcoesPedido from "../components/AcoesPedido";
+import OlhoPedido from "../components/OlhoPedido";
 import ListaVisual from "../components/ListaVisual";
 import AcessoIndividual from "../components/AcessoIndividual";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
@@ -51,6 +52,7 @@ function ComercialContent() {
   const [fichaAlteracao, setFichaAlteracao] = useState<Ficha | null>(null);
   const [mensagemAlteracao, setMensagemAlteracao] = useState("");
   const [pedidos, setPedidos] = useState<Ficha[]>([]);
+  const [pedidosAbertos, setPedidosAbertos] = useState<Record<string, boolean>>({});
   const [carregando, setCarregando] = useState(true);
   const [abaAtiva, setAbaAtiva] = useState<Etapa>("arteParaCriar");
   const [contadorAberto, setContadorAberto] = useState(false);
@@ -568,14 +570,16 @@ function ComercialContent() {
           {carregando ? (
             <DashboardSkeleton />
           ) : pedidosFiltrados.length > 0 ? (
-            pedidosFiltrados.map((ficha) => (
+            pedidosFiltrados.map((ficha) => {
+              const aberto = pedidosAbertos[ficha.id || ""] ?? (ficha.id === fichaIdParam);
+              return (
               <div
                 key={ficha.id}
                 id={`ficha-${ficha.id}`}
                 className="bg-zinc-950 border border-zinc-900 rounded-2xl p-5 shadow-lg transition-all duration-200 hover:border-zinc-800/80"
               >
                 <div className="flex flex-wrap items-start justify-between mb-3 gap-x-3 gap-y-1">
-                  <div className="order-2 w-full min-w-0 sm:order-1 sm:w-auto sm:flex-1">
+                  <div className="order-3 w-full min-w-0">
                     <ClientPdfLink
                       pdfLink={ficha.pdfLink}
                       className="text-lg font-bold uppercase break-words leading-tight text-white"
@@ -597,7 +601,8 @@ function ComercialContent() {
                       )}
                     </div>
                   </div>
-                  <div className="order-1 ml-auto flex shrink-0 flex-col items-end sm:order-2 sm:ml-0"><AcoesPedido ficha={ficha} mostrarValores /><span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">{ficha.designer || "—"}</span></div>
+                  <div className="order-1"><OlhoPedido aberto={aberto} controles={`conteudo-comercial-${ficha.id}`} onClick={() => setPedidosAbertos((atual) => ({ ...atual, [ficha.id || ""]: !aberto }))} /></div>
+                  <div className="order-2 ml-auto flex shrink-0 flex-col items-end"><AcoesPedido ficha={ficha} mostrarValores /><span className="text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400">{ficha.designer || "—"}</span></div>
                 </div>
 
                 {ficha.pedido && (
@@ -630,7 +635,7 @@ function ComercialContent() {
                   </p>
                 )}
 
-
+                <div id={`conteudo-comercial-${ficha.id}`} hidden={!aberto}>
                 {ficha.valorTotalCentavos != null && (() => {
                   const recebido = (ficha.pagamentos || []).reduce((soma, pagamento) => soma + pagamento.valorCentavos, 0);
                   return <div className="mt-3 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-300 space-y-1">
@@ -682,8 +687,9 @@ function ComercialContent() {
                     📄 VISUALIZAR FICHA
                   </a>
                 )}
+                </div>
               </div>
-            ))
+            ); })
           ) : (
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-zinc-400 text-xs">
               {busca
