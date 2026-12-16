@@ -12,6 +12,7 @@ import AcoesPedido from "../components/AcoesPedido";
 import { cartaoPedido, contadorSetor, numeroContador, rotuloContador } from "../lib/estilosSetor";
 import OlhoPedido from "../components/OlhoPedido";
 import ListaVisual from "../components/ListaVisual";
+import ResumoFinanceiro from "../components/ResumoFinanceiro";
 import AcessoIndividual from "../components/AcessoIndividual";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
 
@@ -700,23 +701,21 @@ function ComercialContent() {
             <span>CONTADOR FINANCEIRO</span>{financeiroAberto ? <EyeOff size={17} aria-label="Recolher contador financeiro" /> : <Eye size={17} aria-label="Visualizar contador financeiro" />}
           </button>
           <div id="contador-financeiro" hidden={!financeiroAberto} className="mt-2 space-y-3 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-200">
-            {!vendedorParam && <label className="block">Vendedor<select value={vendedorFinanceiro} onChange={(e) => setVendedorFinanceiro(e.target.value)} className="mt-1 w-full rounded-lg bg-black p-2 text-white"><option value="">Selecione o vendedor</option>{VENDEDORES.map((nome) => <option key={nome} value={nome}>{nome}</option>)}</select></label>}
-            <label className="block">Mês das vendas<input type="month" value={mesFinanceiro} onChange={(e) => setMesFinanceiro(e.target.value)} className="mt-1 block w-full max-w-60 rounded-lg bg-black p-2 text-white" /></label>
+            {!vendedorParam && <label className="block font-semibold text-zinc-300">Vendedor<select value={vendedorFinanceiro} onChange={(e) => setVendedorFinanceiro(e.target.value)} className="mt-1 block min-h-10 w-full rounded-lg bg-black px-3 text-white"><option value="">Selecione o vendedor</option>{VENDEDORES.map((nome) => <option key={nome} value={nome}>{nome}</option>)}</select></label>}
+            <label className="block font-semibold text-zinc-300">Mês das vendas<input type="month" value={mesFinanceiro} onChange={(e) => setMesFinanceiro(e.target.value)} className="mt-1 block min-h-10 w-full max-w-60 rounded-lg bg-black px-3 text-white [color-scheme:dark]" /></label>
             {vendedorDaMeta && <>
-              <p>Pedidos com valor: <strong>{vendasDoMes.length}</strong></p>
-              <p>Total vendido: <strong className="text-base text-white">{moeda(totalVendido)}</strong></p>
-              <p>Recebido no mês: <strong>{moeda(recebidoNoMes)}</strong></p>
-              <p className="text-zinc-400">Vendas pela data do pedido; sem data, pela data de lançamento. Recebimentos pela data do pagamento.</p>
-              {mesFinanceiro && <a href={`/relatorio-comercial?mes=${encodeURIComponent(mesFinanceiro)}&vendedor=${encodeURIComponent(vendedorDaMeta)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-lg bg-blue-600 px-4 font-bold text-white hover:bg-blue-700">Imprimir relatório mensal</a>}
-              <label className="block">Meta do mês (R$)<input type="text" inputMode="decimal" value={meta} onChange={(e) => setMeta(e.target.value)} placeholder="Ex.: 10000,00" className="mt-1 block w-full rounded-lg bg-black p-2 text-white" /></label>
-              <button type="button" disabled={salvandoMeta} onClick={salvarMeta} className="min-h-10 rounded-lg bg-blue-700 px-4 font-bold text-white disabled:opacity-50">{salvandoMeta ? "Salvando..." : "Salvar meta"}</button>
+              <ResumoFinanceiro indicadores={[{ titulo: "Total vendido", valor: moeda(totalVendido), destaque: true }, { titulo: "Pedidos com valor", valor: vendasDoMes.length }, { titulo: "Recebido no mês", valor: moeda(recebidoNoMes) }]} />
+              <div className="space-y-2 rounded-xl bg-zinc-950/70 p-3">
+              <div><label htmlFor="meta-mensal" className="block font-semibold text-zinc-300">Meta do mês (R$)</label><div className="mt-1 flex gap-2"><input id="meta-mensal" type="text" inputMode="decimal" value={meta} onChange={(e) => setMeta(e.target.value)} placeholder="Ex.: 10000,00" className="min-h-10 min-w-0 flex-1 rounded-lg bg-black px-3 font-normal text-white" /><button type="button" disabled={salvandoMeta} onClick={salvarMeta} className="min-h-10 shrink-0 rounded-lg bg-blue-700 px-3 font-bold text-white disabled:opacity-50">{salvandoMeta ? "Salvando..." : "Salvar"}</button></div></div>
               {erroMeta && <p role="alert" className="text-red-400">{erroMeta}</p>}
               {metaSalva != null && metaSalva > 0 && !erroMeta && <>
-                <p>Meta: <strong>{moeda(metaSalva)}</strong> · Atingido: <strong>{Math.round(totalVendido / metaSalva * 100)}%</strong> · Falta: <strong>{moeda(Math.max(metaSalva - totalVendido, 0))}</strong></p>
+                <p className="leading-relaxed text-zinc-300">Meta: <strong className="text-white">{moeda(metaSalva)}</strong> · Atingido: <strong className="text-white">{Math.round(totalVendido / metaSalva * 100)}%</strong> · Falta: <strong className="text-white">{moeda(Math.max(metaSalva - totalVendido, 0))}</strong></p>
                 <div role="progressbar" aria-label="Progresso da meta de vendas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(totalVendido / metaSalva * 100))} className="h-2.5 overflow-hidden rounded-full bg-zinc-700">
                   <div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${Math.min(100, Math.max(0, totalVendido / metaSalva * 100))}%` }} />
                 </div>
               </>}
+              </div>
+              {mesFinanceiro && <a href={`/relatorio-comercial?mes=${encodeURIComponent(mesFinanceiro)}&vendedor=${encodeURIComponent(vendedorDaMeta)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center justify-center rounded-lg bg-blue-600 px-4 text-center font-bold text-white hover:bg-blue-700">IMPRIMIR RELATÓRIO MENSAL</a>}
             </>}
           </div>
         </section>

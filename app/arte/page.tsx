@@ -13,6 +13,7 @@ import { correspondePesquisa, listaDurantePesquisa } from "../lib/pesquisaPedido
 import NumeroPedido from "../components/NumeroPedido";
 import OlhoPedido from "../components/OlhoPedido";
 import ListaVisual from "../components/ListaVisual";
+import ResumoFinanceiro from "../components/ResumoFinanceiro";
 import MuralRecados from "../components/MuralRecados";
 import AcessoIndividual from "../components/AcessoIndividual";
 import { DESIGNERS, ETAPAS } from "../lib/helpers";
@@ -720,11 +721,9 @@ function ArteContent() {
           <button type="button" onClick={() => setFinanceiroAberto((aberto) => !aberto)} aria-expanded={financeiroAberto} aria-controls="financeiro-designer" className="flex min-h-11 w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-left text-xs font-bold text-zinc-200">
             <span>RELATÓRIOS FINANCEIROS</span>{financeiroAberto ? <EyeOff size={17} aria-label="Recolher relatórios financeiros" /> : <Eye size={17} aria-label="Visualizar relatórios financeiros" />}
           </button>
-          <div id="financeiro-designer" hidden={!financeiroAberto} className="mt-2 space-y-2 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-200">
-            <label className="block">Mês dos pedidos<input type="month" value={mesFinanceiro} onChange={(event) => setMesFinanceiro(event.target.value)} className="mt-1 block w-full max-w-60 rounded-lg bg-black p-2 text-white" /></label>
-            <p>Pedidos com valor: <strong>{pedidosFinanceiros.length}</strong></p>
-            <p>Valor total dos pedidos: <strong className="text-base text-white">{(totalFinanceiro / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></p>
-            <p className="text-zinc-400">Pela data do pedido; sem data, pela data de lançamento.</p>
+          <div id="financeiro-designer" hidden={!financeiroAberto} className="mt-2 space-y-3 rounded-xl bg-zinc-900 p-3 text-xs text-zinc-200">
+            <label className="block font-semibold text-zinc-300">Mês dos pedidos<input type="month" value={mesFinanceiro} onChange={(event) => setMesFinanceiro(event.target.value)} className="mt-1 block min-h-10 w-full max-w-60 rounded-lg bg-black px-3 text-white [color-scheme:dark]" /></label>
+            <ResumoFinanceiro indicadores={[{ titulo: "Valor total dos pedidos", valor: (totalFinanceiro / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }), destaque: true }, { titulo: "Pedidos com valor", valor: pedidosFinanceiros.length }]} />
           </div>
         </section>}
 
