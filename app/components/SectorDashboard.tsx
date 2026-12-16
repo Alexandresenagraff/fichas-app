@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronDown, RotateCw, Search, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, Eye, EyeOff, Palette, RotateCw, Search, Truck, UserRound, X } from "lucide-react";
 
 import app from "../../firebase/config";
 import { getFirestore, collection, onSnapshot } from "firebase/firestore";
@@ -35,7 +35,7 @@ function SectorDashboardContent({
   title,
   pessoaNome,
   pessoaSetor,
-  pedidosRecolhidos = false,
+  pedidosRecolhidos = true,
   description,
   entryCondition,
   pendingCondition,
@@ -158,55 +158,60 @@ function SectorDashboardContent({
                 </div>}
                 {!pedidosRecolhidos && <NumeroPedido ficha={ficha} />}
 
-                {ficha.vendedor && (
+                {!pedidosRecolhidos && ficha.vendedor && (
                   <p className="text-xs text-zinc-400 mb-1">
                     Vendedor: <span className="text-white font-medium">{ficha.vendedor}</span>
                   </p>
                 )}
 
-                {ficha.designer && (
+                {!pedidosRecolhidos && ficha.designer && (
                   <p className="text-xs text-zinc-400 mb-1">
                     Designer: <span className="text-white font-medium">{ficha.designer}</span>
                   </p>
                 )}
 
-                {ficha.pedido && (
+                {!pedidosRecolhidos && ficha.pedido && (
                   <p className="text-xs text-zinc-400 mb-1">
                     Data Pedido: <span className="text-white font-medium">{ficha.pedido.split("-").reverse().join("/")}</span>
                   </p>
                 )}
 
-                {ficha.entrega && (
+                {!pedidosRecolhidos && ficha.entrega && (
                   <p className="text-xs text-zinc-400 mb-1.5">
                     Data Entrega: <span className="text-white font-medium">{ficha.entrega.split("-").reverse().join("/")}</span>
                   </p>
                 )}
 
                 {ficha.observacao && (
-                  <div className="bg-zinc-900/60 rounded-xl p-2.5 mb-4 text-xs text-zinc-400 border border-zinc-800/40">
+                  <div className="bg-zinc-900/60 rounded-xl p-2.5 mb-3 text-xs text-zinc-400">
                     <span className="font-semibold text-zinc-500 block mb-0.5">Observação:</span>
                     <p className="break-words">{ficha.observacao}</p>
                   </div>
                 )}
 
-                <BotaoFicha pdfLink={ficha.pdfLink} />
+                {pessoaSetor !== "impressao" && <BotaoFicha pdfLink={ficha.pdfLink} />}
                 <div className="mt-2 transition-all duration-200">
-                  {busca.trim() && completedCondition(ficha) && !pendingCondition(ficha) ? <p className="text-xs font-semibold text-emerald-400">Finalizado neste setor</p> : actionRenderer(ficha)}
+                  {busca.trim() && completedCondition(ficha) && !pendingCondition(ficha) && pessoaSetor !== "impressao" ? <p className="text-xs font-semibold text-emerald-400">Finalizado neste setor</p> : actionRenderer(ficha)}
                 </div>
               </>;
               if (!pedidosRecolhidos) return <div key={ficha.id} className={cartaoPedido}>{detalhes}</div>;
               const categoria = categoriaDaFicha(ficha);
-              return <details key={ficha.id} className={`${cartaoPedido} group`}>
-                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              return <details key={ficha.id} className={`${cartaoPedido} !border-0 group`}>
+                <summary aria-label={`Mostrar ou recolher pedido de ${ficha.cliente || "cliente"}`} className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0 flex-1 break-words text-base font-bold uppercase leading-tight text-white">{ficha.cliente}</span>
                     {ficha.entrega && (categoria === "urgentes" || categoria === "atrasados") && <span className={`shrink-0 rounded-md px-2 py-0.5 text-[9px] font-extrabold ${categoria === "atrasados" ? "bg-red-600/90 text-white" : "bg-amber-500/90 text-black"}`}>{categoria === "atrasados" ? "ATRASADO" : "URGENTE"}</span>}
+                    <Eye size={20} className="shrink-0 text-sky-300 group-open:hidden" aria-hidden="true" /><EyeOff size={20} className="hidden shrink-0 text-sky-300 group-open:block" aria-hidden="true" />
                   </span>
                   <NumeroPedido ficha={ficha} />
-                  <span className="mt-1 block text-xs leading-relaxed text-zinc-400">Entrega: <span className="font-medium text-zinc-200">{ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "Não informada"}</span>{ficha.designer && <> · Designer: <span className="font-medium text-zinc-200">{ficha.designer}</span></>}</span>
-                  <span className="mt-2 flex items-center gap-1 text-xs font-semibold text-sky-300"><span className="group-open:hidden">Ver pedido</span><span className="hidden group-open:inline">Recolher pedido</span><ChevronDown size={15} className="transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></span>
+                  <span className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-zinc-400">
+                    <span className="flex min-w-0 items-start gap-1"><UserRound size={14} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Vendedor: <strong className="font-medium text-zinc-200">{ficha.vendedor || "—"}</strong></span></span>
+                    <span className="flex min-w-0 items-start gap-1"><Palette size={14} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Designer: <strong className="font-medium text-zinc-200">{ficha.designer || "—"}</strong></span></span>
+                    <span className="flex min-w-0 items-start gap-1"><CalendarDays size={14} className="shrink-0" aria-hidden="true" /><span>Pedido: <strong className="font-medium text-zinc-200">{ficha.pedido ? ficha.pedido.split("-").reverse().join("/") : "—"}</strong></span></span>
+                    <span className="flex min-w-0 items-start gap-1"><Truck size={14} className="shrink-0" aria-hidden="true" /><span>Entrega: <strong className="font-medium text-zinc-200">{ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "—"}</strong></span></span>
+                  </span>
                 </summary>
-                <div className="mt-3 border-t border-zinc-800 pt-3">{detalhes}</div>
+                <div className="mt-3">{detalhes}</div>
               </details>;
             })
           ) : (

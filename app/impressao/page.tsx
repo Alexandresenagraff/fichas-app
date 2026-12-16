@@ -8,6 +8,7 @@ import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
 import AcessoIndividual from "../components/AcessoIndividual";
 import ProblemaPedido from "../components/ProblemaPedido";
+import BotaoFicha from "../components/BotaoFicha";
 import { Ficha, formatarDataHora } from "../lib/helpers";
 
 const db = getFirestore(app);
@@ -64,7 +65,7 @@ function ImpressaoContent() {
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}
       completedCondition={completedCondition}
-      actionRenderer={(ficha: Ficha) => <div className="space-y-2">{!ficha.impressao && <ProblemaPedido ficha={ficha} setor="Impressão" />}<AcaoImpressao ficha={ficha} /></div>}
+      actionRenderer={(ficha: Ficha) => <div className="grid grid-cols-2 gap-2"><BotaoFicha pdfLink={ficha.pdfLink} compacto />{!ficha.impressao && <ProblemaPedido ficha={ficha} setor="Impressão" compacto />}<div className="col-span-2"><AcaoImpressao ficha={ficha} /></div></div>}
     />
   );
 }
