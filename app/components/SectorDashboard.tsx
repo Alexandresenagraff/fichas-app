@@ -227,7 +227,7 @@ function SectorDashboardContent({
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
       {!pessoaNome && <CabecalhoSenagraff subtitulo={title.split(" — ")[0]} compacto />}
-      <div className="relative max-w-md mx-auto px-3">
+      <div className={`relative max-w-md mx-auto px-3 ${pessoaNome ? "pt-6" : ""}`}>
         {/* HEADER */}
         <div className="flex items-center justify-between gap-2 mb-4 mt-2">
           <div className="flex min-w-0 items-center gap-3">
