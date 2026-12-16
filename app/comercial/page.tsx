@@ -541,21 +541,21 @@ function ComercialContent() {
           {contadorAberto ? <EyeOff size={17} aria-label="Recolher contador" /> : <Eye size={17} aria-label="Visualizar contador" />}
         </button>
         <div id="contador-geral-comercial" hidden={!contadorAberto} className={contadorAberto ? "mt-2 grid grid-cols-2 gap-1 rounded-xl border border-zinc-900 bg-zinc-950 p-2" : "hidden"}>
-          {ETAPAS.map((etapa) => {
+          {ETAPAS.map((etapa, indice) => {
             const ativo = abaAtiva === etapa.id;
             return (
               <button
                 key={etapa.id}
                 onClick={() => setAbaAtiva(etapa.id)}
                 aria-pressed={ativo}
-                className={`flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-2 py-1 text-left transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${
+                className={`flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] ${indice === ETAPAS.length - 1 && ETAPAS.length % 2 !== 0 ? "col-span-2" : ""} ${
                   ativo 
                     ? "bg-zinc-800 border-zinc-700 text-white" 
                     : "bg-zinc-900 border-zinc-800/85 text-zinc-400 hover:bg-zinc-850 hover:text-zinc-300"
                 }`}
               >
-                <span className="min-w-0 text-[9px] font-bold leading-tight tracking-wide text-zinc-400">{etapa.label}</span>
-                <strong className={`shrink-0 text-base font-extrabold ${ativo ? "text-white" : coresContador[etapa.id]}`}>{contagens[etapa.id]}</strong>
+                <span className="min-w-0 break-words text-[9px] font-bold leading-tight tracking-wide text-zinc-400">{etapa.label}</span>
+                <strong className={`ml-auto shrink-0 text-right text-base font-extrabold tabular-nums ${ativo ? "text-white" : coresContador[etapa.id]}`}>{contagens[etapa.id]}</strong>
               </button>
             );
           })}
