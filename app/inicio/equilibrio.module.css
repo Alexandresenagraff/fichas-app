@@ -1,17 +1,15 @@
 .cabecalho { position: relative; isolation: isolate; display: flex; min-height: 230px; align-items: center; justify-content: center; overflow: hidden; padding: 56px 16px 32px; }
 .fotos { position: absolute; z-index: -1; inset: 0; background: #101114; }
-.fotos::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 11, 14, .52) 0%, rgba(10, 11, 14, .55) 55%, #101114 100%); }
-.foto { position: absolute; inset: 0; background-size: cover; background-position: center 38%; opacity: 0; animation: alternarFotos 21s infinite; }
-.fachada { background-image: url('/fachada-sem-arvores.png'); background-position: center 58%; animation-delay: -1s; }
-.uniformeAmarelo { background-image: url('/uniforme-amarelo.png'); background-position: center 5%; animation-delay: 6s; }
-.uniformeVerde { background-image: url('/uniforme-verde.png'); background-position: center top; animation-delay: 13s; }
+.fotos::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 11, 14, .62) 0%, rgba(10, 11, 14, .64) 55%, #101114 100%); }
+.foto { position: absolute; inset: 0; background-size: cover; animation: revelarFachada .9s ease-out both; }
+.fachada { background-image: url('/fachada-sem-arvores.png'); background-position: center 58%; }
 .marca { text-shadow: 0 2px 12px #000, 0 1px 4px #000; animation: entradaSuave .65s ease-out both; }
 .indicador { animation: entradaSuave .45s ease-out both; }
 .indicador:nth-child(1) { animation-delay: .12s; }
 .indicador:nth-child(2) { animation-delay: .2s; }
 .indicador:nth-child(3) { animation-delay: .28s; }
 .indicador:nth-child(4) { animation-delay: .36s; }
-@keyframes alternarFotos { 0% { opacity: 0; } 5%, 33% { opacity: 1; } 38%, 100% { opacity: 0; } }
+@keyframes revelarFachada { from { opacity: 0; } to { opacity: 1; } }
 @keyframes entradaSuave { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 640px) { .cabecalho { min-height: 270px; padding-top: 64px; } .fachada { background-position: center 57%; } }
 @media (prefers-reduced-motion: reduce) { .foto, .marca, .indicador { animation: none; } .fachada { opacity: 1; } }

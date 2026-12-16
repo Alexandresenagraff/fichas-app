@@ -80,8 +80,6 @@ export default function Inicio() {
       <header className={estilos.cabecalho}>
         <div className={estilos.fotos} aria-hidden="true">
           <div className={`${estilos.foto} ${estilos.fachada}`} />
-          <div className={`${estilos.foto} ${estilos.uniformeAmarelo}`} />
-          <div className={`${estilos.foto} ${estilos.uniformeVerde}`} />
         </div>
         <div className={estilos.marca}>
           <p className="text-center text-4xl font-bold tracking-tight sm:text-[2.6rem]">SENAGRAFF</p>
