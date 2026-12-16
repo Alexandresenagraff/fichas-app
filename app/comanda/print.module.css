@@ -7,16 +7,19 @@
 .acoes p { margin-top: 8px; }
 .acoes .alerta { border: 1px solid #d97706; border-radius: 8px; padding: 8px; background: #fffbeb; color: #92400e; }
 .folha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 285mm; margin: auto; background: #fff; }
-.comanda { box-sizing: border-box; min-width: 0; min-height: 198mm; padding: 4mm; background: #fff; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+.comanda { box-sizing: border-box; min-width: 0; min-height: 198mm; padding: 4mm; background: #fff; color: #111; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
 .segundaVia { border-left: 1px dashed #777; }
-.cabecalho { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #333; padding: 6px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.cabecalho { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid #333; padding: 7px 8px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .cabecalho h1 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1; }
 .cabecalho strong { font-size: 9px; letter-spacing: .05em; }
 .cabecalho p { font-size: 12px; }
+.datas { flex: none; text-align: right; white-space: nowrap; }
+.cabecalho .dataEntrega { font-weight: bold; }
 .cabecalho p, .identificacao p, .financeiro p { margin: 2px 0; }
-.identificacao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center; border: 1px solid #333; border-top: 0; padding: 5px 6px; white-space: pre-wrap; }
+.identificacao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; border: 1px solid #333; border-top: 0; padding: 6px 8px; white-space: pre-wrap; }
 .dadosIdentificacao { min-width: 0; }
-.duasColunas { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.duasColunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+.duasColunas p { min-width: 0; }
 .titulo { margin: 7px 0 3px; font-size: 10px; font-weight: bold; }
 .tabela { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
 .tabela th, .tabela td { border: 1px solid #555; padding: 4px; text-align: left; vertical-align: top; }
@@ -26,16 +29,19 @@
 .tabela th:first-child { width: 11%; }
 .tabela th:nth-child(2) { width: 53%; }
 .tabela th:nth-child(3), .tabela th:nth-child(4) { width: 18%; }
+.tabela th:first-child, .tabela td:first-child { text-align: center; }
+.tabela th:nth-child(3), .tabela th:nth-child(4), .tabela td:nth-child(3), .tabela td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
 .descricao { white-space: pre-wrap; }
 .vazio { color: #555; }
-.resumoComanda { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 5px; margin-top: 7px; }
+.resumoComanda { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; gap: 5px; margin-top: 7px; }
 .grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.grupos div { border: 1px solid #777; padding: 4px 5px; break-inside: avoid; }
-.grupos h2 { margin: 0 0 2px; font-size: 9px; font-weight: bold; text-transform: uppercase; }
+.grupos div { min-width: 0; border: 1px solid #777; padding: 5px 6px; break-inside: avoid; }
+.grupos h2 { margin: 0 0 3px; font-size: 9px; font-weight: bold; text-transform: uppercase; }
 .grupos p { margin: 0; }
-.financeiro { min-width: 0; padding: 4px; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.financeiro { min-width: 0; padding: 5px; border: 1px solid #777; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .financeiro h2 { margin: 0; text-align: center; font-size: 9px; font-weight: bold; }
 .valorDestaque p, .entradas > p { min-height: 17px; margin: 1px 0 3px; border: 1px solid #555; padding: 2px 4px; font-size: 11px; font-weight: bold; }
+.valorDestaque p { font-size: 13px; font-variant-numeric: tabular-nums; }
 .entradas { border-bottom: 1px solid #555; }
 .entradas > p { margin-bottom: 0; border-bottom: 0; }
 .recebimentos { border: 1px solid #555; border-top: 0; border-bottom: 0; padding: 0 5px 4px; font-size: 9px; }
