@@ -76,7 +76,7 @@ export default function Inicio() {
   ];
 
   return (
-    <main className={`${estilos.fundoInicio} min-h-screen pb-28 text-zinc-100`}>
+    <main className={`${estilos.fundoInicio} text-zinc-100`}>
       <header className={estilos.cabecalho}>
         <div className={estilos.fotos} aria-hidden="true">
           <div className={`${estilos.foto} ${estilos.fachada}`} />
