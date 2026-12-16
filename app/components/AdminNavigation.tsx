@@ -37,7 +37,7 @@ export default function AdminNavigation() {
       <Suspense fallback={null}><AlertaUrgenciaExtrema /></Suspense>
       <nav
         aria-label="Navegação administrativa principal"
-        className="fixed inset-x-0 bottom-0 z-40 bg-zinc-950/95 pt-1 shadow-[0_-8px_24px_rgba(0,0,0,0.18)] backdrop-blur-xl [padding-bottom:env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-40 pt-1 [padding-bottom:env(safe-area-inset-bottom)]"
       >
         <div className="mx-auto grid max-w-2xl grid-cols-5 items-center px-1">
           {primaryItems.map(itemNavegacao)}
