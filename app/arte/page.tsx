@@ -366,7 +366,7 @@ function ArteContent() {
           <div className="order-3 w-full min-w-0">
             <ClientPdfLink
               pdfLink={ficha.pdfLink}
-              className="text-lg font-bold uppercase break-words leading-tight text-white"
+              className="text-lg font-normal uppercase break-words leading-tight text-white"
             >
               {ficha.cliente}
             </ClientPdfLink>
@@ -398,9 +398,9 @@ function ArteContent() {
 
         {(ficha.pedido || ficha.entrega) && (
           <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
-            {ficha.pedido && <span>Pedido: <span className="text-white font-medium">{ficha.pedido.split("-").reverse().join("/")}</span></span>}
+            {ficha.pedido && <span>Pedido: <span className="text-zinc-300 font-normal">{ficha.pedido.split("-").reverse().join("/")}</span></span>}
             {ficha.pedido && ficha.entrega && <span aria-hidden="true">—</span>}
-            {ficha.entrega && <span>Entrega: <span className="text-white font-medium">{ficha.entrega.split("-").reverse().join("/")}</span></span>}
+            {ficha.entrega && <span>Entrega: <span className="text-zinc-300 font-normal">{ficha.entrega.split("-").reverse().join("/")}</span></span>}
           </p>
         )}
         <div id={`conteudo-arte-${ficha.id}`} hidden={!aberto}>
@@ -601,7 +601,7 @@ function ArteContent() {
 
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
-      <CabecalhoSenagraff subtitulo="DESIGNER" compacto />
+      {!designerAtivo && <CabecalhoSenagraff subtitulo="DESIGNER" compacto />}
       <div className="relative max-w-md mx-auto px-3">
         {/* HEADER */}
         <div className="flex items-center justify-between mt-2">

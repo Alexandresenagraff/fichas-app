@@ -141,7 +141,7 @@ function SectorDashboardContent({
                 {!pedidosRecolhidos && <div className="flex items-start justify-between mb-3 gap-2">
                   <ClientPdfLink
                     pdfLink={ficha.pdfLink}
-                    className="text-lg font-bold uppercase break-words flex-1 leading-tight text-white"
+                    className="text-lg font-normal uppercase break-words flex-1 leading-tight text-white"
                   >
                     {ficha.cliente}
                   </ClientPdfLink>
@@ -199,16 +199,16 @@ function SectorDashboardContent({
               return <details key={ficha.id} className="group rounded-xl bg-[#202c3a] px-3 py-2 shadow-md">
                 <summary aria-label={`Mostrar ou recolher pedido de ${ficha.cliente || "cliente"}`} className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                   <span className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 flex-1 break-words text-sm font-bold uppercase leading-tight text-white">{ficha.cliente}</span>
+                    <span className="min-w-0 flex-1 break-words text-sm font-normal uppercase leading-tight text-white">{ficha.cliente}</span>
                     {ficha.entrega && (categoria === "urgentes" || categoria === "atrasados") && <span className={`shrink-0 rounded-md px-2 py-0.5 text-[9px] font-extrabold ${categoria === "atrasados" ? "bg-red-600/90 text-white" : "bg-amber-500/90 text-black"}`}>{categoria === "atrasados" ? "ATRASADO" : "URGENTE"}</span>}
                     <Eye size={20} className="shrink-0 text-sky-300 group-open:hidden" aria-hidden="true" /><EyeOff size={20} className="hidden shrink-0 text-sky-300 group-open:block" aria-hidden="true" />
                   </span>
                   <NumeroPedido ficha={ficha} />
-                  <span className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-zinc-300">
-                    <span className="flex min-w-0 items-start gap-1"><UserRound size={14} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Vendedor: <strong className="font-medium text-zinc-200">{ficha.vendedor || "—"}</strong></span></span>
-                    <span className="flex min-w-0 items-start gap-1"><Palette size={14} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Designer: <strong className="font-medium text-zinc-200">{ficha.designer || "—"}</strong></span></span>
-                    <span className="flex min-w-0 items-start gap-1"><CalendarDays size={14} className="shrink-0" aria-hidden="true" /><span>Pedido: <strong className="font-medium text-zinc-200">{ficha.pedido ? ficha.pedido.split("-").reverse().join("/") : "—"}</strong></span></span>
-                    <span className="flex min-w-0 items-start gap-1"><Truck size={14} className="shrink-0" aria-hidden="true" /><span>Entrega: <strong className="font-medium text-zinc-200">{ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "—"}</strong></span></span>
+                  <span className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] font-normal text-zinc-300">
+                    <span className="flex min-w-0 items-start gap-1"><UserRound size={13} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Vendedor: {ficha.vendedor || "—"}</span></span>
+                    <span className="flex min-w-0 items-start gap-1"><Palette size={13} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Designer: {ficha.designer || "—"}</span></span>
+                    <span className="flex min-w-0 items-start gap-1"><CalendarDays size={13} className="shrink-0" aria-hidden="true" /><span>Pedido: {ficha.pedido ? ficha.pedido.split("-").reverse().join("/") : "—"}</span></span>
+                    <span className="flex min-w-0 items-start gap-1"><Truck size={13} className="shrink-0" aria-hidden="true" /><span>Entrega: {ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "—"}</span></span>
                   </span>
                 </summary>
                 <div className="mt-3">{detalhes}</div>
@@ -226,7 +226,7 @@ function SectorDashboardContent({
 
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
-      <CabecalhoSenagraff subtitulo={title.split(" — ")[0]} compacto />
+      {!pessoaNome && <CabecalhoSenagraff subtitulo={title.split(" — ")[0]} compacto />}
       <div className="relative max-w-md mx-auto px-3">
         {/* HEADER */}
         <div className="flex items-center justify-between gap-2 mb-4 mt-2">

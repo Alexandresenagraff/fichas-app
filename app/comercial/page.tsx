@@ -507,7 +507,7 @@ function ComercialContent() {
                   <div className="order-3 w-full min-w-0">
                     <ClientPdfLink
                       pdfLink={ficha.pdfLink}
-                      className="text-lg font-bold uppercase break-words leading-tight text-white"
+                      className="text-lg font-normal uppercase break-words leading-tight text-white"
                     >
                       {ficha.cliente}
                     </ClientPdfLink>
@@ -535,7 +535,7 @@ function ComercialContent() {
                   <p className="text-xs text-zinc-400 mb-1 flex items-center gap-1.5">
                     <Calendar size={13} className="text-zinc-500" />
                     Pedido:{" "}
-                    <span className="text-white font-medium">
+                    <span className="text-zinc-300 font-normal">
                       {ficha.pedido.split("-").reverse().join("/")}
                     </span>
                   </p>
@@ -545,7 +545,7 @@ function ComercialContent() {
                   <p className="text-xs text-zinc-400 mb-1 flex items-center gap-1.5">
                     <Calendar size={13} className="text-zinc-500" />
                     Entrega:{" "}
-                    <span className="text-white font-medium">
+                    <span className="text-zinc-300 font-normal">
                       {ficha.entrega.split("-").reverse().join("/")}
                     </span>
                   </p>
@@ -555,7 +555,7 @@ function ComercialContent() {
                   <p className="text-xs text-zinc-400 mb-2 flex items-center gap-1.5">
                     <User size={13} className="text-zinc-500" />
                     Vendedor:{" "}
-                    <span className="text-white font-medium">
+                    <span className="text-zinc-300 font-normal">
                       {ficha.vendedor}
                     </span>
                   </p>
@@ -628,7 +628,7 @@ function ComercialContent() {
 
   return (
     <main className="min-h-screen bg-slate-800 pb-28 text-white">
-      <CabecalhoSenagraff subtitulo="COMERCIAL" compacto />
+      {!vendedorParam && <CabecalhoSenagraff subtitulo="COMERCIAL" compacto />}
       <div className="relative max-w-md mx-auto px-3">
         {mensagemSalva && <div role="status" className="fixed left-1/2 top-4 z-50 flex w-[min(90vw,24rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950 px-4 py-3 text-sm font-semibold text-emerald-100 shadow-lg motion-safe:animate-[pedidoSalvo_0.25s_ease-out]"><CheckCircle2 size={20} className="shrink-0 text-emerald-400" aria-hidden="true" /><span className="flex-1">{mensagemSalva}</span><button type="button" onClick={() => setMensagemSalva("")} aria-label="Fechar aviso" className="p-1"><X size={16} /></button></div>}
         {/* HEADER */}
