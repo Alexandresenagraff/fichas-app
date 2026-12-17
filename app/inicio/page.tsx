@@ -100,6 +100,12 @@ export default function Inicio() {
           ))}
         </section>
 
+        <div className={estilos.assinatura}>
+          <div className={estilos.simbolo} aria-hidden="true" />
+          <p>Do primeiro traço<br />ao uniforme em campo.</p>
+          <span className={estilos.linhaAssinatura} aria-hidden="true" />
+        </div>
+
         <section aria-label="Distribuição de artes pendentes por designer">
           <div className={estilos.painel}>
             <div id="pedidos-por-designer" className={`${estilos.lista} ${equilibrioAberto ? estilos.aberto : ""}`} aria-hidden={!equilibrioAberto}>
