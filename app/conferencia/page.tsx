@@ -6,6 +6,7 @@ import { getFirestore, doc, runTransaction } from "firebase/firestore";
 import SectorDashboard from "../components/SectorDashboard";
 import { Ficha, formatarDataHora, prontoParaConferencia } from "../lib/helpers";
 import { erroConclusaoConferencia } from "../lib/validarConclusao";
+import ConferenciaQuantidade from "../components/ConferenciaQuantidade";
 
 const db = getFirestore(app);
 
@@ -39,14 +40,14 @@ export default function Conferencia() {
       entryCondition={entryCondition}
       pendingCondition={pendingCondition}
       completedCondition={completedCondition}
-      actionRenderer={(ficha: Ficha) => ficha.conferencia ? <p className="text-xs font-semibold text-emerald-400">Conferido e embalado{ficha.conferenciaData ? ` · ${ficha.conferenciaData}` : ""}</p> : (
+      actionRenderer={(ficha: Ficha) => ficha.conferencia ? <><ConferenciaQuantidade ficha={ficha} /><p className="text-xs font-semibold text-emerald-400">Conferido e embalado{ficha.conferenciaData ? ` · ${ficha.conferenciaData}` : ""}</p></> : <div className="space-y-2"><ConferenciaQuantidade ficha={ficha} />
         <button
-          onClick={() => { if (window.confirm(`Confirmar que o pedido de ${ficha.cliente} foi conferido e embalado?`)) void marcarConferido(ficha.id || ""); }}
+          onClick={() => { const itens = ficha.detalhesComanda?.itens || []; const total = itens.length ? itens.reduce((soma, item) => soma + item.quantidade, 0) : null; const aviso = total !== null && ficha.quantidadeConferida !== undefined && total !== ficha.quantidadeConferida ? ` A quantidade registrada (${ficha.quantidadeConferida}) difere da soma dos itens (${total}).` : ""; if (window.confirm(`Confirmar que o pedido de ${ficha.cliente} foi conferido e embalado?${aviso}`)) void marcarConferido(ficha.id || ""); }}
           className="w-full bg-teal-600 hover:bg-teal-700 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 rounded-xl py-3 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
         >
           <Check size={14} /> CONFERIDO E EMBALADO
         </button>
-      )}
+      </div>}
     />
   );
 }

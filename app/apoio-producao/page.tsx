@@ -10,7 +10,7 @@ import AvatarPessoa from "../components/AvatarPessoa";
 import TituloSetor from "../components/TituloSetor";
 import AcoesPedido from "../components/AcoesPedido";
 import { AcessoNome } from "../components/AcessoIndividual";
-import { categoriaDaFicha, etapaDaFicha, ETAPAS, type Ficha } from "../lib/helpers";
+import { categoriaDaFicha, etapaDaFicha, ETAPAS, precisaPatch, type Ficha } from "../lib/helpers";
 
 type Recado = { id: string; fichaId?: string; cliente?: string; setor?: string; mensagem?: string; visto?: boolean; resolvido?: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
 const db = getFirestore(app);
@@ -22,7 +22,31 @@ function diasParaEntrega(data: string | undefined, agora: number): number | null
   return Math.round((Date.UTC(ano, mes - 1, dia) - Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 86400000);
 }
 
-function PedidoLista({ fichas }: { fichas: Ficha[] }) {
+function dataRegistrada(valor?: string): number | null {
+  if (!valor) return null;
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})$/.exec(valor);
+  if (m) { const d = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]); return Number.isNaN(d.getTime()) ? null : d.getTime(); }
+  const t = Date.parse(valor); return Number.isFinite(t) ? t : null;
+}
+
+function inicioEtapa(f: Ficha): { nome: string; data: number } | null {
+  let nome = ""; let data: string | undefined;
+  if (f.conferencia) { nome = "entrega"; data = f.conferenciaData; }
+  else if (f.costuraConcluida && f.controleTransporteCostura === true && !f.retornoCosturaConfirmado) { nome = "recolhimento"; data = f.costuraConcluidaData; }
+  else if (f.costuraConcluida && !f.conferencia) { nome = precisaPatch(f) && !f.patchAplicado ? "patch" : "conferência"; data = f.patchAplicado ? f.patchData : f.controleTransporteCostura === true ? f.retornoCosturaData : f.costuraConcluidaData; }
+  else if (f.costura) { nome = "costura"; data = f.costuraData; }
+  else if (f.corte || (f.prensa && f.destinoCostura === "paulo")) { nome = "envio para costura"; data = f.corte ? f.corteData : f.prensaData; }
+  else if (f.prensa) { nome = "corte"; data = f.prensaData; }
+  else if (f.impressao) { nome = "prensa"; data = f.impressaoData; }
+  else if (f.exportacao) { nome = "impressão"; data = f.exportacaoData; }
+  else if (f.alteracaoSolicitada) { nome = "alteração"; data = f.historicoAprovacao?.filter(h => h.tipo === "alteracao").at(-1)?.dataHora; }
+  else if (f.arteAprovada) { nome = "exportação"; data = f.historicoAprovacao?.filter(h => h.tipo === "aprovacao").at(-1)?.dataHora; }
+  else if (f.arte) { nome = "aprovação"; data = f.arteData; }
+  else { nome = "arte"; data = f.vendaData; }
+  const inicio = dataRegistrada(data); return inicio === null ? null : { nome, data: inicio };
+}
+
+function PedidoLista({ fichas, agora, mostrarTempo = false }: { fichas: Ficha[]; agora?: number; mostrarTempo?: boolean }) {
   if (!fichas.length) return <p className="py-2 text-xs text-slate-400">Nenhum pedido nesta lista.</p>;
   return <ul className="space-y-2">{fichas.map((ficha) => <li key={ficha.id} className="rounded-lg bg-slate-800 p-3 text-xs">
     <div className="mb-1 flex justify-end"><AcoesPedido ficha={ficha} /></div>
@@ -32,6 +56,7 @@ function PedidoLista({ fichas }: { fichas: Ficha[] }) {
       <p className="min-w-0 break-words text-slate-300">Entrega: {ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "Não informada"} · {ETAPAS.find((etapa) => etapa.id === etapaDaFicha(ficha))?.label || "EM ACOMPANHAMENTO"}</p>
       <p className="min-w-0 break-words text-[10px] text-slate-300"><span className="font-semibold">DESIGNER:</span> {ficha.designer || "Não informado"}</p>
     </div>
+    {mostrarTempo && agora && inicioEtapa(ficha) && <p className="mt-2 text-amber-200">Há {Math.floor((agora - inicioEtapa(ficha)!.data) / 86400000)} dias em {inicioEtapa(ficha)!.nome}.</p>}
   </li>)}</ul>;
 }
 
@@ -60,6 +85,7 @@ function ApoioProducaoContent() {
       urgentes: ativas.filter((ficha) => categoriaDaFicha(ficha) !== "atrasados" && (categoriaDaFicha(ficha) === "urgentes" || ficha.urgenciaExtrema)),
       proximos: ativas.filter((ficha) => { const dias = diasParaEntrega(ficha.entrega, agora); return dias !== null && dias >= 0 && dias <= 7; }),
       recolhimento: ativas.filter((ficha) => ficha.costuraConcluida && ficha.controleTransporteCostura === true && !ficha.retornoCosturaConfirmado && !ficha.conferencia),
+      parados: ativas.filter((ficha) => { const inicio = inicioEtapa(ficha); return inicio !== null && agora - inicio.data >= 3 * 86400000; }),
     };
   }, [fichas, agora]);
   const pendentes = recados.filter((recado) => !recado.resolvido);
@@ -92,9 +118,9 @@ function ApoioProducaoContent() {
     {erroAcao && <p role="alert" className="mb-2 text-xs text-red-300">{erroAcao}</p>}
     <div className="space-y-2">
       <details open className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">RECADOS PENDENTES ({carregandoRecados ? "..." : erroRecados ? "—" : pendentes.length})</summary><div className="mt-3">{exibirRecados(pendentes)}</div><p className="mt-3 text-[10px] text-slate-400">Visto e Resolvido são compartilhados com os outros setores; o visto não identifica quem leu.</p></details>
-      {([{ titulo: "ATRASADOS", lista: listas.atrasados }, { titulo: "URGENTES", lista: listas.urgentes }, { titulo: "ENTREGA NOS PRÓXIMOS 7 DIAS", lista: listas.proximos }, { titulo: "AGUARDANDO RECOLHIMENTO", lista: listas.recolhimento }] as const).map(({ titulo, lista }) => <details key={titulo} className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">{titulo} ({carregandoFichas ? "..." : erroFichas ? "—" : lista.length})</summary><div className="mt-3">{erroFichas ? <p role="alert" className="text-xs text-red-300">Não foi possível carregar os pedidos.</p> : carregandoFichas ? <p className="text-xs text-slate-400">Carregando pedidos...</p> : <PedidoLista fichas={lista} />}</div></details>)}
+      {([{ titulo: "PARADOS HÁ 3 DIAS OU MAIS", lista: listas.parados }, { titulo: "ATRASADOS", lista: listas.atrasados }, { titulo: "URGENTES", lista: listas.urgentes }, { titulo: "ENTREGA NOS PRÓXIMOS 7 DIAS", lista: listas.proximos }, { titulo: "AGUARDANDO RECOLHIMENTO", lista: listas.recolhimento }] as const).map(({ titulo, lista }) => <details key={titulo} className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">{titulo} ({carregandoFichas ? "..." : erroFichas ? "—" : lista.length})</summary><div className="mt-3">{titulo === "PARADOS HÁ 3 DIAS OU MAIS" && <p className="mb-2 text-[10px] text-slate-400">Aviso inicial: 3 dias corridos sem mudança de etapa, incluindo fins de semana. Não comprova que exista um problema; pedidos sem data registrada não aparecem.</p>}{erroFichas ? <p role="alert" className="text-xs text-red-300">Não foi possível carregar os pedidos.</p> : carregandoFichas ? <p className="text-xs text-slate-400">Carregando pedidos...</p> : <PedidoLista fichas={lista} agora={agora} mostrarTempo={titulo === "PARADOS HÁ 3 DIAS OU MAIS"} />}</div></details>)}
       <details className="rounded-xl bg-zinc-900 p-3"><summary className="cursor-pointer text-xs font-bold">RECADOS RESOLVIDOS ({carregandoRecados ? "..." : erroRecados ? "—" : resolvidos.length})</summary><div className="mt-3">{exibirRecados(resolvidos, true)}</div><p className="mt-2 text-[10px] text-slate-400">Recados resolvidos ficam visíveis por 24 horas.</p></details>
-    </div><p className="mt-3 text-[10px] text-slate-400">As listas podem incluir o mesmo pedido. Os recados pendentes mostram problemas informados; a tela não identifica automaticamente pedidos parados.</p>
+    </div><p className="mt-3 text-[10px] text-slate-400">As listas podem incluir o mesmo pedido. Recados pendentes mostram problemas informados.</p>
   </div><AdminNavigation /></main>;
 }
 

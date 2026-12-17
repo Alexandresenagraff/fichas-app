@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Printer, Trash2 } from "lucide-react";
+import { FolderOpen, Pencil, Printer, Trash2 } from "lucide-react";
 import { deleteDoc, doc, getFirestore } from "firebase/firestore";
 import app from "../../firebase/config";
 import type { Ficha } from "../lib/helpers";
 import AtalhosConsulta from "./AtalhosConsulta";
+import { linkPastaDrive } from "../lib/pastaDrive";
 
 export default function AcoesPedido({ ficha, mostrarValores = false }: { ficha: Ficha; mostrarValores?: boolean }) {
   const { id, cliente } = ficha;
@@ -22,6 +23,7 @@ export default function AcoesPedido({ ficha, mostrarValores = false }: { ficha: 
   }
 
   return <div className="flex shrink-0 items-center gap-0.5">
+    {linkPastaDrive(ficha.pastaDrive) && <a href={linkPastaDrive(ficha.pastaDrive)!} target="_blank" rel="noopener noreferrer" title="Abrir pasta do cliente no Drive" aria-label="Abrir pasta do cliente no Drive" className={estilo}><FolderOpen size={18} /></a>}
     <AtalhosConsulta ficha={ficha} mostrarValores={mostrarValores} />
     <a href={`/comanda?id=${encodeURIComponent(id)}`} target="_blank" rel="noreferrer" title="Imprimir comanda" aria-label="Imprimir comanda" className={estilo}><Printer size={18} /></a>
     <a href={`/fichas?fichaId=${encodeURIComponent(id)}&editar=1`} title="Editar pedido" aria-label="Editar pedido" className={estilo}><Pencil size={18} /></a>

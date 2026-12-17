@@ -8,8 +8,8 @@ import type { Ficha } from "../lib/helpers";
 
 type RecadoPedido = { id: string; mensagem: string; setor?: string; visto?: boolean; resolvido?: boolean; criadoEm?: Timestamp | null; resolvidoEm?: Timestamp | null };
 
-export default function ProblemaPedido({ ficha, setor = "Costura", compacto = false }: { ficha: Ficha; setor?: "Costura" | "Prensa" | "Impressão"; compacto?: boolean }) {
-  const paraDesigner = setor !== "Costura";
+export default function ProblemaPedido({ ficha, setor = "Costura", compacto = false }: { ficha: Ficha; setor?: "Costura" | "Prensa" | "Impressão" | "Conferência"; compacto?: boolean }) {
+  const paraDesigner = setor === "Prensa" || setor === "Impressão";
   const [aberto, setAberto] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [enviando, setEnviando] = useState(false);

@@ -16,6 +16,7 @@ import ListaVisual from "../components/ListaVisual";
 import ResumoFinanceiro from "../components/ResumoFinanceiro";
 import AcessoIndividual from "../components/AcessoIndividual";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
+import { linkPastaDrive } from "../lib/pastaDrive";
 
 import app from "../../firebase/config";
 import { collection, doc, getFirestore, onSnapshot, updateDoc, runTransaction, setDoc } from "firebase/firestore";
@@ -105,6 +106,7 @@ function ComercialContent() {
   const [email, setEmail] = useState("");
   const [vendedor, setVendedor] = useState(vendedorParam);
   const [observacao, setObservacao] = useState("");
+  const [pastaDrive, setPastaDrive] = useState("");
   const [designer, setDesigner] = useState("");
   const [pedido, setPedido] = useState("");
   const [entrega, setEntrega] = useState("");
@@ -122,7 +124,7 @@ function ComercialContent() {
       const salvo = sessionStorage.getItem(RASCUNHO_INICIO);
       if (!salvo) return;
       const rascunho = JSON.parse(salvo) as {
-        cliente: string; email: string; vendedor: string; observacao: string; designer: string;
+        cliente: string; email: string; vendedor: string; observacao: string; designer: string; pastaDrive?: string;
         pedido: string; entrega: string; urgenciaExtrema: boolean; detalhesComanda: ReturnType<typeof novaComanda>;
         linhasComanda: ItemComandaRascunho[]; totalManual: boolean; valorTotal: string; entrada: string; dataEntrada: string;
       };
@@ -130,6 +132,7 @@ function ComercialContent() {
       /* eslint-disable react-hooks/set-state-in-effect */
       setCliente(rascunho.cliente || ""); setEmail(rascunho.email || ""); setVendedor(rascunho.vendedor || "");
       setObservacao(rascunho.observacao || ""); setDesigner(rascunho.designer || ""); setPedido(rascunho.pedido || "");
+      setPastaDrive(rascunho.pastaDrive || "");
       setEntrega(rascunho.entrega || ""); setUrgenciaExtrema(Boolean(rascunho.urgenciaExtrema));
       setDetalhesComanda(rascunho.detalhesComanda || novaComanda()); setLinhasComanda(rascunho.linhasComanda || []);
       setTotalManual(Boolean(rascunho.totalManual)); setValorTotal(rascunho.valorTotal || "");
@@ -143,7 +146,7 @@ function ComercialContent() {
   function fecharNovoPedido() {
     if (!veioDoInicio) { setModalAberto(false); return; }
     try {
-      sessionStorage.setItem(RASCUNHO_INICIO, JSON.stringify({ cliente, email, vendedor, observacao, designer, pedido, entrega, urgenciaExtrema, detalhesComanda, linhasComanda, totalManual, valorTotal, entrada, dataEntrada }));
+      sessionStorage.setItem(RASCUNHO_INICIO, JSON.stringify({ cliente, email, vendedor, observacao, pastaDrive, designer, pedido, entrega, urgenciaExtrema, detalhesComanda, linhasComanda, totalManual, valorTotal, entrada, dataEntrada }));
     } catch {
       alert("Não foi possível guardar o rascunho neste aparelho. Mantenha o formulário aberto para não perder os dados.");
       return;
@@ -180,7 +183,7 @@ function ComercialContent() {
     if (veioDoInicio) {
       try { sessionStorage.removeItem(RASCUNHO_INICIO); } catch { /* O pedido já salvo não depende do rascunho. */ }
     }
-    setCliente(""); setEmail(""); setVendedor(vendedorParam); setObservacao("");
+    setCliente(""); setEmail(""); setVendedor(vendedorParam); setObservacao(""); setPastaDrive("");
     setDesigner(""); setPedido(""); setEntrega(""); setUrgenciaExtrema(false);
     setDetalhesComanda(novaComanda()); setLinhasComanda([]); setTotalManual(false);
     setValorTotal(""); setEntrada(""); setDataEntrada("");
@@ -272,6 +275,7 @@ function ComercialContent() {
       return;
     }
 
+    if (pastaDrive.trim() && !linkPastaDrive(pastaDrive)) { alert("Cole um link válido do Google Drive, começando com https://drive.google.com/."); return; }
     const resultadoItens = processarItensComanda(linhasComanda);
     if (resultadoItens.erro) { alert(resultadoItens.erro); return; }
     const total = valorTotal ? centavos(valorTotal) : 0;
@@ -288,6 +292,7 @@ function ComercialContent() {
         email,
         vendedor,
         observacao,
+        pastaDrive: pastaDrive.trim(),
         designer,
         pedido,
         entrega,
@@ -765,6 +770,7 @@ function ComercialContent() {
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">E-mail, telefone ou código do cliente</span><input type="text" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Vendedor *</span><select required value={vendedor} onChange={(e) => setVendedor(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400"><option value="">Selecione o vendedor</option>{VENDEDORES.map((nome) => <option key={nome} value={nome}>{nome}</option>)}</select></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Observação</span><input type="text" value={observacao} onChange={(e) => setObservacao(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>
+              <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Link da pasta do cliente no Drive (opcional)</span><input type="url" value={pastaDrive} onChange={(e) => setPastaDrive(e.target.value)} placeholder="Cole aqui o link da pasta" className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-blue-400" /></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Designer *</span><select required value={designer} onChange={(e) => setDesigner(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400"><option value="">Selecione o designer</option>{DESIGNERS.map((nome) => <option key={nome} value={nome}>{nome}</option>)}</select></label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="relative block min-w-0"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Data do pedido *</span><input required type="date" value={pedido} onChange={(e) => setPedido(e.target.value)} className="h-12 min-w-0 w-full rounded-xl border border-zinc-700 bg-black px-2 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>

@@ -1,5 +1,7 @@
 "use client";
 
+import { linkPastaDrive } from "../lib/pastaDrive";
+
 import { useEffect, useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { RotateCw, Pencil, Printer, Trash2, Save, X, AlertTriangle, Clock3, CheckCircle2, Search } from "lucide-react";
@@ -89,6 +91,7 @@ function HomeContent() {
   const [editEmail, setEditEmail] = useState("");
   const [editVendedor, setEditVendedor] = useState("");
   const [editObservacao, setEditObservacao] = useState("");
+  const [editPastaDrive, setEditPastaDrive] = useState("");
   const [editDesigner, setEditDesigner] = useState("");
   const [editPedido, setEditPedido] = useState("");
   const [editEntrega, setEditEntrega] = useState("");
@@ -268,6 +271,7 @@ function HomeContent() {
     setEditEmail(ficha.email || "");
     setEditVendedor(ficha.vendedor || "");
     setEditObservacao(ficha.observacao || "");
+    setEditPastaDrive(ficha.pastaDrive || "");
     setEditDesigner(ficha.designer || "");
     setEditPedido(ficha.pedido || "");
     setEditEntrega(ficha.entrega || "");
@@ -287,6 +291,7 @@ function HomeContent() {
   }, [searchParams, fichaIdParam, resumoPedidos]);
 
   async function salvarEdicao() {
+    if (editPastaDrive.trim() && !linkPastaDrive(editPastaDrive)) { alert("Cole um link válido do Google Drive, começando com https://drive.google.com/."); return; }
     try {
       const fichaRef = doc(db, "fichas", editandoId);
       const data = {
@@ -294,6 +299,7 @@ function HomeContent() {
         email: editEmail,
         vendedor: editVendedor,
         observacao: editObservacao,
+        pastaDrive: editPastaDrive.trim(),
         designer: editDesigner,
         pedido: editPedido,
         entrega: editEntrega,
@@ -302,7 +308,7 @@ function HomeContent() {
         const snapshot = await transacao.get(fichaRef);
         if (!snapshot.exists()) throw new Error("Pedido não encontrado.");
         const atual = snapshot.data() as Ficha;
-        const nomes = { cliente: "Cliente", email: "Contato / código", vendedor: "Vendedor", observacao: "Observação", designer: "Designer", pedido: "Data do pedido", entrega: "Data de entrega" };
+        const nomes = { cliente: "Cliente", email: "Contato / código", vendedor: "Vendedor", observacao: "Observação", pastaDrive: "Pasta do Drive", designer: "Designer", pedido: "Data do pedido", entrega: "Data de entrega" };
         const alteracoes = (Object.keys(data) as (keyof typeof data)[]).filter((campo) => (atual[campo] || "") !== data[campo]).map((campo) => ({ campo: nomes[campo], anterior: atual[campo] || "", novo: data[campo] }));
         if (alteracoes.length) transacao.update(fichaRef, { ...data, historicoEdicoes: arrayUnion({ dataHora: new Date().toISOString(), alteracoes }) });
       });
@@ -594,6 +600,7 @@ function HomeContent() {
                           </div>
 
                           {/* VENDEDOR + DESIGNER */}
+                          {editandoId === ficha.id && <label className="block text-[10px] font-bold text-zinc-500">PASTA DO CLIENTE NO DRIVE<input type="url" value={editPastaDrive} onChange={(e) => setEditPastaDrive(e.target.value)} placeholder="https://drive.google.com/..." className="mt-1 w-full rounded-xl border border-zinc-700 bg-black p-2 text-xs text-white" /></label>}
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <p className="text-zinc-500 text-[10px] font-bold tracking-wider">

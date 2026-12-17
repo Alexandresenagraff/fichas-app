@@ -60,6 +60,9 @@ export interface Ficha {
   pedido?: string;
   entrega?: string;
   pdfLink?: string;
+  pastaDrive?: string;
+  quantidadeConferida?: number;
+  quantidadeConferidaData?: string;
   venda: boolean;
   vendaData?: string;
   arte: boolean;
