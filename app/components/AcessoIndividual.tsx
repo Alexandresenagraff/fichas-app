@@ -6,7 +6,7 @@ import { normalizarAcesso, referenciaPadrao, type SetorAcesso } from "../lib/pad
 import TestePadrao from "./TestePadrao";
 import AcessoPin from "./AcessoPin";
 
-export function AcessoNome({ nome, setor, children }: { nome: string; setor: SetorAcesso; children: ReactNode }) {
+export function AcessoNome({ nome, setor, children, voltar }: { nome: string; setor: SetorAcesso; children: ReactNode; voltar?: () => void }) {
   const [acesso, setAcesso] = useState<{ hash: string; salt: string; tipo?: string } | null | undefined>();
   const [liberado, setLiberado] = useState(false);
   const [erro, setErro] = useState(false);
@@ -19,7 +19,7 @@ export function AcessoNome({ nome, setor, children }: { nome: string; setor: Set
   }, () => setErro(true)), [nome, setor]);
   if (erro) return <main className="flex min-h-screen items-center justify-center bg-slate-900 p-6 text-center text-white"><div><p>Não foi possível verificar o acesso. Confira a conexão e tente novamente.</p><a className="mt-4 inline-block text-sky-300" href="/inicio">Voltar ao início</a></div></main>;
   if (acesso === undefined) return <main className="min-h-screen bg-slate-900 p-6 text-white">Verificando acesso...</main>;
-  if (acesso && !liberado) return <main className="min-h-screen bg-slate-900">{acesso.tipo === "pin" ? <AcessoPin nome={nome} setor={setor} hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} /> : <TestePadrao nome={nome} setor={setor} hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} />}</main>;
+  if (acesso && !liberado) return <main className="min-h-screen bg-slate-900">{acesso.tipo === "pin" ? <AcessoPin nome={nome} setor={setor} hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} voltar={voltar} /> : <TestePadrao nome={nome} setor={setor} hash={acesso.hash} salt={acesso.salt} desbloquear={() => setLiberado(true)} voltar={voltar} />}</main>;
   return children;
 }
 

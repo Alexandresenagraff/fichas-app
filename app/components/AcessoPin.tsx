@@ -6,7 +6,7 @@ import { getFirestore, runTransaction } from "firebase/firestore";
 import app from "../../firebase/config";
 import { calcularPadrao, referenciaPadrao, type SetorAcesso } from "../lib/padraoAcesso";
 
-export default function AcessoPin({ nome, setor, redefinir = false, hash, salt, desbloquear }: { nome: string; setor: SetorAcesso; redefinir?: boolean; hash?: string; salt?: string; desbloquear?: () => void }) {
+export default function AcessoPin({ nome, setor, redefinir = false, hash, salt, desbloquear, voltar }: { nome: string; setor: SetorAcesso; redefinir?: boolean; hash?: string; salt?: string; desbloquear?: () => void; voltar?: () => void }) {
   const [aberto, setAberto] = useState(false);
   const [primeiro, setPrimeiro] = useState("");
   const [pin, setPin] = useState("");
@@ -59,7 +59,7 @@ export default function AcessoPin({ nome, setor, redefinir = false, hash, salt, 
           <label htmlFor="pin-paulão" className="text-sm font-semibold">{desbloquear ? "Digite seu PIN para entrar" : etapa === "criar" ? "Crie um PIN de 4 números" : "Digite o PIN novamente para confirmar"}</label>
           <input id="pin-paulão" autoFocus type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={4} value={pin} onChange={(evento) => { setPin(evento.target.value.replace(/\D/g, "").slice(0, 4)); setErro(""); }} className="mx-auto mt-4 block w-40 rounded-xl bg-black px-3 py-3 text-center text-xl tracking-[0.5em] text-white outline-none focus-visible:ring-2 focus-visible:ring-blue-400" />
           {erro && <p role="status" className="mt-2 text-xs text-amber-200">{erro}</p>}
-          <div className="mt-3 flex items-center justify-center gap-3">{desbloquear ? <a href="/inicio" className="px-4 py-3 text-xs text-slate-300">Voltar</a> : <button type="button" onClick={fechar} disabled={salvando} className="min-h-10 px-4 text-xs text-slate-300">Cancelar</button>}<button type="submit" disabled={pin.length !== 4 || salvando} className="min-h-10 rounded-xl bg-blue-600 px-5 text-xs font-bold text-white disabled:opacity-40">{salvando ? "AGUARDE..." : desbloquear ? "ENTRAR" : etapa === "criar" ? "CONTINUAR" : "CONFIRMAR"}</button></div>
+          <div className="mt-3 flex items-center justify-center gap-3">{desbloquear ? voltar ? <button type="button" onClick={voltar} className="px-4 py-3 text-xs text-slate-300">Voltar</button> : <a href="/inicio" className="px-4 py-3 text-xs text-slate-300">Voltar</a> : <button type="button" onClick={fechar} disabled={salvando} className="min-h-10 px-4 text-xs text-slate-300">Cancelar</button>}<button type="submit" disabled={pin.length !== 4 || salvando} className="min-h-10 rounded-xl bg-blue-600 px-5 text-xs font-bold text-white disabled:opacity-40">{salvando ? "AGUARDE..." : desbloquear ? "ENTRAR" : etapa === "criar" ? "CONTINUAR" : "CONFIRMAR"}</button></div>
         </form>}
       </section>
     </div>}

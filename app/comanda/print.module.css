@@ -48,6 +48,8 @@
 .financeiro .restante { margin: 4px 0 0; font-size: 9px; }
 .qrConsulta { display: flex; align-items: center; justify-content: center; break-inside: avoid; }
 .qrConsulta svg { width: 23mm; height: 23mm; flex: none; background: white; }
+.qrImpressao { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 4px; font-size: 8px; font-weight: bold; break-inside: avoid; }
+.qrImpressao svg { width: 23mm; height: 23mm; flex: none; background: white; }
 @media print {
   .tela { min-height: 0; overflow: visible; padding: 0; background: #fff; }
   .acoes { display: none; }

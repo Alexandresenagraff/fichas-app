@@ -9,7 +9,7 @@ import { calcularPadrao, referenciaPadrao, type SetorAcesso } from "../lib/padra
 type Etapa = "criar" | "confirmar" | "testar" | "sucesso";
 const posicao = (n: number) => ({ x: 40 + (n % 3) * 60, y: 40 + Math.floor(n / 3) * 60 });
 
-export default function TestePadrao({ desbloquear, hash, salt, redefinir = false, nome = "ALEXANDRE", setor = "designer" }: { desbloquear?: () => void; hash?: string; salt?: string; redefinir?: boolean; nome?: string; setor?: SetorAcesso }) {
+export default function TestePadrao({ desbloquear, hash, salt, redefinir = false, nome = "ALEXANDRE", setor = "designer", voltar }: { desbloquear?: () => void; hash?: string; salt?: string; redefinir?: boolean; nome?: string; setor?: SetorAcesso; voltar?: () => void }) {
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<Etapa>("criar");
   const [primeiro, setPrimeiro] = useState<number[]>([]);
@@ -100,7 +100,7 @@ export default function TestePadrao({ desbloquear, hash, salt, redefinir = false
             {Array.from({ length: 9 }, (_, i) => { const p = posicao(i); return <circle key={i} cx={p.x} cy={p.y} r={padrao.includes(i) ? 8 : 6} fill={padrao.includes(i) ? "#60a5fa" : "#e2e8f0"} />; })}
           </svg>
           <p role="status" className="min-h-8 text-xs text-amber-200">{aviso || "Ligue pelo menos 4 pontos, sem tirar o dedo."}</p>
-          <div className="mt-2 flex items-center justify-center gap-3">{!desbloquear && <button type="button" onClick={fechar} disabled={salvando} className="min-h-10 px-4 text-xs text-slate-300">Cancelar</button>}{!desbloquear && etapa === "confirmar" && <button type="button" disabled={!confirmacaoPronta || salvando} onClick={salvar} className="min-h-10 rounded-xl bg-blue-600 px-5 text-xs font-bold text-white disabled:opacity-40">{salvando ? "SALVANDO..." : "CONFIRMAR"}</button>}{desbloquear && <a href="/inicio" className="min-h-10 px-4 text-xs text-slate-300">Voltar</a>}</div>
+          <div className="mt-2 flex items-center justify-center gap-3">{!desbloquear && <button type="button" onClick={fechar} disabled={salvando} className="min-h-10 px-4 text-xs text-slate-300">Cancelar</button>}{!desbloquear && etapa === "confirmar" && <button type="button" disabled={!confirmacaoPronta || salvando} onClick={salvar} className="min-h-10 rounded-xl bg-blue-600 px-5 text-xs font-bold text-white disabled:opacity-40">{salvando ? "SALVANDO..." : "CONFIRMAR"}</button>}{desbloquear && (voltar ? <button type="button" onClick={voltar} className="min-h-10 px-4 text-xs text-slate-300">Voltar</button> : <a href="/inicio" className="min-h-10 px-4 text-xs text-slate-300">Voltar</a>)}</div>
         </>}
       </section>
     </div>}
