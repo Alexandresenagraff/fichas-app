@@ -82,8 +82,10 @@ export default function Inicio() {
           <div className={`${estilos.foto} ${estilos.fachada}`} />
         </div>
         <div className={estilos.marca}>
-          <p className="text-center text-[2.6rem] font-bold tracking-tight sm:text-5xl">SENAGRAFF</p>
-          <p className="mt-2 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
+          <p className="text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">BEM-VINDO À</p>
+          <p className="mt-1 text-center text-[2.6rem] font-bold leading-none tracking-tight sm:text-5xl"><span className="relative inline-block">SENAGRAFF<span aria-label="marca registrada" className="absolute left-full top-0 ml-0.5 text-[10px] font-normal leading-none tracking-normal sm:text-xs">®</span></span></p>
+          <p className="mt-1 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">UNIFORMES ESPORTIVOS</p>
+          <p className="mt-5 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
         </div>
       </header>
       <div className="relative mx-auto max-w-5xl px-3 pb-6 sm:px-6">
@@ -99,12 +101,6 @@ export default function Inicio() {
             </div>
           ))}
         </section>
-
-        <div className={estilos.assinatura}>
-          <div className={estilos.simbolo} aria-hidden="true" />
-          <p>Do primeiro traço<br />ao uniforme em campo.</p>
-          <span className={estilos.linhaAssinatura} aria-hidden="true" />
-        </div>
 
         <section aria-label="Distribuição de artes pendentes por designer">
           <div className={estilos.painel}>
