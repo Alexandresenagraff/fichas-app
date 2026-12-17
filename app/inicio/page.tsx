@@ -83,7 +83,7 @@ export default function Inicio() {
         </div>
         <div className={estilos.marca}>
           <p className="text-center text-xs font-bold tracking-[0.12em] text-zinc-200 sm:text-sm">BEM-VINDO À</p>
-          <p className="mt-3 text-center text-[2.6rem] font-bold leading-none tracking-tight sm:text-5xl"><span className="relative inline-block">SENAGRAFF<span aria-label="marca registrada" className="absolute left-full top-0 ml-0.5 text-[10px] font-normal leading-none tracking-normal sm:text-xs">®</span></span></p>
+          <p className="mt-3 text-center text-[clamp(2.4rem,10.5vw,2.85rem)] font-bold leading-none tracking-tight sm:text-[3.2rem]"><span className="relative inline-block">SENAGRAFF<span aria-label="marca registrada" className="absolute left-full top-0 ml-0.5 text-[10px] font-normal leading-none tracking-normal sm:text-xs">®</span></span></p>
           <p className="text-center text-[10px] font-bold leading-tight tracking-[0.12em] text-zinc-200 sm:text-xs">UNIFORMES ESPORTIVOS</p>
         </div>
       </header>
@@ -91,7 +91,7 @@ export default function Inicio() {
         <MuralRecados afastarDoEquilibrio sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && !ficha.conferencia && !ficha.entregaStatus)} />
 
 
-        <p className="pt-7 pb-1 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
+        <p className="pt-5 pb-3 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
         <section className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label="Resumo dos pedidos">
           {indicadores.map(({ label, value, Icon, className }) => (
             <div key={label} className={`${estilos.indicador} flex min-h-12 items-center gap-2 rounded-xl border border-zinc-700/70 bg-zinc-800 px-3 py-2`}>
