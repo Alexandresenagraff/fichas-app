@@ -91,7 +91,7 @@ export default function Inicio() {
         <MuralRecados afastarDoEquilibrio sireneAtiva={fichas.some((ficha) => ficha.urgenciaExtrema && !ficha.conferencia && !ficha.entregaStatus)} />
 
 
-        <p className="py-4 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
+        <p className="pt-7 pb-1 text-center text-[10px] font-bold tracking-[0.12em] text-zinc-200 sm:text-xs">DISTRIBUIÇÃO E ACOMPANHAMENTO DE PEDIDOS</p>
         <section className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label="Resumo dos pedidos">
           {indicadores.map(({ label, value, Icon, className }) => (
             <div key={label} className={`${estilos.indicador} flex min-h-12 items-center gap-2 rounded-xl border border-zinc-700/70 bg-zinc-800 px-3 py-2`}>
