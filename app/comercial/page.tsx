@@ -21,6 +21,7 @@ import app from "../../firebase/config";
 import { collection, doc, getFirestore, onSnapshot, updateDoc, runTransaction, setDoc } from "firebase/firestore";
 import { correspondePesquisa } from "../lib/pesquisaPedidos";
 import NumeroPedido from "../components/NumeroPedido";
+import { formatarNumeroPedido, periodoDoPedido } from "../lib/numeroPedido";
 
 import {
   formatarDataHora,
@@ -317,21 +318,28 @@ function ComercialContent() {
         retirada: false,
         criadoEm: new Date(),
       };
-      // O número também é o identificador do documento. A transação impede
-      // sobrescrever outro pedido caso duas pessoas gerem o mesmo número.
-      let numeroSalvo = "";
-      for (let tentativa = 0; tentativa < 5 && !numeroSalvo; tentativa++) {
-        const numero = String(100000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000000);
-        const referencia = doc(db, "fichas", numero);
-        const criado = await runTransaction(db, async (transacao) => {
-          const existente = await transacao.get(referencia);
-          if (existente.exists()) return false;
-          transacao.set(referencia, { ...dadosPedido, numeroPedido: numero });
-          return true;
-        });
-        if (criado) numeroSalvo = numero;
-      }
-      if (!numeroSalvo) throw new Error("Não foi possível gerar um número único. Tente novamente.");
+      // A sequência é compartilhada por mês e salva junto ao pedido, na mesma
+      // transação, para não repetir números em cadastros simultâneos.
+      const periodo = periodoDoPedido(pedido);
+      const contadorRef = doc(db, "contadores_pedidos", periodo.contador);
+      const numeroSalvo = await runTransaction(db, async (transacao) => {
+        const contador = await transacao.get(contadorRef);
+        const ultimo = contador.exists() ? contador.data().ultimo : 0;
+        if (!Number.isSafeInteger(ultimo) || ultimo < 0) {
+          throw new Error("Não foi possível gerar o número: contador inválido.");
+        }
+        let sequencia = ultimo + 1;
+        let numero = formatarNumeroPedido(sequencia, periodo.sufixo);
+        let referencia = doc(db, "fichas", numero);
+        while ((await transacao.get(referencia)).exists()) {
+          sequencia += 1;
+          numero = formatarNumeroPedido(sequencia, periodo.sufixo);
+          referencia = doc(db, "fichas", numero);
+        }
+        transacao.set(contadorRef, { ultimo: sequencia });
+        transacao.set(referencia, { ...dadosPedido, numeroPedido: numero });
+        return numero;
+      });
 
       if (urgenciaExtrema) {
         setMensagemSalva(`Pedido nº ${numeroSalvo} salvo com urgência extrema!`);
@@ -342,7 +350,7 @@ function ComercialContent() {
       setModalAberto(false);
     } catch (error) {
       console.error(error);
-      alert(error instanceof Error && error.message.startsWith("Não foi possível gerar") ? error.message : "Não foi possível salvar o pedido. Confira sua conexão e tente novamente.");
+      alert(error instanceof Error && error.message.startsWith("Não foi possível gerar") ? error.message : "Não foi possível salvar o pedido. Confira a conexão e as permissões do aplicativo e tente novamente.");
     } finally {
       setSalvandoFicha(false);
     }
