@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Search, CheckCircle2, Circle, FileText } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 
 import app from "../../firebase/config";
 import {
@@ -17,6 +17,7 @@ import { DashboardSkeleton } from "../components/Skeleton";
 import ClientPdfLink from "../components/ClientPdfLink";
 import CabecalhoSenagraff from "../components/CabecalhoSenagraff";
 import { combinarResultadosCliente } from "../lib/consultaCliente";
+import GavetaProgresso from "./GavetaProgresso";
 
 const db = getFirestore(app);
 
@@ -53,6 +54,8 @@ export default function Cliente() {
   const [consultaConcluida, setConsultaConcluida] = useState(false);
   const [erroBusca, setErroBusca] = useState(false);
   const [escolhendoPedido, setEscolhendoPedido] = useState(false);
+  const fecharProgresso = useCallback(() => setPedidoAberto(null), []);
+  const pedidoSelecionado = pedidos.find((pedido) => pedido.id === pedidoAberto);
 
   const WHATSAPP_NUMERO = "5585991292240";
 
@@ -209,64 +212,9 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
                   <div className="absolute inset-0 flex items-center justify-center text-zinc-700 font-extrabold text-[10px]">{porcentagemPedido(pedido)}%</div>
                 </div>
 
-              <button
-  onClick={() =>
-    setPedidoAberto(pedidoAberto === pedido.id ? null : pedido.id || null)
-  }
-  className={`w-full min-h-11 bg-blue-600 hover:bg-blue-700 hover:scale-[1.01] active:scale-[0.99] text-white font-bold rounded-xl py-2 ${pedidoAberto === pedido.id ? "mb-3" : ""} transition duration-200 shadow-sm text-xs uppercase tracking-wider`}
->
-  {pedidoAberto === pedido.id ? "RECOLHER" : "VISUALIZAR PROGRESSO"}
-</button>
-
-                {pedidoAberto === pedido.id && (
-                  <div className="animate-[slideDown_0.2s_ease-out] space-y-3">
-                    <div className="space-y-2 text-xs">
-                      {[
-                        { key: pedido.venda, label: "COMPRA REALIZADA" },
-                        { key: pedido.arte, label: "ARTE/LAYOUT" },
-                        { key: pedido.exportacao, label: "APLICAÇÃO NO MOLDE" },
-                        { key: pedido.impressao, label: "IMPRESSÃO" },
-                        { key: pedido.prensa, label: "PRENSAGEM" },
-                        ...(pedido.destinoCostura === "paulo" ? [] : [{ key: pedido.corte, label: "CORTE" }]),
-                        { key: pedido.costuraConcluida, label: "COSTURA" },
-                        { key: pedido.conferencia, label: "CONFERÊNCIA" },
-                        { key: pedido.entregaStatus, label: "ENVIO" },
-                      ].map((item, idx) => (
-                        <div
-                          key={idx}
-                          className={`flex items-center gap-3 rounded-xl border-l-4 px-4 py-2 shadow-xs transition-all ${
-                            situacaoCliente(pedido).indice === idx
-                              ? "border-blue-500 bg-blue-100 text-blue-950"
-                              : item.key
-                              ? "border-lime-500 bg-lime-50/50 text-lime-800"
-                              : "border-zinc-300 bg-zinc-50/50 text-zinc-500"
-                          }`}
-                        >
-                          {item.key ? (
-                            <CheckCircle2 size={16} className="text-lime-600 flex-shrink-0" />
-                          ) : (
-                            <Circle size={16} className="text-zinc-300 flex-shrink-0" />
-                          )}
-                          <span className="font-semibold tracking-wide">{item.label}</span>
-                          {situacaoCliente(pedido).indice === idx && <span className="ml-auto text-[10px] font-bold">ETAPA ATUAL</span>}
-                        </div>
-                      ))}
-                    </div>
-
-                    {pedido.pdfLink && (
-                      <div className="mt-5 p-3.5 bg-blue-50 border border-blue-150 rounded-xl text-center shadow-xs">
-                        <a
-                          href={pedido.pdfLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-blue-700 font-extrabold hover:text-blue-800 transition text-xs tracking-wider"
-                        >
-                          <FileText size={14} /> VISUALIZAR MOLDE (PDF)
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <button type="button" onClick={() => setPedidoAberto(pedido.id || null)} className="w-full min-h-11 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-xl py-2 transition duration-200 shadow-sm text-xs uppercase tracking-wider">
+                  VISUALIZAR PROGRESSO
+                </button>
               </div>
             ))
           ) : (
@@ -280,6 +228,8 @@ className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xs o
           )}
         </div>
       </div>
+
+      {pedidoSelecionado && <GavetaProgresso pedido={pedidoSelecionado} situacao={situacaoCliente(pedidoSelecionado)} onClose={fecharProgresso} />}
 
       {escolhendoPedido && <div role="dialog" aria-label="Escolher pedido para atendimento" className="fixed bottom-24 right-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-slate-600 bg-slate-900 p-3 text-white shadow-xl">
         <div className="flex items-center justify-between gap-3">
