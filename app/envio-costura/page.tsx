@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Truck } from "lucide-react";
+import { Truck } from "lucide-react";
 import Link from "next/link";
 import { collection, doc, getFirestore, onSnapshot, runTransaction } from "firebase/firestore";
 import app from "../../firebase/config";
 import AdminNavigation from "../components/AdminNavigation";
 import TituloSetor from "../components/TituloSetor";
+import AvatarPessoa from "../components/AvatarPessoa";
 import { cartaoPedido } from "../lib/estilosSetor";
 import BotaoFicha from "../components/BotaoFicha";
 import { atribuicaoDoCostureiro, formatarDataHora, materialProntoParaEnvioCostura, type Costureiro, type Ficha } from "../lib/helpers";
@@ -70,7 +71,8 @@ export default function EnvioCostura() {
   return <main className="min-h-screen bg-slate-800 pb-28 text-white">
     <TituloSetor nome="ENVIO PARA COSTURA" />
     <div className="relative mx-auto max-w-md px-3 pt-7">
-      <div className="mb-3 mt-3 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900"><ArrowLeft size={18} /></Link><h1 className="text-xl font-bold">ENVIO PARA COSTURA</h1></div>
+      <div className="mt-2 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="rounded-full"><AvatarPessoa nome="" setor="costura" /></Link></div>
+      <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />
       <p className="mb-3 flex min-h-11 items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-xs font-bold"><Truck size={15} /> A ENVIAR ({aguardandoEnvio.length})</p>
       {erro ? <p role="alert" className="rounded-xl bg-zinc-900 p-4 text-sm text-red-300">{erro}</p> : carregando ? <p className="rounded-xl bg-zinc-900 p-4 text-sm text-zinc-300">Carregando pedidos...</p> : !lista.length ? <p className="rounded-xl bg-zinc-900 p-4 text-center text-xs text-zinc-400">Nenhum pedido aguardando envio.</p> : <div className="space-y-3">{lista.map((ficha) => <article key={ficha.id} className={cartaoPedido}>
         <h2 className="font-bold">{ficha.cliente}</h2>

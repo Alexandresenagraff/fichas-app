@@ -1,5 +1,3 @@
-import { UserRound } from "lucide-react";
-
 type SetorPessoa = "designer" | "comercial" | "impressao" | "costura" | "apoio";
 
 const fotos: Record<SetorPessoa, Record<string, { arquivo: string; posicao?: string }>> = {
@@ -13,7 +11,5 @@ const fotos: Record<SetorPessoa, Record<string, { arquivo: string; posicao?: str
 export default function AvatarPessoa({ nome, setor }: { nome: string; setor: SetorPessoa }) {
   const chave = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
   const foto = fotos[setor][chave];
-  return <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-800 bg-cover text-zinc-400 ring-2 ring-white/20" style={foto ? { backgroundImage: `url('/perfil-${foto.arquivo}.png')`, backgroundPosition: foto.posicao || "center" } : undefined}>
-    {!foto && <UserRound size={27} />}
-  </span>;
+  return <span aria-hidden="true" className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cover ring-2 ring-white/20 ${foto ? "bg-zinc-800" : "bg-zinc-200"}`} style={foto ? { backgroundImage: `url('/perfil-${foto.arquivo}.png')`, backgroundPosition: foto.posicao || "center" } : undefined} />;
 }

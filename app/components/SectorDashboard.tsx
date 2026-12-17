@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CalendarDays, Eye, EyeOff, Palette, RotateCw, Search, Truck, UserRound, X } from "lucide-react";
+import { CalendarDays, Eye, EyeOff, Palette, RotateCw, Search, Truck, UserRound, X } from "lucide-react";
 
 import app from "../../firebase/config";
 import { getFirestore, collection, onSnapshot } from "firebase/firestore";
@@ -36,7 +36,6 @@ function SectorDashboardContent({
   pessoaNome,
   pessoaSetor,
   pedidosRecolhidos = true,
-  description,
   entryCondition,
   pendingCondition,
   completedCondition,
@@ -196,18 +195,18 @@ function SectorDashboardContent({
               </>;
               if (!pedidosRecolhidos) return <div key={ficha.id} className={cartaoPedido}>{detalhes}</div>;
               const categoria = categoriaDaFicha(ficha);
-              return <details key={ficha.id} className="group rounded-xl bg-[#202c3a] px-3 py-2 shadow-md">
+              return <details key={ficha.id} className="group rounded-xl bg-[#202c3a] px-4 py-3 shadow-md">
                 <summary aria-label={`Mostrar ou recolher pedido de ${ficha.cliente || "cliente"}`} className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                   <span className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 flex-1 break-words text-sm font-normal uppercase leading-tight text-white">{ficha.cliente}</span>
+                    <span className="min-w-0 flex-1 break-words text-xs font-normal uppercase leading-tight text-white">{ficha.cliente}</span>
                     {ficha.entrega && (categoria === "urgentes" || categoria === "atrasados") && <span className={`shrink-0 rounded-md px-2 py-0.5 text-[9px] font-extrabold ${categoria === "atrasados" ? "bg-red-600/90 text-white" : "bg-amber-500/90 text-black"}`}>{categoria === "atrasados" ? "ATRASADO" : "URGENTE"}</span>}
-                    <Eye size={20} className="shrink-0 text-sky-300 group-open:hidden" aria-hidden="true" /><EyeOff size={20} className="hidden shrink-0 text-sky-300 group-open:block" aria-hidden="true" />
+                    <Eye size={18} className="shrink-0 text-sky-300 group-open:hidden" aria-hidden="true" /><EyeOff size={18} className="hidden shrink-0 text-sky-300 group-open:block" aria-hidden="true" />
                   </span>
                   <NumeroPedido ficha={ficha} />
-                  <span className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] font-normal text-zinc-300">
+                  <span className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-normal text-zinc-300">
                     <span className="flex min-w-0 items-start gap-1"><UserRound size={13} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Vendedor: {ficha.vendedor || "—"}</span></span>
-                    <span className="flex min-w-0 items-start gap-1"><Palette size={13} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Designer: {ficha.designer || "—"}</span></span>
                     <span className="flex min-w-0 items-start gap-1"><CalendarDays size={13} className="shrink-0" aria-hidden="true" /><span>Pedido: {ficha.pedido ? ficha.pedido.split("-").reverse().join("/") : "—"}</span></span>
+                    <span className="flex min-w-0 items-start gap-1"><Palette size={13} className="shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">Designer: {ficha.designer || "—"}</span></span>
                     <span className="flex min-w-0 items-start gap-1"><Truck size={13} className="shrink-0" aria-hidden="true" /><span>Entrega: {ficha.entrega ? ficha.entrega.split("-").reverse().join("/") : "—"}</span></span>
                   </span>
                 </summary>
@@ -237,12 +236,10 @@ function SectorDashboardContent({
               title="Voltar"
               aria-label="Voltar para pedidos"
             >
-              {pessoaNome && pessoaSetor ? <AvatarPessoa nome={pessoaNome} setor={pessoaSetor} /> : <span className="flex h-10 w-10 items-center justify-center"><ArrowLeft size={18} /></span>}
+              <AvatarPessoa nome={pessoaNome || ""} setor={pessoaSetor || "costura"} />
             </button>
             <div className="min-w-0">
-              <h1 className="break-words text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
-              {pessoaNome && pessoaSetor === "impressao" && <p className="text-xs font-semibold text-zinc-200">{pessoaNome}</p>}
-              <p className="text-slate-300 text-xs">{description}</p>
+              {pessoaNome && <h1 className="break-words text-xl font-bold tracking-tight">{pessoaNome}</h1>}
             </div>
           </div>
 
@@ -255,9 +252,9 @@ function SectorDashboardContent({
           </button>
         </div>
 
-        {pessoaNome && <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />}
+        <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />
         {/* PESQUISA */}
-        <div className="bg-zinc-900 border border-zinc-800/80 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
+        <div className="bg-zinc-900 rounded-2xl p-3 mb-4 relative flex items-center gap-2">
           <Search size={16} className="text-zinc-500 ml-1" />
           <input
             type="text"

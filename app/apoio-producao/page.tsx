@@ -87,7 +87,7 @@ function ApoioProducaoContent() {
   }
 
   return <main className="min-h-screen bg-slate-800 pb-28 text-white"><TituloSetor nome="APOIO À PRODUÇÃO" /><div className="relative mx-auto max-w-md px-3 pt-7">
-    <div className="mt-2 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="rounded-full"><AvatarPessoa nome="DENIS" setor="apoio" /></Link><div><h1 className="text-xl font-bold">APOIO À PRODUÇÃO</h1><p className="text-xs text-slate-300">DENIS</p></div></div>
+    <div className="mt-2 flex items-center gap-3"><Link href="/inicio" aria-label="Voltar ao início" className="rounded-full"><AvatarPessoa nome="DENIS" setor="apoio" /></Link><h1 className="text-xl font-bold">DENIS</h1></div>
     <div aria-hidden="true" className="barra-navegacao-brilho relative mt-5 mb-5 h-px" />
     {erroAcao && <p role="alert" className="mb-2 text-xs text-red-300">{erroAcao}</p>}
     <div className="space-y-2">
