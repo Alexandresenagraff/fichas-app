@@ -44,14 +44,14 @@ export default function HistoricoPedido({ ficha, iniciarAberto = false }: { fich
   etapa("arte", ficha.arte, "Arte concluída", ficha.arteData);
   etapa("exportacao", ficha.exportacao, "Pedido exportado", ficha.exportacaoData);
   etapa("impressao", ficha.impressao, "Pedido impresso", ficha.impressaoData, ficha.impressoPor ? `Impresso por: ${ficha.impressoPor}` : undefined);
-  etapa("prensa", ficha.prensa, "Prensagem concluída", ficha.prensaData, ficha.destinoCostura ? `Separado para: ${ficha.destinoCostura === "paulo" ? "Paulo" : "Celina"}` : undefined);
-  etapa("corte", ficha.corte, "Corte concluído", ficha.corteData);
+  etapa("prensa", ficha.prensa, "Prensagem concluída", ficha.prensaData, [ficha.prensaPor && `Registrado por: ${ficha.prensaPor}`, ficha.destinoCostura && `Separado para: ${ficha.destinoCostura === "paulo" ? "Paulo" : "Celina"}`].filter(Boolean).join(" · ") || undefined);
+  etapa("corte", ficha.corte, "Corte concluído", ficha.corteData, ficha.cortePor ? `Registrado por: ${ficha.cortePor}` : undefined);
   etapa("costura", ficha.costura, "Enviado para costura", ficha.costuraData, ficha.costuraEnviadaPor ? `Levado por: ${ficha.costuraEnviadaPor}` : undefined);
   etapa("costura-concluida", ficha.costuraConcluida, "Costura concluída", ficha.costuraConcluidaData);
   etapa("retorno", ficha.retornoCosturaConfirmado, "Material recolhido", ficha.retornoCosturaData, ficha.retornoCosturaPor ? `Recolhido por: ${ficha.retornoCosturaPor}` : undefined);
-  etapa("patch", ficha.patchAplicado, "Patch aplicado", ficha.patchData);
-  etapa("conferencia", ficha.conferencia, "Conferência concluída", ficha.conferenciaData);
-  etapa("entrega", ficha.entregaStatus, "Entrega concluída", ficha.entregaData);
+  etapa("patch", ficha.patchAplicado, "Patch aplicado", ficha.patchData, ficha.patchPor ? `Registrado por: ${ficha.patchPor}` : undefined);
+  etapa("conferencia", ficha.conferencia, "Conferência concluída", ficha.conferenciaData, ficha.conferenciaPor ? `Registrado por: ${ficha.conferenciaPor}` : undefined);
+  etapa("entrega", ficha.entregaStatus, "Entrega concluída", ficha.entregaData, ficha.entregaPor ? `Registrado por: ${ficha.entregaPor}` : undefined);
   (ficha.historicoAprovacao || []).forEach((item, indice) => eventos.push({ chave: `aprovacao-${indice}`, titulo: item.tipo === "aprovacao" ? "Aprovação registrada" : item.tipo === "alteracao" ? "Alteração solicitada" : "Resposta registrada", data: item.dataHora, detalhes: [item.autor, item.mensagem].filter(Boolean).join(" · ") }));
   (ficha.historicoEdicoes || []).forEach((item, indice) => eventos.push({ chave: `edicao-${indice}`, titulo: "Dados do pedido alterados", data: item.dataHora, detalhes: item.alteracoes.map((alteracao) => `${alteracao.campo}: ${alteracao.anterior || "não informado"} → ${alteracao.novo || "não informado"}`).join("\n") }));
   recados.forEach((recado) => {

@@ -76,8 +76,10 @@ export interface Ficha {
   impressoPor?: "ÍCARO" | "CÉSAR" | "";
   prensa: boolean;
   prensaData?: string;
+  prensaPor?: string;
   corte: boolean;
   corteData?: string;
+  cortePor?: string;
   costura: boolean;
   destinoCostura?: Costureiro;
   costuraData?: string;
@@ -92,10 +94,13 @@ export interface Ficha {
   costuraConcluida: boolean;
   patchAplicado?: boolean;
   patchData?: string;
+  patchPor?: string;
   conferencia: boolean;
   conferenciaData?: string;
+  conferenciaPor?: string;
   entregaStatus: boolean;
   entregaData?: string;
+  entregaPor?: string;
   envio: boolean;
   retirada: boolean;
   criadoEm?: Date;

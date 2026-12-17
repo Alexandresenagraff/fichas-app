@@ -77,7 +77,7 @@ function ComandaImpressao() {
           {ficha.valorTotalCentavos != null && <p className={styles.restante}><b>Restante:</b> {moeda(ficha.valorTotalCentavos - totalPago)}{!pagamentos.length && " (sem recebimentos registrados)"}</p>}
         </section>
       </div>
-      <div className={styles.qrImpressao}><QRCodeSVG value={`https://senagraff-empresa.vercel.app/registrar-impressao?id=${encodeURIComponent(id)}`} size={100} level="M" marginSize={4} title="Registrar impressão" /><span>REGISTRAR IMPRESSÃO</span></div>
+      <div className={styles.qrImpressao}><QRCodeSVG value={`https://senagraff-empresa.vercel.app/registrar-impressao?id=${encodeURIComponent(id)}`} size={100} level="M" marginSize={4} title="Registrar etapa do pedido" /><span>REGISTRAR ETAPA</span></div>
     </article>)}</div>
   </main>;
 }
