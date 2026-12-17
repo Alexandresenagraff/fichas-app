@@ -343,7 +343,7 @@ function HomeContent() {
   }, [resumoPedidos]);
 
   const renderizarFiltros = () => (
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {filtros.map((filtro) => {
               const ativo = filtroAtivo === filtro.id;
               return (
@@ -367,12 +367,12 @@ function HomeContent() {
 
       <CabecalhoSenagraff />
       <div className="relative max-w-md mx-auto px-3">
-        <div className="flex items-center justify-between mt-5 mb-4 px-1">
+        <div className="flex items-center justify-center mt-5 mb-3 px-1">
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">ETAPAS DE PEDIDOS</h1>
         </div>
 
         {/* PESQUISA */}
-        <div className="bg-zinc-900 rounded-2xl shadow-xl p-4 mb-2">
+        <div className="bg-zinc-900 rounded-2xl shadow-xl px-3 py-1 mb-3">
           <div className="flex items-center gap-2">
             <Search size={16} className="ml-1 shrink-0 text-zinc-500" />
             <input
@@ -408,7 +408,7 @@ function HomeContent() {
 
         </div>
 
-        {!busca.trim() && <div className="mb-5 rounded-2xl bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
+        {!busca.trim() && <div className="mb-4">{renderizarFiltros()}</div>}
 
         {/* RESULTADOS */}
         {(busca || filtroAtivo || fichaIdParam) && (
@@ -444,7 +444,7 @@ function HomeContent() {
                           <div className="order-3 w-full min-w-0">
                             <ClientPdfLink
                               pdfLink={ficha.pdfLink}
-                              className="text-lg sm:text-xl font-extrabold break-words leading-tight uppercase text-white"
+                              className="text-base sm:text-lg font-bold break-words leading-tight uppercase text-white"
                             >
                               {ficha.cliente}
                             </ClientPdfLink>
@@ -530,7 +530,7 @@ function HomeContent() {
                         </div>
                       </div>
 
-                      <div className={`text-center text-xs font-semibold space-y-0.5 ${isAberto ? "mb-2" : ""}`}>
+                      <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs font-semibold ${isAberto ? "mb-2" : ""}`}>
                         <p className="text-lime-400 flex items-center justify-center gap-1.5">
                           <span className="w-1.5 h-1.5 bg-lime-400 rounded-full inline-block animate-pulse"></span>
                           {statusAtual(ficha).completed}
@@ -543,7 +543,7 @@ function HomeContent() {
                       </div>
 
                       {isAberto && (
-                        <div id={`detalhes-${ficha.id}`} className="animate-[slideDown_0.2s_ease-out] border-t border-zinc-900 pt-4 space-y-3">
+                        <div id={`detalhes-${ficha.id}`} className="animate-[slideDown_0.2s_ease-out] border-t border-zinc-900 pt-3 space-y-2">
                           {/* IDENTIFICAÇÃO DO CLIENTE */}
                           <div>
                             <p className="text-zinc-500 text-[10px] font-bold tracking-wider">
@@ -581,7 +581,7 @@ function HomeContent() {
                           )}
 
                           {/* OBSERVAÇÃO */}
-                          <div>
+                          {(editandoId === ficha.id || Boolean(ficha.observacao?.trim())) && <div>
                             <p className="text-zinc-500 text-[10px] font-bold tracking-wider">
                               Observação:
                             </p>
@@ -597,7 +597,7 @@ function HomeContent() {
                                 {ficha.observacao || "-"}
                               </p>
                             )}
-                          </div>
+                          </div>}
 
                           {/* VENDEDOR + DESIGNER */}
                           {editandoId === ficha.id && <label className="block text-[10px] font-bold text-zinc-500">PASTA DO CLIENTE NO DRIVE<input type="url" value={editPastaDrive} onChange={(e) => setEditPastaDrive(e.target.value)} placeholder="https://drive.google.com/..." className="mt-1 w-full rounded-xl border border-zinc-700 bg-black p-2 text-xs text-white" /></label>}
@@ -644,7 +644,7 @@ function HomeContent() {
 
                     {/* STATUS */}
                     {isAberto && (
-                      <div className="flex flex-col gap-2.5 border-t border-zinc-900 pt-4">
+                      <div className="flex flex-col gap-2 border-t border-zinc-900 pt-3">
                         {/* BARRA DE PROGRESSO */}
                         {(() => {
                           const porcentagem = porcentagemPedido(ficha);
@@ -844,7 +844,7 @@ function HomeContent() {
             )}
           </div>
         )}
-        {busca.trim() && <div className="mt-3 rounded-2xl bg-zinc-900 px-4 pb-4">{renderizarFiltros()}</div>}
+        {busca.trim() && <div className="mt-3">{renderizarFiltros()}</div>}
       </div>
       <AdminNavigation />
     </main>
