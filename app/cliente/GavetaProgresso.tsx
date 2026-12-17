@@ -55,9 +55,12 @@ export default function GavetaProgresso({ pedido, situacao, onClose }: Props) {
         <ol className={estilos.lista}>
           {etapas.map((etapa, indice) => {
             const atual = situacao.indice === indice;
+            const proxima = etapas[indice + 1];
+            const linhaConcluida = Boolean(proxima && etapa.concluida && (proxima.concluida || situacao.indice === indice + 1));
             return <li key={etapa.nome} className={estilos.etapa}>
-              <span className={`${estilos.marcador} ${etapa.concluida ? estilos.concluida : atual ? estilos.atual : estilos.pendente}`} aria-hidden="true">{etapa.concluida && <Check size={12} strokeWidth={3} />}</span>
-              <div><p className={etapa.concluida || atual ? estilos.nome : estilos.nomePendente}>{etapa.nome}{atual && <span className={estilos.etapaAtual}> · etapa atual</span>}</p>
+              {linhaConcluida && <span className={estilos.linhaConcluida} aria-hidden="true" style={{ animationDelay: `${indice * 0.12}s` }} />}
+              <span className={`${estilos.marcador} ${atual ? estilos.atual : etapa.concluida ? estilos.concluida : estilos.pendente}`} aria-hidden="true">{etapa.concluida && !atual && <Check size={12} strokeWidth={3} />}</span>
+              <div><p className={`${etapa.concluida || atual ? estilos.nome : estilos.nomePendente} ${atual ? estilos.nomeAtual : ""}`}>{etapa.nome}{atual && <span className={estilos.etapaAtual}> · etapa atual</span>}</p>
                 {etapa.concluida && <p className={estilos.descricao}>Concluída{etapa.data ? ` · ${etapa.data}` : ""}</p>}
               </div>
             </li>;
