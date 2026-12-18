@@ -17,6 +17,7 @@ import ResumoFinanceiro from "../components/ResumoFinanceiro";
 import AcessoIndividual from "../components/AcessoIndividual";
 import { processarItensComanda, valorEmCentavos, type ItemComandaRascunho } from "../lib/itensComanda";
 import { linkPastaDrive } from "../lib/pastaDrive";
+import formulario from "./novo-pedido.module.css";
 
 import app from "../../firebase/config";
 import { collection, doc, getFirestore, onSnapshot, updateDoc, runTransaction, setDoc } from "firebase/firestore";
@@ -746,10 +747,10 @@ function ComercialContent() {
           className="fixed inset-0 bg-black/80 z-50 flex items-start justify-center p-3 overflow-y-auto"
         >
           <div
-            className="bg-zinc-900 rounded-3xl shadow-2xl p-4 sm:p-6 mt-4 sm:mt-10 border border-zinc-800/80 w-full max-w-md animate-[slideDown_0.2s_ease-out]"
+            className={`${formulario.janela} bg-zinc-900 rounded-3xl shadow-2xl w-full max-w-md animate-[slideDown_0.2s_ease-out]`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className={`${formulario.cabecalho} flex items-center justify-between gap-2`}>
               <h2 className="text-xl font-extrabold tracking-tight text-white">NOVO PEDIDO</h2>
               <div className="flex items-center gap-3">
               <button type="button" disabled={salvandoFicha} onClick={() => { if (window.confirm("Limpar todos os dados deste pedido e começar novamente?")) limparFormulario(); }} className="min-h-10 px-2 text-xs font-bold text-sky-300 hover:text-sky-100 disabled:opacity-50">LIMPAR</button>
@@ -765,14 +766,14 @@ function ComercialContent() {
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className={formulario.campos}>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Nome do cliente *</span><input type="text" value={cliente} onChange={(e) => setCliente(e.target.value)} required className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">E-mail, telefone ou código do cliente</span><input type="text" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Vendedor *</span><select required value={vendedor} onChange={(e) => setVendedor(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400"><option value="">Selecione o vendedor</option>{VENDEDORES.map((nome) => <option key={nome} value={nome}>{nome}</option>)}</select></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Observação</span><input type="text" value={observacao} onChange={(e) => setObservacao(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Link da pasta do cliente no Drive (opcional)</span><input type="url" value={pastaDrive} onChange={(e) => setPastaDrive(e.target.value)} placeholder="Cole aqui o link da pasta" className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-blue-400" /></label>
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Designer *</span><select required value={designer} onChange={(e) => setDesigner(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400"><option value="">Selecione o designer</option>{DESIGNERS.map((nome) => <option key={nome} value={nome}>{nome}</option>)}</select></label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className={`${formulario.datas} grid grid-cols-2 gap-2`}>
                 <label className="relative block min-w-0"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Data do pedido *</span><input required type="date" value={pedido} onChange={(e) => setPedido(e.target.value)} className="h-12 min-w-0 w-full rounded-xl border border-zinc-700 bg-black px-2 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>
                 <label className="relative block min-w-0"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Data da entrega *</span><input type="date" value={entrega} onChange={(e) => { const valor = e.target.value.replace(/-(\d{2})-/, (match, mes) => mes === "00" ? "-01-" : match); setEntrega(valor); }} required className="h-12 min-w-0 w-full rounded-xl border border-zinc-700 bg-black px-2 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>
               </div>
@@ -780,7 +781,7 @@ function ComercialContent() {
               {linhasComanda.length > 0 && totalManual && <div className="text-xs text-zinc-400">Valor final mantido como informado. {processarItensComanda(linhasComanda).soma !== null && <button type="button" onClick={usarSomaDosItens} className="min-h-9 font-semibold text-blue-300 underline">Usar soma dos itens</button>}</div>}
               <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Entrada recebida (R$), opcional</span><input type="text" inputMode="decimal" value={entrada} onChange={(e) => setEntrada(e.target.value)} placeholder="Ex.: 500,00" className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none placeholder:text-zinc-600 focus:border-blue-400" /></label>
               {entrada && <label className="relative block"><span className="absolute left-3 top-1.5 text-[10px] font-semibold text-zinc-400">Data do recebimento{centavos(entrada) > 0 ? " *" : ""}</span><input type="date" value={dataEntrada} onChange={(e) => setDataEntrada(e.target.value)} className="h-12 w-full rounded-xl border border-zinc-700 bg-black px-3 pb-1 pt-5 text-xs text-white outline-none focus:border-blue-400" /></label>}
-              <DetalhesComanda valor={detalhesComanda} onChange={setDetalhesComanda} linhas={linhasComanda} onLinhasChange={atualizarLinhasComanda} />
+              <div className={formulario.detalhes}><DetalhesComanda valor={detalhesComanda} onChange={setDetalhesComanda} linhas={linhasComanda} onLinhasChange={atualizarLinhasComanda} /></div>
               {valoresDivergentes && <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">Confira os valores: a soma dos itens é {moeda(somaItensAtual)} e o total informado é {moeda(totalInformadoAtual)}. A diferença pode ser um desconto ou algum item não incluído.</p>}
               <div className="flex gap-2">
                 <button type="button" onClick={() => setUrgenciaExtrema((ativa) => !ativa)} aria-pressed={urgenciaExtrema} aria-label={urgenciaExtrema ? "Urgência extrema ativada; toque para desativar" : "Ativar urgência extrema"} title={urgenciaExtrema ? "Urgência extrema ativada" : "Ativar urgência extrema"} className={`flex min-h-12 min-w-14 items-center justify-center gap-1 rounded-xl border px-3 text-white transition ${urgenciaExtrema ? "border-white bg-red-600 ring-2 ring-red-300" : "border-red-800 bg-red-900 hover:bg-red-800"}`}>

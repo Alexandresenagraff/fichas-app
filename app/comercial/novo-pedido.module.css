@@ -1,0 +1,30 @@
+.janela {
+  margin-top: 0.25rem;
+  border: 0;
+  padding: 0.75rem;
+}
+
+.cabecalho { margin-bottom: 0.4rem; }
+.campos { display: flex; flex-direction: column; gap: 0.25rem; }
+.campos > label > input,
+.campos > label > select,
+.datas > label > input {
+  height: 2.625rem;
+  border: 0;
+  padding-top: 1rem;
+}
+.campos > label > input:focus-visible,
+.campos > label > select:focus-visible,
+.datas > label > input:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: -2px;
+}
+.detalhes > div { gap: 0.25rem; }
+.detalhes > div > * + * { margin-top: 0.25rem; }
+.detalhes > div > section { border: 0; }
+.detalhes > div > section > button { min-height: 2.625rem; border: 0; }
+
+@media (min-width: 640px) {
+  .janela { margin-top: 2.5rem; padding: 1.5rem; }
+  .campos { gap: 0.5rem; }
+}
